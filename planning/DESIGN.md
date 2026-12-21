@@ -1,0 +1,25 @@
+# Design: the choices, and why
+
+Started 21 December 2026. **Nothing is decided yet.** Each open choice below is settled the same way ([PLAN.md](PLAN.md), "How a choice is made"):
+primary sources first (`research/`), then a fresh reviewer who tries to disprove the choice (`doubt-driven-development`), then the cheapest
+experiment that could fail. A settled choice moves to "Decided", with its reason, what it trades off and the file that shows it. The rubric asks
+for exactly that: "each choice between one agent and several has a reason and a measured effect".
+
+## Open choices
+
+| # | Choice | Options | Leaning, and what would change it |
+| --- | --- | --- | --- |
+| C1 | **Framework** | Our own small executor in Python (Week 2's stack) / LangGraph (checkpointer and store built in) / Claude Agent SDK | Our own: one loop, agents as records, SQLite like Week 2. A framework wins only if it removes code we would have to write and test (checkpoints, resumable runs) |
+| C2 | **Where the registries live** | Files in the repo are the truth and a database is built from them / the database is the truth and files are exported | Files: reviewable diffs, and the brief's "a new product is a new entry". The database keeps versions and rollback for the agents that propose changes |
+| C3 | **How Week 2's router comes in** | Port its policy (backup chain, rest memory, ceiling, judge never builds) into the executor's model client / run each agent step through Pi with `router/auto` / run the router as a small service | Port the policy. Pi is a coding agent, and most of our steps are short typed calls. Test: the router's own failure cases (busy, missing, out of money) replayed against the port |
+| C4 | **How many agents** | Lead plus 3 specialists (research, outreach, conversation, pilot delivery) / fewer, larger agents | At least lead plus 3, as asked. Each split is measured against one agent on the same eval cases. Sources: Anthropic multi-agent 2025 and Yan 2025 disagree, which is why it is measured |
+| C5 | **Memory store** | SQLite tables with scope, source, time, `replaced_by` and `forgotten_at`, exported to `memory/` at the end of each simulated week / files only / a vector store | SQLite plus export. Prospect memory is looked up by id, not by similarity |
+| C6 | **Policy tiers** | In the executor, before every tool call / inside each agent's instructions | In the executor. Written rules are followed 38% to 53% of the time (AdhereBench 2026). An opt-out is a rule of the base, and no override can remove it |
+| C7 | **Exactly once** | An outbox: store the intended message or order first, send second, mark sent; on restart, finish what is stored / retry and hope the service deduplicates | The outbox, keyed on prospect, thread and step. The same as Week 2's store first, answer second |
+| C8 | **The pilot hand-off in our own sales week** | The real harness front door, with building switched off / a stand-in that speaks Factory contract v1 / a full paid build | The stand-in, built from Week 2's `twin/` and contract check. One real `submit_order` to the harness, to show the channel works |
+| C9 | **How the system improves itself** | Research agent proposes a new version of an agent record; gate runs held-out evals k times and promotes only on a win with no broken rule; owner approves rules, prices and tiers / no self-improvement, owner edits only | Gated proposals, after the basics pass. Guard against learning the evals (ACE's context collapse, a gate that is too easy). The model that judges is never the one being improved (Week 2 router R8) |
+| C10 | **Prompt injection in replies** | A reader that turns a reply into typed facts, framed as untrusted, and code that decides / let the conversation agent read raw replies | The reader. Week 2's `base/reader.py` already does this for customer text |
+
+## Decided
+
+None yet.

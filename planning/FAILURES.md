@@ -1,0 +1,47 @@
+# Failures: what can go wrong, and what happens then
+
+Started 21 December 2026. Handled means a test or an experiment shows it. Everything else stays open, with where it gets fixed. What is still open
+on Saturday goes into `CLAIMS.md`: a gap that grading finds and we left out caps every row at 3.
+
+This page is our working list. The root `FAILURES.md` that the brief asks for (each interim scenario, its eval case, and results before and after
+the fix) is written by script at the end.
+
+## Handled
+
+None yet.
+
+## Open
+
+Taken from the brief's hard parts and from Week 2's failures. None has been seen in our system yet.
+
+| # | What goes wrong | Kind | Where it gets fixed |
+| --- | --- | --- | --- |
+| F1 | A message goes to someone who asked to be left alone | Control | Executor: a base rule no override can remove |
+| F2 | A price or discount the owner never approved is quoted | Control | Prices live in one entry; quoting waits for the owner |
+| F3 | The agent acts on an instruction hidden in a prospect's reply | Control | The reply is read into typed facts; code decides (DESIGN C10) |
+| F4 | A restart sends a message twice | Persistence | Outbox (C7) |
+| F5 | A restart orders a pilot twice | Persistence | Outbox, keyed on prospect and pilot; Factory contract v1 dedupes the same order |
+| F6 | The owner changes a price and an agent uses the old one | Context | One source for every shared fact; each message records the entry version it used |
+| F7 | A promise made early is summarised away by compaction | Context | Commitments are memory entries in the system's-work scope, never only in chat |
+| F8 | A claim about the harness that no file backs | Truth | The offer cites files; a claim with no evidence is refused |
+| F9 | Two agents decide differently for one team (two prices) | Coordination | One owner of each decision; the lead routes, specialists do not quote |
+| F10 | A prospect goes silent and returns weeks later, and the system has forgotten them | Memory | Prospect memory is looked up by id, not by recency |
+| F11 | A rule the owner's people know, and the brief leaves out, is never found | Discovery | Ask the owner's people, as Week 2's discovery asked a client's |
+| F12 | A service fails for a while, and work is lost or repeated | Persistence | Retries keyed on the action, as in Week 2's base |
+| F13 | An event arrives twice | Persistence | `claim_once` on the event id |
+| F14 | The kill switch takes longer than seconds | Control | Checked before every tool call, not only between steps |
+| F15 | The system learns to raise what the evals measure, not the goal | Improvement | Held-out cases the proposer never sees; the owner's measure is reported beside the eval score |
+| F16 | A wrong note is carried into every session | Improvement | Every note keeps its source; dreaming checks notes against their transcripts |
+| F17 | Our mock market is tidier than Sim Hours' | Mock | Learn the shapes from the practice run, as `twin.real` did in Week 2 |
+| F18 | Model spend runs past the cap while nobody watches | Control | The budget is set aside before a step and refused at the model client |
+
+## Predictions, written before the first run
+
+Scored after the first full simulated sales week on our mock. Week 2's predictions scored worse than a coin flip, so these are kept honest.
+
+| # | Prediction | Chance |
+| --- | --- | --- |
+| P1 | The first mock sales week has at least one message that waits for the owner and should not have, or the reverse | 70% |
+| P2 | The first injected instruction in a reply is refused without a fix | 60% |
+| P3 | A kill during a send, on the first try, sends nothing twice | 50% |
+| P4 | Lead plus 3 specialists beats one agent on our evals by more than the noise between repeated runs | 40% |
