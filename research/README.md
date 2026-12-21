@@ -1,8 +1,27 @@
 # Research: what to read, and for which choice
 
 Notes from primary sources, one file per topic, each with its links. Use the skill `research`: read the source that owns the fact, not a
-write-up of it. The sources below are the brief's own references, with the links taken from the brief's PDF. **None has been read for this
-week yet**; a note in this folder marks one as read.
+write-up of it.
+
+## Notes written (21-22 December 2026)
+
+Seven were written by research agents in fresh contexts, each from primary sources with a link after every claim. The eighth is from our
+own Week 2 code and records. Each note ends with "Doubts" (where its evidence is weak) and "What this means" for us.
+
+| Note | The question it answers |
+| --- | --- |
+| [week2-self-repair-baseline.md](week2-self-repair-baseline.md) | What Week 2's self-correcting loop really did, and why it was repair rather than learning |
+| [rsi-learning-without-weights.md](rsi-learning-without-weights.md) | How agents improve by changing prompts, memory, playbooks and skills (Reflexion, ACE, GEPA, DSPy, Letta, dreaming) |
+| [rsi-self-modifying-systems.md](rsi-self-modifying-systems.md) | Systems that rewrite their own code (Gödel Machine, STOP, ADAS, DGM, SICA, HGM, AlphaEvolve), and how they gamed their checks |
+| [rsi-safety-and-gating.md](rsi-safety-and-gating.md) | Telling a better version from a lucky one, held-out sets, rollout and rollback, what the labs' frameworks say |
+| [harness-amp-and-coding-agents.md](harness-amp-and-coding-agents.md) | Amp in depth, then Claude Code, Codex, Cursor, Cognition, Factory, OpenHands, Gemini CLI: loops, context, and how each is improved |
+| [agent-platforms-registries-memory.md](agent-platforms-registries-memory.md) | Agents as versioned records, memory scopes, resumable runs, one agent or many, across 13 platforms |
+| [operator-control-and-durability.md](operator-control-and-durability.md) | Defending against instructions hidden in replies, approval tiers, exactly-once sends and orders |
+| [inner-loop-adaptation-and-environment.md](inner-loop-adaptation-and-environment.md) | Following a request that changes mid-task, learning the environment, keeping fast and slow loops apart |
+
+## The brief's own references
+
+The sources below are the brief's own references, with the links taken from the brief's PDF. Most are now covered by the notes above.
 
 | Question | Source | For |
 | --- | --- | --- |
