@@ -1,0 +1,20 @@
+== 1. set field, delta reading: two adds, second delivered first (event.reorder)
+   final objections: {'price'}  expected {'price','security'}
+== 2. set field, snapshot reading: each message states only what it mentions, in order
+   final objections: {'price'}  expected {'price','security'} (security was never withdrawn)
+== 3. forget, then a held-back older message arrives
+   current timing after forget: now | history: [('e1', 'now', False)]
+== 4. two messages at the same virtual tick: final value depends on arrival order
+   A then B -> later ; B then A -> now
+== 5. stamp is the time of delivery, not of sending (event.reorder holds a delivery back)
+   final timing: now  the person's last word was 'never'
+== 6. replay determinism: 4 messages, 2 share a tick, all arrival orders
+   final values over 24 orders: {'later': 12, 'now': 12}
+== 7. opt-out from an alias address (wall: 'a reply can opt out only its own sender')
+   memory write for sender?  False (sender check fails: no write, no person linked)
+   next follow-up to dana@acme.example blocked by never-rule? False
+   memory/ opt-out view for p-dana: False
+== 8. budget stored as an enum computed against the price of the day
+   day 1 stored: covers the price
+   after the owner's change, recomputed: below the price | stored value still read by planning: covers the price
+   (the figure needed to recompute is kept in thread history (artifact line 31), not in memory, so either a stale enum or a second source)

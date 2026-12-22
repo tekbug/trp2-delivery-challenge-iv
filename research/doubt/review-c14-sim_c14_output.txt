@@ -1,0 +1,34 @@
+
+=== S1 change order drafted by R (needs approval: it changes the price), withdrawn at the move, T re-batches same deltas
+R proposes change order: 617fa72fca awaiting approval
+move to T withdraws: ['617fa72fca']
+T re-batches same deltas: 617fa72fca REPEAT->withdrawn   same key? True
+-> T's change order is answered by R's withdrawn record: the change order is lost unless 'withdrawn' frees its key
+
+=== S2 templated follow-up (approved template, slots filled by code): R and T render identical text
+T redraft: REPEAT->withdrawn  same key? True
+-> same collision for any effect whose content is fully determined by ledger/template: pilot orders, invites, templated mail
+
+=== S3 trigger-keyed lookup, one trigger, two effects of the same kind (reply to sender + note to a CC'd authorised contact in the same thread)
+retry lookup (thread, kind, trigger) returns 2 intents; which draft does the retried step reuse?
+crash after first decision: retry finds 1 -> reuses it for BOTH planned emails, so the second (scope summary) is never drafted
+
+=== S4 heartbeat trigger keyed by 'its timer id'
+one heartbeat timer id -> [('new', 'nudge 1'), ('reuse', 'nudge 1'), ('reuse', 'nudge 1')]
+timer id per tick -> [('new', 'nudge 1'), ('new', 'nudge 2'), ('new', 'nudge 3')]
+-> one id: every later nudge is swallowed. Per-tick id: a crashed tick that the scheduler re-fires as a NEW tick after restart misses the lookup and drafts again (re-worded duplicate)
+
+=== S5 person with two open orders (reconcile-v41 #5 lets a second order open its own thread)
+order stamps after move: {'order-1': 'Q', 'order-2': 'T'}  person's stamp in all threads: T
+-> order-1 (Q, not condemned) now runs its turns on T inside its own thread: a release change inside a running order the contract does not allow; or, if order-1 keeps Q, Ana faces Q and T at once
+
+=== S6 chained rollback with lazy moves
+o2 next turn after both rollbacks: literal rule moves it to T which is now rolled back too
+-> the move target must be resolved at the turn, along the chain, to the last release not rolled back; the artifact fixes it at command time
+
+=== S7 'T: the release R replaced, by sequence number' after a rollback and a new promotion
+R2 replaced (as champion): T ; R2's predecessor by sequence number: R (rolled back) -> literal reading refuses the owner's rollback of R2
+
+=== S8 approval arrives for withdrawn R draft; T's identical redraft uses the same key at the world's approval queue
+T asks again with key a08ac706fd -> world treats a repeat as the same call and returns: approved
+-> either T acts on the approval the artifact says is 'not acted on', or (if the decision was 'refused') T's pilot order is refused without the owner ever seeing T's request

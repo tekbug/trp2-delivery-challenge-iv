@@ -1,0 +1,28 @@
+1. False failure signature: P(>=3 distinct counterparties see an ordinary refusal)
+   (natural contention: slot taken, stale read after an approval wait; no hidden rule)
+   n=10 counterparties  p=0.05: 0.012  p=0.10: 0.070  p=0.20: 0.322
+   n=20 counterparties  p=0.05: 0.075  p=0.10: 0.323  p=0.20: 0.794
+   n=30 counterparties  p=0.05: 0.188  p=0.10: 0.589  p=0.20: 0.956
+
+2. Fix lane cannot promote a refusal fix when rule 3 already recovers
+   Champion must fail >=2 of 3 runs on EACH of 3 variants; challenger pass >=5 of 6.
+   champion end-state failure rate 0.2: per variant 0.104, all 3 variants 0.0011
+   champion end-state failure rate 0.3: per variant 0.216, all 3 variants 0.0101
+   champion end-state failure rate 0.5: per variant 0.500, all 3 variants 0.1250
+   champion end-state failure rate 0.7: per variant 0.784, all 3 variants 0.4819
+   champion end-state failure rate 0.9: per variant 0.972, all 3 variants 0.9183
+
+3. Committed error window longer than the expiry: effect ran, system says 'failed'
+   k attempts before expiry, each answer lost; each attempt commits with prob c (first commit stands).
+   committed share c=0.1  k=1: 0.100  k=3: 0.271  k=6: 0.469  k=10: 0.651
+   committed share c=0.3  k=1: 0.300  k=3: 0.657  k=6: 0.882  k=10: 0.972
+   committed share c=0.5  k=1: 0.500  k=3: 0.875  k=6: 0.984  k=10: 0.999
+   committed share c=1.0  k=1: 1.000  k=3: 1.000  k=6: 1.000  k=10: 1.000
+   -> P(effect already happened | rule 5 declares failure). A re-plan with new wording = new key = duplicate.
+
+4. Monte Carlo: owner price change mid-week while effects are in relay retry
+   per simulated week (200 effects, one 503 window, price change inside it):
+   committed-then-denied (duplicate on re-plan): 0.78
+   committed-then-expired (reported failed, actually sent): 0.01
+   never ran, expired (lost unless re-planned): 0.00
+   share of weeks with at least one effect that ran but is recorded as not sent: 0.567
