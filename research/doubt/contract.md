@@ -8,11 +8,15 @@
 2. **Recursive self-improvement.** It must "learn from its mistakes", "understand the environment", "loop the failures, the thing that it
    learned, the thing it got improved, the thing it thinks that can improve", "observe … learn … set up its own observabilities …
    collect the traces", and "the changes that it made … pass the previous versions" (each new version must beat the one before).
-3. **No live mutation, but live adaptation.** Last week's system "accepts the request live when the app is already live, and then it
-   kind of updates itself while the client is receiving the orders"; the owner calls that a mistake. Asked when an improvement may take
-   effect, the owner said: promotion only at a boundary is "a preferred choice, but the capability should be there too … if customer X
-   asks our tool to run them an Ad and in the middle of the build they say add Y, add Z, minus F, minus K … our agent [must be] capable
-   of understanding those flows while it is also learning and keeping up the tabs in the background."
+3. **Live adaptation, as far as it is safe.** Last week's system "accepts the request live when the app is already live, and then it
+   kind of updates itself while the client is receiving the orders"; the owner calls that a mistake. The work must adapt within a task:
+   "if customer X asks our tool to run them an Ad and in the middle of the build they say add Y, add Z, minus F, minus K … our agent
+   [must be] capable of understanding those flows while it is also learning and keeping up the tabs in the background." On 22 December
+   the owner rejected promotion only at a boundary as too rigid: "i don't like the no live mutation and no live adaptation … i would
+   want you to adjust it better". They approved this shape: what adapts live, from fastest to slowest, is the work, what the system
+   knows about each customer, facts about the environment, runtime settings inside limits the owner sets, which already-approved
+   variant serves a new conversation, and new behaviour, which reaches live traffic within hours once it passes the gate. Two limits
+   hold: no release changes inside a running customer order, and nothing changes inside a running turn.
 4. **What may self-improve (each subject to the gate):** instructions and context; skills/playbooks; model routing; executor and tool
    code. All four were chosen by the owner.
 5. **Shared learning:** a lesson carries over to another owner or product only if it names no customer, prospect or product, and a
@@ -35,5 +39,5 @@
 
 ## Time
 
-Today is 22 December 2026. The architecture is to be mocked and experimented with first, then built. The final run and repository are
+Today is 22 December 2026 (requirement 3 revised that day). The architecture is to be mocked and experimented with first, then built. The final run and repository are
 due Saturday 26 December 2026, 20:00 UTC. Two people-days of building at most before the market week opens on 25 December.
