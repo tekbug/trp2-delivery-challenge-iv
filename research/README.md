@@ -5,7 +5,7 @@ write-up of it.
 
 ## Notes written (21-22 December 2026)
 
-Eight were written by research agents in fresh contexts, each from primary sources with a link after every claim. The ninth is from our
+Eleven were written by research agents in fresh contexts, each from primary sources with a link after every claim. The twelfth is from our
 own Week 2 code and records. Each note ends with "Doubts" (where its evidence is weak) and "What this means" for us.
 
 | Note | The question it answers |
@@ -19,6 +19,9 @@ own Week 2 code and records. Each note ends with "Doubts" (where its evidence is
 | [operator-control-and-durability.md](operator-control-and-durability.md) | Defending against instructions hidden in replies, approval tiers, exactly-once sends and orders |
 | [inner-loop-adaptation-and-environment.md](inner-loop-adaptation-and-environment.md) | Following a request that changes mid-task, learning the environment, keeping fast and slow loops apart |
 | [adaptive-ai-adaption-labs.md](adaptive-ai-adaption-labs.md) | What Adaption Labs means by "adaptive AI", and whether it argues for a product changing itself while live |
+| [live-learning-while-serving.md](live-learning-while-serving.md) | What an agent can safely learn while serving: memory written at serving time, its poisoning, test-time training, environment rules that check themselves |
+| [live-online-learning.md](live-online-learning.md) | How production systems learn online without breaking constraints: bandits, logging, safe exploration, adaptive limits, and what works at tens of conversations a day |
+| [live-continuous-delivery.md](live-continuous-delivery.md) | How teams ship to live services and agents continuously: pinning running work, draining, canaries at low traffic, automatic rollback |
 
 ## The synthesis, and how it was checked
 
