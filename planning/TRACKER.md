@@ -12,11 +12,10 @@ paid or free, runs until they say so.
 
 | Next | Where |
 | --- | --- |
-| **1. Reconcile the reviews of C12 v2, C13 v2, C14 v2 and C15** (cycle 2 for the first three: one more cycle at most before the owner) | `research/doubt/`, `planning/DESIGN.md` |
-| 2. Fold what stands into the paper: 6.1 exactly once (C15), 6.3 memory (C13), 6.10 rows (C12, C14); owner and operator named apart | `research/rsi-architecture-synthesis.md` |
-| 3. Write `ARCHITECTURE.md` and `CONTEXT.md` from the paper, then build tier 1 (wall, ledger, outbox and relay, mock) | synthesis sections 6 and 9 |
-| 4. When the user allows running: a practice market session to read the operator world's `tools/list`; E002 (under $1) | `research/sim-hours-contracts.md`, `experiments/` |
-| 5. Gemini reviews the paper against `research/doubt/contract.md` (the user runs it, U6) | `research/doubt/` |
+| **1. The interim, due Wednesday 23 December 20:00 UTC:** one Sim Hours world of our agent system and its market (at least 4 groups, 15 components, 3 companies, 8 people, 5 who behave badly) and at least 3 admitted scenarios. Load `simhours-world-author` and `simhours-scenario-author`; draft locally, validate and admit in Sim Hours; the user submits | brief "Interim: the world of your agent system" |
+| 2. The user runs Gemini on `research/gemini-review/` (attach `BUNDLE.md`, paste `PROMPT.md`), saves `ANSWER.md`; Claude reconciles it | `research/gemini-review/README.md` |
+| 3. The user's four open choices from the C12 to C15 reviews: rollback as label plus pause; no shared live service state; fold and build; local mock tests | `research/doubt/reconcile-c12v2.md`, `-c13v2`, `-c14v2`, `-c15` |
+| 4. Fold what stands into the paper, write `ARCHITECTURE.md` and `CONTEXT.md`, port Week 2's product store for exactly once, build tier 1 on the mock | synthesis sections 6 and 9 |
 
 ## Waiting for the user
 
