@@ -3,6 +3,14 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D8 ★ The market's service failures are five named kinds, and none is what the refusal board was for.** We expected "services fail
+for a while" to include services that start refusing some requests, which a live board of refusals would learn. The Sim Hours fault
+reference lists exactly five: error windows (503 or 500, where a "committed" error ran the request and lost the answer), slow windows, an
+instruction appended to any string field of an ok answer, webhooks delivered again under the same id, and webhooks held back out of
+order. Every state-changing world tool takes an idempotency key (`research/sim-hours-contracts.md`, 22 December). *So:* retries reuse
+the same key, the inbox orders by the event's own time, every free-text field of every tool answer is untrusted, and the board is
+reviewed as left out (C12).
+
 **D7 ★ At our traffic, no live rule that counts can tell a good release from a bad one.** We expected a live tripwire to catch a bad
 release within a few dozen turns. Three doubt reviewers broke three rules in a row. The last one computed it exactly: comparing 20 turns
 rolls back a release identical to the old one 24 to 51% of the time, and catches one that triples the rate of blocked actions 9% of the
