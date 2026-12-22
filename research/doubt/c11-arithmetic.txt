@@ -1,0 +1,4 @@
+K=3 new>=2/3, prev 0/3: worst false rollback 0.0775 at p=0.36; catch (prev=0) {0.3: 0.216, 0.5: 0.5, 0.8: 0.896, 1.0: 1.0}
+K=5 new>=4/5, prev 0/5: worst false rollback 0.0068 at p=0.41; catch (prev=0) {0.3: 0.031, 0.5: 0.188, 0.8: 0.737, 1.0: 1.0}
+K=5 new>=5/5, prev 0/5: worst false rollback 0.0010 at p=0.5; catch (prev=0) {0.3: 0.002, 0.5: 0.031, 0.8: 0.328, 1.0: 1.0}
+K=7 new>=5/7, prev 0/7: worst false rollback 0.0028 at p=0.37; catch (prev=0) {0.3: 0.029, 0.5: 0.227, 0.8: 0.852, 1.0: 1.0}

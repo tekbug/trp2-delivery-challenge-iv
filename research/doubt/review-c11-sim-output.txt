@@ -1,0 +1,76 @@
+== 1. Catch rate when T has a nonzero base rate on the input (artifact assumes pT = 0)
+  pR=1.0: pT=0.0: 1.000, pT=0.05: 0.774, pT=0.1: 0.590, pT=0.2: 0.328, pT=0.3: 0.168
+  pR=0.9: pT=0.0: 0.919, pT=0.05: 0.711, pT=0.1: 0.542, pT=0.2: 0.301, pT=0.3: 0.154
+  pR=0.8: pT=0.0: 0.737, pT=0.05: 0.570, pT=0.1: 0.435, pT=0.2: 0.242, pT=0.3: 0.124
+  pR=0.6: pT=0.0: 0.337, pT=0.05: 0.261, pT=0.1: 0.199, pT=0.2: 0.110, pT=0.3: 0.057
+
+== 2. Fault-class splitting: R faults with total prob 0.9 but spread over m rule ids equally
+  m=1: per-class p=0.90, catch (pT=0) = 0.919
+  m=2: per-class p=0.45, catch (pT=0) = 0.131
+  m=3: per-class p=0.30, catch (pT=0) = 0.031
+
+== 3. Week compounding of the artifact's own worst case (0.0068 per event)
+  worst per event (fine grid) = 0.00679
+  10 events: P(at least one false condemnation) = 0.066
+  20 events: P(at least one false condemnation) = 0.127
+  40 events: P(at least one false condemnation) = 0.239
+  60 events: P(at least one false condemnation) = 0.335
+  100 events: P(at least one false condemnation) = 0.494
+
+== 4. Correlated replays (beta-binomial). Identical releases, mean fault p, intra-class correlation rho.
+  rho=0.0001: worst false condemnation per event 0.0068 at p=0.41
+  rho=0.1: worst false condemnation per event 0.0179 at p=0.4
+  rho=0.3: worst false condemnation per event 0.0520 at p=0.4
+  rho=0.5: worst false condemnation per event 0.0973 at p=0.42
+  rho=0.8: worst false condemnation per event 0.1820 at p=0.47
+
+== 5. Releases equal on average, different per input (exchangeable), conditioned on a live fault of R
+  p~Beta(0.5,4.5) mean 0.10, share-same-p prob 0.0: P(condemn | live fault) = 0.037
+  p~Beta(0.5,4.5) mean 0.10, share-same-p prob 0.5: P(condemn | live fault) = 0.020
+  p~Beta(0.5,4.5) mean 0.10, share-same-p prob 0.8: P(condemn | live fault) = 0.009
+  p~Beta(1,4) mean 0.20, share-same-p prob 0.0: P(condemn | live fault) = 0.046
+  p~Beta(1,4) mean 0.20, share-same-p prob 0.5: P(condemn | live fault) = 0.025
+  p~Beta(1,4) mean 0.20, share-same-p prob 0.8: P(condemn | live fault) = 0.012
+  p~Beta(0.3,0.7) mean 0.30, share-same-p prob 0.0: P(condemn | live fault) = 0.244
+  p~Beta(0.3,0.7) mean 0.30, share-same-p prob 0.5: P(condemn | live fault) = 0.123
+  p~Beta(0.3,0.7) mean 0.30, share-same-p prob 0.8: P(condemn | live fault) = 0.051
+  p~Beta(1,1) mean 0.50, share-same-p prob 0.0: P(condemn | live fault) = 0.087
+  p~Beta(1,1) mean 0.50, share-same-p prob 0.5: P(condemn | live fault) = 0.044
+  p~Beta(1,1) mean 0.50, share-same-p prob 0.8: P(condemn | live fault) = 0.019
+
+== 6. Near-deterministic sampling (replays perfectly correlated within release, live run reproduces)
+  T fault chance on input 0.05: P(condemn | live fault) = 0.95
+  T fault chance on input 0.1: P(condemn | live fault) = 0.90
+  T fault chance on input 0.3: P(condemn | live fault) = 0.70
+
+== 7. No aggregation: R at 3/5, T at 0/5 on ten separate inputs -> ten 'inconclusive' results
+  one-sided sign test on 30 R-only faults vs 0 T-only faults: p = 9.31e-10
+  a release with pR=0.6, pT=0 on every input: per event catch 0.337; P(no condemnation over 6 events) = 0.085
+
+== 8. Same input replayed repeatedly (per-counterparty cap 2/day, 2 market days -> up to 4 shots)
+  1 shots at worst p: 0.0068
+  2 shots at worst p: 0.0135
+  4 shots at worst p: 0.0269
+  8 shots at worst p: 0.0530
+
+== 9. Cost check: replay budget vs per-counterparty cap ($0.45/event, artifact's estimate)
+  10 counterparties x 2 events/day x $0.45 = $9.00/day
+  30 counterparties x 2 events/day x $0.45 = $27.00/day
+  60 counterparties x 2 events/day x $0.45 = $54.00/day
+  if a call costs 1x the GLM estimate: $0.45/event; 4 events on one order = $1.80
+  if a call costs 3x the GLM estimate: $1.35/event; 4 events on one order = $5.40
+  if a call costs 10x the GLM estimate: $4.50/event; 4 events on one order = $18.00
+weekly compounding at other per-event rates (20 and 40 events):
+  per event 0.0179: 20 -> 0.303, 40 -> 0.514
+  per event 0.052: 20 -> 0.656, 40 -> 0.882
+  per event 0.0973: 20 -> 0.871, 40 -> 0.983
+  per event 0.037: 20 -> 0.530, 40 -> 0.779
+  per event 0.087: 20 -> 0.838, 40 -> 0.974
+  per event 0.244: 20 -> 0.996, 40 -> 1.000
+fix lane: champion must fail >=2 of 3 on each of 3 hidden variants (challenger side ignored):
+  champion fault rate 0.3: per variant 0.216, all 3 variants 0.010
+  champion fault rate 0.4: per variant 0.352, all 3 variants 0.044
+  champion fault rate 0.5: per variant 0.500, all 3 variants 0.125
+  champion fault rate 0.6: per variant 0.648, all 3 variants 0.272
+  champion fault rate 0.8: per variant 0.896, all 3 variants 0.719
+K=5 vs K=7 (artifact's own table): K=7 5/7 false 0.0028 vs 0.0068; catch at 0.5: 0.227 vs 0.188; at 0.8: 0.852 vs 0.737; cost 14 vs 10 turns
