@@ -10,7 +10,7 @@ user set Sim Hours aside on 21 December: architecture first, then mocks and expe
 
 | Next | Where |
 | --- | --- |
-| **1. The user reads the synthesis** and answers U7 (Week 2's live repair for pilots) and the nightly improvement budget | `research/rsi-architecture-synthesis.md` section 11 |
+| **1. The user reads the synthesis** and sets the nightly improvement budget once E002 measures cost | `research/rsi-architecture-synthesis.md` section 11 |
 | 2. Gemini reviews the synthesis against `research/doubt/contract.md` (the user's U6), and its findings are reconciled like the others | `research/doubt/` |
 | 3. Write `ARCHITECTURE.md` from v3, and move C1 to C10 in DESIGN.md to decided where v3 settles them | `planning/` |
 | 4. E002: A/A run of 10 decision cases × K 3 on the mock with a paid model (under $1), after checking the OpenRouter key | `experiments/` |
@@ -23,7 +23,6 @@ user set Sim Hours aside on 21 December: architecture first, then mocks and expe
 | Keys in `.env` (`ANTHROPIC_API_KEY`, `OPEN_ROUTER_API_KEY`). Week 2's OpenRouter key was due to stop just after midnight on 22 December | Any model call |
 | The spend cap for one simulated sales week (`RUN_BUDGET_USD`). The workspace habit is $2 an order | Step 5 |
 | Does Week 3 have a client case? Only the engineering brief is here | The workspace map |
-| U7: does Week 2's live self-repair stay on for pilots the operator places? Adaption Labs, read on request, adapts only per-user memory live | The pilot path |
 | The nightly improvement budget, once E002 measures cost per case | The outer loop |
 | Gemini's review of the synthesis (the user runs it) | Doubt cycle 3 |
 | Let the graders open `delivery-challenge-iii`: the offer's evidence points into it | The final |

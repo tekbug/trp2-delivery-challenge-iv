@@ -444,7 +444,7 @@ The most serious findings, all fixed:
 | | Question | State |
 | --- | --- | --- |
 | U1 to U6 | Boundary promotion with live adaptation; all four change kinds; no person approves; overnight only in the graded week; general lessons only; Gemini reviews later | Decided by the user ([../planning/DESIGN.md](../planning/DESIGN.md)) |
-| U7 | Does Week 2's live self-repair stay on for pilots the operator places? | Adaption Labs adapts only per-user memory live, never code or weights; asked again with that evidence |
+| U7 | Does Week 2's live self-repair stay on for pilots the operator places? | Off for pilots (the user, 22 December, after the Adaption Labs note). A launcher here starts the harness with `repairs_while_live` off |
 | Q1 | Nightly improvement budget | After E002 measures cost |
 | Q2 | The OpenRouter key | Check before any paid step |
 | Q3 | The interim Sim Hours world (due 23 December, 20:00 UTC) | Set aside by the user on 21 December; this paper does not plan for it |

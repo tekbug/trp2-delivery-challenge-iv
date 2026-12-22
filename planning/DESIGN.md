@@ -32,7 +32,7 @@ These shape C9. They are the user's word, not yet tested; each still gets its ex
 | U4 | During the graded market week, at most one promotion, at its overnight boundary | "Overnight only" (22 Dec) |
 | U5 | A lesson carries to another owner or product only if it names no customer and a held-out check shows it helps elsewhere | "General lessons only" (21 Dec) |
 | U6 | A second model family reviews the documents later | "gemini will review the documents later on" (22 Dec) |
-| U7 | Whether Week 2's live self-repair stays on for pilots the operator places | Open: decided after reading Adaption Labs (`research/adaptive-ai-adaption-labs.md`) |
+| U7 | Week 2's live self-repair is off for pilots the operator places | "Turn it off for pilots" (22 Dec), after reading `research/adaptive-ai-adaption-labs.md`. The switch is only a default in `PipelineConfig` (`delivery-challenge-iii/harness/pipeline.py:119`, `repairs_while_live`), with no setting outside the code; so a launcher in this repo starts the harness with it off, and the Week 2 repo stays at its submitted commit |
 
 ## Decided
 
