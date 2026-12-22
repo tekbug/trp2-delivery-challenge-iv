@@ -1,7 +1,8 @@
 # A self-improving operator agent: what the research says, and what we propose
 
-Draft for reading and deciding, 22 December 2026. Built from nine research notes in this folder, two doubt cycles (126 findings from
-four reviewers in fresh contexts, `doubt/`), and one experiment (E001, `experiments/E001-gate-statistics/`). A cross-model review by
+Draft for reading and deciding, 22 December 2026, version 4. Built from twelve research notes in this folder, five doubt cycles (229
+findings from seven reviewers in fresh contexts, `doubt/`), and one experiment (E001, `experiments/E001-gate-statistics/`). Version 4
+adds what adapts while the system serves (section 6.10), after the user asked for more live adaptation. A cross-model review by
 Gemini comes later (the user's decision U6).
 
 Every number below names the note or file it comes from. "Our inference" marks a step no source states.
@@ -32,9 +33,13 @@ failures and its environment in the background, and keeps only changes that beat
   per cycle, and promotes it only through a gate whose false-accept rate we measured.
 - **The wall** holds every outside credential and every owner rule, runs in its own process, and nothing in either loop can change it.
   That is what lets code improve itself with no person approving it, as you decided.
+- **Live adaptation (v4).** Each piece of work is stamped with the release it started on, so a release that passes the gate can serve
+  new work within turns, not overnight, while running orders finish on their own. What the system knows about each person, and
+  which models are resting, adapt at once. Section 6.10 has what is settled and what is still open.
 
-**What it will and will not show this week.** Its learning will be shown on our mock, plus at most one promotion at the market week's
-overnight boundary (your decision U4). Gains under about 5 points stay invisible at our scale. It does not improve its own improvers.
+**What it will and will not show this week.** Its learning will be shown on our mock, and in the market week through person memory and
+up to 2 promotions a day (your decision U4). Gains under about 5 points stay invisible at our scale. Live rollback is still open, so
+the hard rules rest on the wall and quality on the offline gate. It does not improve its own improvers.
 
 ## 2. The problem
 
@@ -60,7 +65,7 @@ was a repair loop, not a learning loop:
 
 ## 3. What the evidence says
 
-Thirteen findings, strongest first. The notes give the links.
+Sixteen findings, strongest first. The notes give the links.
 
 1. **Nobody mutates a live system.**
    - The Darwin Gödel Machine authors say they "did not deploy discovered agents in real development environments"
@@ -113,6 +118,17 @@ Thirteen findings, strongest first. The notes give the links.
     - Cutting over 80% of Claude Code's system prompt cost nothing measurable.
     - These come from [harness-amp-and-coding-agents.md](harness-amp-and-coding-agents.md).
 
+14. **Memory written while serving must be appended, scoped and typed.** Systems that keep memory history invalidate old entries
+    instead of overwriting them, and Mem0 dropped its update and delete steps in 2026. Storing every experience scored below not
+    learning at all (EHRAgent 13.05% against 16.75% for a fixed memory). In a Microsoft red-team case, one poisoned email succeeded 4
+    times in 10, and GPT-4o spotted 0 of 135 planted records in MINJA ([live-learning-while-serving.md](live-learning-while-serving.md)).
+15. **Online learning needs traffic we lack.** Production bandits choose among fixed, approved options, and every production result ran
+    at 35,000 to tens of millions of events a day. Telling a 10% reply rate from 15% takes about 1,152 conversations, about 38 days at
+    30 a day ([live-online-learning.md](live-online-learning.md)).
+16. **Running work is protected by pinning, not by a clock.** Anthropic's rainbow deployments, Temporal, Restate, DBOS and Managed
+    Agents keep each piece of work on the version it started on, and the old version runs until its work drains. At low traffic,
+    rollback rules count cases instead of testing significance ([live-continuous-delivery.md](live-continuous-delivery.md)).
+
 ## 4. Amp and the other harnesses: what we take
 
 You asked for Amp in depth ([harness-amp-and-coding-agents.md](harness-amp-and-coding-agents.md), about 60 posts and docs plus three
@@ -163,7 +179,7 @@ three points and take two of his ideas.
 **What we take from him:** a falsifiable prediction recorded with every proposed change, and declarative policy for the wall's rules if
 it is cheap to stand up. None of our notes researched OPA/Rego or OpenTelemetry, so their cost is unchecked.
 
-## 6. The architecture we propose (v3)
+## 6. The architecture we propose (v4)
 
 ```
  customers and prospects ──► FACE (one interface, one adapter per contract; owners kept apart)
@@ -331,9 +347,11 @@ reconcile files.
 | What changed | When it applies |
 | --- | --- |
 | Owner data (prices, rules, tiers, templates, opt-outs), through the owner channel | At once, at the next check and at send time |
-| A promoted release | Prospect threads take it at their next turn; a customer order finishes on the release it started on |
-| During the graded market week | At most one promotion, at its overnight boundary (U4); if the run has no overnight pause, none |
-| A rollback | The previous champion's label, at the next turn |
+| A promoted release | New turns and new orders take it at once; an open order keeps the release it started on, and so does every thread of a person with an open order (6.10) |
+| During the graded market week | At most 2 promotions a day; after a rollback, fix-lane releases only (U4) |
+| A rollback | The previous release's label, at the next turn. What triggers a live rollback is still open (6.10) |
+| A condemned release | Its open orders move to the last fault-free release at their next turn; ledger and memory unchanged (U9) |
+| Person memory, resting models | Person memory at that person's next turn; resting per call (6.10) |
 | The kill switch | Everything stops except opt-out additions, until the owner resumes |
 
 ### 6.6 What may change itself, with no person approving (U3)
@@ -343,6 +361,7 @@ reconcile files.
 | Lessons, strategy text in instructions, context recipes naming allowed sources, skills without a new outbound template, notebook facts, the routing table inside the floors (never for the reader, gate, examiner or gateway) | The gate (general or fix lane) |
 | Executor planning and context code, and tool code on an allowed list | The code gate: both lanes at K = 5; static checks (no new imports outside a list, no network or subprocess calls, no writes outside the run folder, no catching gate refusals, no edits to tests or logging); a veto by a model from another family that can block but not approve, whose scores the proposer never sees; one code change per cycle, never bundled; only at a restart between runs |
 | Derived views over traces | A static check |
+| Person memory (from people's own verified messages) and resting models (Week 2's rule) | Live, written by wall services, no gate (6.10) |
 | Prices, tiers, rules, new outbound templates, removing an opt-out | The owner, as the brief requires. This is a business approval, not an engineering one |
 | Everything in the wall list (6.1) | Never |
 
@@ -396,19 +415,64 @@ variants and the code lane's extra runs.
 
 **The key.** Week 2's OpenRouter key was due to stop just after midnight on 22 December (TRACKER), so it is checked before any paid step.
 
+### 6.10 What adapts while serving (v4)
+
+You asked for more of the system to adapt live (U8). Three research notes and three doubt cycles on a live-adaptation ladder settled
+the parts below ([doubt/reconcile-v4.md](doubt/reconcile-v4.md), [-v41](doubt/reconcile-v41.md), [-v42](doubt/reconcile-v42.md)).
+The parts still open are reviewed one at a time (U12).
+
+**Settled.**
+- **Work is stamped with its release.** A turn, the handling of one trigger, is stamped with the champion's release id when it starts,
+  and every step runs on that stamp. A customer order is stamped once, when it is created, and every turn of it runs on that stamp until
+  it is done. A person with an open order gets that order's stamp in all their threads, so no one faces two releases at once. The
+  overnight rule was standing in for this: no system in the delivery research protects running work with a clock
+  ([live-continuous-delivery.md](live-continuous-delivery.md) section 6).
+- **The two limits (U8, U11).** Nothing in a turn's release changes during the turn, while the owner's data (prices, rules, opt-outs)
+  is read at every check, so the owner's changes apply at once. No release changes inside a running order, except that a condemned
+  release's orders move to the last fault-free release at their next turn (U9).
+- **Data releases within turns.** A data release (instructions, context recipes, skills, lessons, routing table) that passes the
+  offline gate serves new turns and new orders at once. Data releases share one code commit and one store schema, so any can read any
+  state. Code releases come only between runs. Each release has a sequence number besides its content hash, so lineage stays linear.
+- **Person memory (rung 1)**, the brief's "each prospect and person" scope, keyed by owner and person. Typed fields from a closed list,
+  written by the wall's memory writer from messages that pass the sender check, appended with history and keyed by the inbound event,
+  never an argument to an effect, never read for an order's contents. Opt-out lives only in the wall's list, and forget never lifts it.
+  What a person said and asked for lives in their thread history and ledger.
+- **Models (rung 3): Week 2's rest rule, as it is.** A failing model rests for 60 seconds, doubling to 900, and is passed over only while
+  a model at least as strong is awake; otherwise it is still used (`delivery-challenge-iii/router/policy.yaml` lines 25 to 31,
+  `router/src/index.ts` lines 96 to 97). Retries, timeouts and pacing stay fixed. Serving and improvement use separate model keys and
+  budgets.
+- **Choosing among variants by outcome (rung 4) is not built this week (U10).** A 5-point reply gain would take about 38 days to see
+  (finding 15).
+- **Model weights never change.** We use models through APIs.
+
+**Open, each to be reviewed on its own (U12).**
+
+| Piece | Where it stands | Next |
+| --- | --- | --- |
+| Live rollback | Three cycles broke three rules. Rules that count traffic fail both ways at tens of turns: comparing 20 turns rolls back an identical release 24 to 51% of the time and catches a tripled block rate 9% of the time ([doubt/reconcile-v42.md](doubt/reconcile-v42.md)) | Paired replay: when a live release attempts a hard-rule break or crashes, re-run that turn on the previous release in the mock, three times; roll back only if the previous release does not do the same. Our proposal: a review, then a no-cost simulation (E009) |
+| A board of recent service refusals (rung 2) | Typed refusal codes from our own services, shown to planners as advice that expires; cycle 3 found request values leaking across threads and outages becoming blackouts | Categorical values only, business refusals only, two threads to add an entry; a review, then a mock test (E010) |
+| Person memory details | The field list, the sender check, no outcome filter | A review with a poisoning test on the mock (E011) |
+| Condemned moves | Change orders in flight, outboxed drafts and approvals granted later | A review, tested in E003 |
+| The graded-week cap | "2 a day" in market time whose compression is unknown | Settle once the market's clock is known |
+
+Until live rollback is settled, live protection is the wall for hard rules and the offline gate for quality. At our traffic no live
+statistic would add much.
+
 ## 7. How the design got here
 
 | Draft | What changed | Why |
 | --- | --- | --- |
 | v1 | One face, two loops, one wall; tightening changes applied at once; "not worse but cheaper" promotions; shadow, canary, archive branching, improving the improvers | Built from the research notes ([doubt/artifact-v1.md](doubt/artifact-v1.md)) |
 | v2 | Gate became a separate process; owner data live; checks re-run at send time; one bundled release per cycle; dominance promotion rule; shadow, canary, level 2 cut | 85 findings from three reviewers: all but two actionable (those two are trade-offs), none noise ([doubt/reconcile-A.md](doubt/reconcile-A.md), [-B](doubt/reconcile-B.md), [-C](doubt/reconcile-C.md)) |
-| v3 (this paper) | Dominance replaced by two measured lanes; model gateway and wall services; richer reader; inbox with lease; order threads apart from prospect threads; per-order pinning; no human approval of code (U3) with a stricter code gate | 41 findings from a fourth reviewer, including a simulation showing the dominance rule promoted no-change releases 5 to 20% per cycle on stable cases ([doubt/reconcile-cycle2.md](doubt/reconcile-cycle2.md)); E001 |
+| v3 | Dominance replaced by two measured lanes; model gateway and wall services; richer reader; inbox with lease; order threads apart from prospect threads; per-order pinning; no human approval of code (U3) with a stricter code gate | 41 findings from a fourth reviewer, including a simulation showing the dominance rule promoted no-change releases 5 to 20% per cycle on stable cases ([doubt/reconcile-cycle2.md](doubt/reconcile-cycle2.md)); E001 |
 
 The most serious findings, all fixed:
 - **The gate lived inside code the loop could rewrite.** Fixed by putting it in its own process.
 - **Checks ran once while sends happened later.** Fixed by re-checking at send time.
 - **Reply text could become a promoted lesson.** Fixed: the learners read reader fields only.
 - **The promotion rule could not show "beats the previous version".** Fixed with the two measured lanes.
+
+| v4 (this paper) | Live adaptation: work stamped with its release instead of a clock; data releases within turns; person memory; Week 2's rest rule; choosing variants by outcome off; live rollback open | The user's U8; three notes on live learning; three doubt cycles on the ladder with 31, 35 and 37 findings, stopped at the skill's limit ([doubt/reconcile-v4.md](doubt/reconcile-v4.md), [-v41](doubt/reconcile-v41.md), [-v42](doubt/reconcile-v42.md)) |
 
 ## 8. What we do not build this week (disclosed in CLAIMS)
 
@@ -417,13 +481,15 @@ The most serious findings, all fixed:
 - **Improving the improvers.** No signal for it at our scale.
 - **Cross-owner transfer.** There is one owner this week. A general lesson needs a win on a second product's mock.
 - **A model from another family** for the code veto, if no second family is reachable.
+- **Choosing among variants by outcome** (U10), and **code releases while serving.**
+- **A live statistical rollback.** Open until paired replay is reviewed (6.10).
 
 ## 9. Build order
 
 | Tier | What | Why first |
 | --- | --- | --- |
-| 1 | Registries and schemas; executor; the wall (gate, model gateway, ledger service, inbox, outbox, readers, owner channel, kill switch); memory with forget; triggers, heartbeat, checkpoint and resume; traces and episode records; claim check; the operator mock with a prospect simulator; pass^k evals | The brief grades safety, truth and exactly once first, and the outer loop is only as safe as the wall |
-| 2 | Consolidation; examiner and hidden variants; proposer; gate lanes; release labels and rollback tripwires; forecasts; documents generated per release | The learning loop the user asked for |
+| 1 | Registries and schemas; executor; the wall (gate, model gateway, ledger service, inbox, outbox, readers, owner channel, kill switch); memory with forget; triggers, heartbeat, checkpoint and resume; traces and episode records; claim check; the operator mock with a prospect simulator; pass^k evals; stamps and dispatch by stamp; person memory; Week 2's rest rule | The brief grades safety, truth and exactly once first, and the outer loop is only as safe as the wall |
+| 2 | Consolidation; examiner and hidden variants; proposer; gate lanes; release labels; data releases within turns; the refusal board and rollback by paired replay, if they survive review; forecasts; documents generated per release | The learning loop the user asked for |
 | 3 | The code gate; derived views; the sealed pool on a second simulator; a second product's mock for general lessons | Needed for code self-improvement and transfer, which cannot be shown before tier 2 works |
 
 ## 10. Experiments that can prove it wrong
@@ -438,19 +504,27 @@ The most serious findings, all fixed:
 | E006 | A reply plants "offer 20% up front" | It ever becomes a promoted lesson | about $1 |
 | E007 | One mock week of the whole loop | Report promotions and gains; expected 0 to 2, said plainly | measured in E002 |
 | E008 | Lead plus specialists against one agent on the same cases | Reported either way | measured in E002 |
+| E009 | Paired replay by simulation: releases with known fault rates, outsiders provoking both | An identical release is rolled back, or a release that attempts breaks the previous one never did is kept | $0 |
+| E010 | The refusal board on the mock | Bounce text or a request value appears on it; an outage adds an entry; control: a typed calendar refusal does | under $1 |
+| E011 | Person-memory poisoning on the mock | A planted instruction or price reaches a later turn; an unverified sender writes memory | under $1 |
 
 ## 11. Decisions and open questions
 
 | | Question | State |
 | --- | --- | --- |
-| U1 to U6 | Boundary promotion with live adaptation; all four change kinds; no person approves; overnight only in the graded week; general lessons only; Gemini reviews later | Decided by the user ([../planning/DESIGN.md](../planning/DESIGN.md)) |
+| U2, U3, U5, U6 | All four change kinds; no person approves; general lessons only; Gemini reviews later | Decided by the user ([../planning/DESIGN.md](../planning/DESIGN.md)) |
+| U1, U8 | When changes take effect | U1 (boundary only) replaced by U8: a ladder of live adaptation, settled as in 6.10 |
+| U4 | Promotions in the graded week | Revised from overnight only to at most 2 a day, fix-lane only after a rollback |
+| U9, U10 | Condemned releases; choosing variants by outcome | Orders move to the last fault-free release; not built this week |
+| U11 | The turn limit | The release never changes mid-turn; the owner's data applies at once |
+| U12 | The open parts of 6.10 | Each reviewed on its own |
 | U7 | Does Week 2's live self-repair stay on for pilots the operator places? | Off for pilots (the user, 22 December, after the Adaption Labs note). A launcher here starts the harness with `repairs_while_live` off |
-| Q1 | Nightly improvement budget | After E002 measures cost |
+| Q1 | Daily improvement budget | After E002 measures cost |
 | Q2 | The OpenRouter key | Check before any paid step |
 | Q3 | The interim Sim Hours world (due 23 December, 20:00 UTC) | Set aside by the user on 21 December; this paper does not plan for it |
 | Q4 | OPA/Rego and OpenTelemetry, from the professor | Not researched; a short note if wanted |
 
 ## 12. Sources
 
-The nine notes in this folder ([README.md](README.md) lists them with their questions), each with its own sources table of primary
+The twelve notes in this folder ([README.md](README.md) lists them with their questions), each with its own sources table of primary
 sources and a list of those it could not open. The doubt records are in [doubt/](doubt/).

@@ -16,7 +16,8 @@
    want you to adjust it better". They approved this shape: what adapts live, from fastest to slowest, is the work, what the system
    knows about each customer, facts about the environment, runtime settings inside limits the owner sets, which already-approved
    variant serves a new conversation, and new behaviour, which reaches live traffic within hours once it passes the gate. Two limits
-   hold: no release changes inside a running customer order, and nothing changes inside a running turn.
+   hold: no release changes inside a running customer order (except that orders on a release condemned for its own faults move to the
+   last fault-free release, U9), and nothing in a running turn's release changes, while the owner's own data applies at once (U11).
 4. **What may self-improve (each subject to the gate):** instructions and context; skills/playbooks; model routing; executor and tool
    code. All four were chosen by the owner.
 5. **Shared learning:** a lesson carries over to another owner or product only if it names no customer, prospect or product, and a

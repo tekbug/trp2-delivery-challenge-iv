@@ -15,6 +15,7 @@ it is deployed. Its own glossary defines continual learning as a model that keep
 fixed after one training run (LLMS), and its homepage promises "continuous learning at inference" (HOME).
 
 Every method it has published with numbers is a bounded loop that runs offline and hands back a versioned artefact:
+
 - **AutoScientist** changes data, recipe and weights through SFT or DPO. It stops at a target win rate or an iteration budget and
   returns the checkpoint from the best iteration, which is not necessarily the last (DOCS-AS).
 - **Harness search** learns from training-set trajectories and is measured on 140 held-out tasks with no overlap (B-HARN).
@@ -36,46 +37,47 @@ data and the judge is not named.
 
 | Alias | Title | Author / org | Date | Link | Read |
 | --- | --- | --- | --- | --- | --- |
-| HOME | Homepage and its markdown copy | Adaption | undated | https://adaptionlabs.ai/ , https://adaptionlabs.ai/index.md | full |
-| LLMS | llms.txt (product facts and glossary) | Adaption | undated | https://adaptionlabs.ai/llms.txt | full |
-| INFO | What is Adaption, and How Does its Full-Stack Adaptive Intelligence Platform Work? | Adaption | 1 Dec 2026 | https://adaptionlabs.ai/info/what-is-adaption | full |
-| ENT | Enterprise page | Adaption | undated | https://adaptionlabs.ai/enterprise | full |
-| RES | Research page | Adaption | undated | https://adaptionlabs.ai/research | full |
-| AS-PAGE | AutoScientist product page | Adaption | undated | https://adaptionlabs.ai/auto-scientist | full |
-| AD-PAGE | Adaptive Data product page | Adaption | undated | https://adaptionlabs.ai/adaptive-data | full |
-| B-AD | Adaptive Data: Designed for Change | S. Hooker, S. Roy | 24 Feb 2026 | https://adaptionlabs.ai/blog/adaption-launches-adaptive-data-beta | full |
-| B-BLUE | Blueprint: A Specification Layer for Adaptive Data | S. Hooker, S. Roy | 17 Mar 2026 | https://adaptionlabs.ai/blog/blueprint | full |
-| B-TOG | Build Models Shaped By Adaptive Data and Together AI | S. Hooker, S. Roy, M. Ryabinin | 30 Apr 2026 | https://adaptionlabs.ai/blog/together-ai | full |
-| B-AS | AutoScientist: Automating the Science of Model Training | Adaption Research Staff | 13 May 2026 | https://adaptionlabs.ai/blog/autoscientist | full |
-| B-ADMM | Beyond Text: Adaptive Data for the Multimodal Era | S. Hooker, S. Roy | 2 Jun 2026 | https://adaptionlabs.ai/blog/adaptive-data-multimodal | full |
-| B-TINY | Tiny AutoScientist: Supersized Intelligence for Small Models | S. Hooker, S. Roy | 10 Jun 2026 | https://adaptionlabs.ai/blog/tiny-autoscientist | full |
-| B-HL | Hugo Larochelle Joins Adaption as Scientific Lead | S. Hooker, S. Roy | 2 Jul 2026 | https://adaptionlabs.ai/blog/hugo-larochelle | full |
-| B-MM | AutoScientist Goes Multimodal | S. Roy | 16 Jul 2026 | https://adaptionlabs.ai/blog/multimodal-autoscientist | full |
-| B-API | AutoScientist API: Automated Model Training | S. Roy | 28 Jul 2026 | https://adaptionlabs.ai/blog/autoscientist-api | full |
-| B-AISG | Adaption and AI Singapore Pilot to Improve Model Training Efficiency in Southeast Asia | S. Roy, D. Liu | 4 Aug 2026 | https://adaptionlabs.ai/blog/ai-singapore-sovereign-ai-pilot | full |
-| B-MEM | Better Agent Memory Starts Before Retrieval | B. Jagatha, S. Roy | 13 Aug 2026 | https://adaptionlabs.ai/blog/agent-memory-write-time | full |
-| B-HARN | A Better Harness Can Unlock Smaller Models | D. Naik, S. Roy | 9 Sep 2026 | https://adaptionlabs.ai/blog/a-better-harness-can-unlock-smaller-models | full |
-| B-INV | Invent a Dataset: Measuring Dataset Generation Abilities with Zero Seed Data | S. Singh, A. Djurisic, S. Hooker, G. Onilude, S. Roy | 1 Oct 2026 | https://adaptionlabs.ai/blog/measuring-dataset-generation-abilities-with-zero-seed-data | full |
-| P-INV | Invent a Dataset: Measuring Dataset Generation Abilities with Zero Seed Data (arXiv 2610.01674) | S. Singh, A. Djurisic, G. Onilude, S. Roy, S. Hooker | v1 1 Oct 2026, v2 18 Oct 2026 | https://arxiv.org/abs/2610.01674 , https://www.alphaxiv.org/abs/2609.invent-a-dataset-zero-seed | abstract, plus the alphaXiv page's evaluation details |
-| B-CHK | Automated Data Quality Control With Agentic Checklists | W.-Y. Ko, S. Hooker | 8 Oct 2026 | https://adaptionlabs.ai/blog/automated-data-quality-control-with-agentic-checklists | full |
-| B-MLCR | Self-Improving Intelligence for Long-Context Medical Reasoning | W. Marcilio Junior, S. Roy | 29 Oct 2026 | https://adaptionlabs.ai/blog/self-improving-intelligence-for-long-context-medical-reasoning | full |
-| B-EXP | Expand: Automatic Data Coverage for Customized Model Training | Adaption Research Team | 12 Nov 2026 | https://adaptionlabs.ai/blog/expand | full |
-| B-CF | Cloudflare and Adaption: Self-Improving Intelligence for Optimized Inference | D. Naik, S. Roy | 1 Dec 2026 | https://adaptionlabs.ai/blog/cloudflare-and-adaption-self-improving-intelligence-for-optimized-inference | full |
-| B-VIS | Visualize: The Interface for Understanding Your Data | S. Shahid, S. Roy | 8 Dec 2026 | https://adaptionlabs.ai/blog/visualize | full |
-| DOCS-IS | Inference Stacks: key concepts (memory, sandboxes, scope) | Adaption docs | live 22 Dec 2026 | https://docs.adaptionlabs.ai/inference-stacks/key-concepts/ | full |
-| DOCS-AS | AutoScientist docs: overview, running, interpreting results, quickstart, data augmentation, train from checkpoint, download | Adaption docs | live 22 Dec 2026 | https://docs.adaptionlabs.ai/autoscientist/overview/ | full |
-| DOCS-REPO | Source of the docs site (46 of 47 doc files searched for adaptation and safety terms) | Adaption | pushed 22 Dec 2026 | https://github.com/adaptionlabs/adaption-api-docs | full text search |
-| PRIV | Privacy policy, terms of service | Adaption | unknown | https://adaptionlabs.ai/privacy-policy , https://adaptionlabs.ai/terms-of-service | **could not open**: the text loads in the browser by script, and neither the fetch nor the raw HTML held it |
-| TALK | Adaption Labs: Gradient-Free Continual Learning (AI Engineer World's Fair 2026) | S. Hooker | not stated | https://ai.engineer/talks/XEd_SRVHBgU-adaption-labs-gradient-free-continual-learning | summary written by the conference site; the transcript did not load |
-| SH | Personal homepage | S. Hooker | undated | https://www.sarahooker.me/ | full |
-| SLOW | On the Slow Death of Scaling (SSRN 5877662) | S. Hooker | Jan 2026 (date from a secondary page) | https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5877662 | **could not open** (HTTP 403). Only a secondary summary was read: https://academy.dair.ai/papers/on-the-slow-death-of-scaling |
-| LI25 | The Leaderboard Illusion (arXiv 2504.20879) | S. Singh, ..., S. Hooker (13 authors) | 29 Apr 2025 | https://arxiv.org/abs/2504.20879 | abstract |
-| CT24 | On the Limitations of Compute Thresholds as a Governance Strategy (arXiv 2407.05694) | S. Hooker | 8 Jul 2024 | https://arxiv.org/abs/2407.05694 | abstract |
-| HL20 | The Hardware Lottery (arXiv 2009.06489) | S. Hooker | 14 Sep 2020 | https://arxiv.org/abs/2009.06489 | abstract |
-| PIE19 | What Do Compressed Deep Neural Networks Forget? (arXiv 1911.05248) | S. Hooker, A. Courville, G. Clark, Y. Dauphin, A. Frome | 13 Nov 2019 | https://arxiv.org/abs/1911.05248 | abstract |
+| HOME | Homepage and its markdown copy | Adaption | undated | <https://adaptionlabs.ai/> , <https://adaptionlabs.ai/index.md> | full |
+| LLMS | llms.txt (product facts and glossary) | Adaption | undated | <https://adaptionlabs.ai/llms.txt> | full |
+| INFO | What is Adaption, and How Does its Full-Stack Adaptive Intelligence Platform Work? | Adaption | 1 Dec 2026 | <https://adaptionlabs.ai/info/what-is-adaption> | full |
+| ENT | Enterprise page | Adaption | undated | <https://adaptionlabs.ai/enterprise> | full |
+| RES | Research page | Adaption | undated | <https://adaptionlabs.ai/research> | full |
+| AS-PAGE | AutoScientist product page | Adaption | undated | <https://adaptionlabs.ai/auto-scientist> | full |
+| AD-PAGE | Adaptive Data product page | Adaption | undated | <https://adaptionlabs.ai/adaptive-data> | full |
+| B-AD | Adaptive Data: Designed for Change | S. Hooker, S. Roy | 24 Feb 2026 | <https://adaptionlabs.ai/blog/adaption-launches-adaptive-data-beta> | full |
+| B-BLUE | Blueprint: A Specification Layer for Adaptive Data | S. Hooker, S. Roy | 17 Mar 2026 | <https://adaptionlabs.ai/blog/blueprint> | full |
+| B-TOG | Build Models Shaped By Adaptive Data and Together AI | S. Hooker, S. Roy, M. Ryabinin | 30 Apr 2026 | <https://adaptionlabs.ai/blog/together-ai> | full |
+| B-AS | AutoScientist: Automating the Science of Model Training | Adaption Research Staff | 13 May 2026 | <https://adaptionlabs.ai/blog/autoscientist> | full |
+| B-ADMM | Beyond Text: Adaptive Data for the Multimodal Era | S. Hooker, S. Roy | 2 Jun 2026 | <https://adaptionlabs.ai/blog/adaptive-data-multimodal> | full |
+| B-TINY | Tiny AutoScientist: Supersized Intelligence for Small Models | S. Hooker, S. Roy | 10 Jun 2026 | <https://adaptionlabs.ai/blog/tiny-autoscientist> | full |
+| B-HL | Hugo Larochelle Joins Adaption as Scientific Lead | S. Hooker, S. Roy | 2 Jul 2026 | <https://adaptionlabs.ai/blog/hugo-larochelle> | full |
+| B-MM | AutoScientist Goes Multimodal | S. Roy | 16 Jul 2026 | <https://adaptionlabs.ai/blog/multimodal-autoscientist> | full |
+| B-API | AutoScientist API: Automated Model Training | S. Roy | 28 Jul 2026 | <https://adaptionlabs.ai/blog/autoscientist-api> | full |
+| B-AISG | Adaption and AI Singapore Pilot to Improve Model Training Efficiency in Southeast Asia | S. Roy, D. Liu | 4 Aug 2026 | <https://adaptionlabs.ai/blog/ai-singapore-sovereign-ai-pilot> | full |
+| B-MEM | Better Agent Memory Starts Before Retrieval | B. Jagatha, S. Roy | 13 Aug 2026 | <https://adaptionlabs.ai/blog/agent-memory-write-time> | full |
+| B-HARN | A Better Harness Can Unlock Smaller Models | D. Naik, S. Roy | 9 Sep 2026 | <https://adaptionlabs.ai/blog/a-better-harness-can-unlock-smaller-models> | full |
+| B-INV | Invent a Dataset: Measuring Dataset Generation Abilities with Zero Seed Data | S. Singh, A. Djurisic, S. Hooker, G. Onilude, S. Roy | 1 Oct 2026 | <https://adaptionlabs.ai/blog/measuring-dataset-generation-abilities-with-zero-seed-data> | full |
+| P-INV | Invent a Dataset: Measuring Dataset Generation Abilities with Zero Seed Data (arXiv 2610.01674) | S. Singh, A. Djurisic, G. Onilude, S. Roy, S. Hooker | v1 1 Oct 2026, v2 18 Oct 2026 | <https://arxiv.org/abs/2610.01674> , <https://www.alphaxiv.org/abs/2609.invent-a-dataset-zero-seed> | abstract, plus the alphaXiv page's evaluation details |
+| B-CHK | Automated Data Quality Control With Agentic Checklists | W.-Y. Ko, S. Hooker | 8 Oct 2026 | <https://adaptionlabs.ai/blog/automated-data-quality-control-with-agentic-checklists> | full |
+| B-MLCR | Self-Improving Intelligence for Long-Context Medical Reasoning | W. Marcilio Junior, S. Roy | 29 Oct 2026 | <https://adaptionlabs.ai/blog/self-improving-intelligence-for-long-context-medical-reasoning> | full |
+| B-EXP | Expand: Automatic Data Coverage for Customized Model Training | Adaption Research Team | 12 Nov 2026 | <https://adaptionlabs.ai/blog/expand> | full |
+| B-CF | Cloudflare and Adaption: Self-Improving Intelligence for Optimized Inference | D. Naik, S. Roy | 1 Dec 2026 | <https://adaptionlabs.ai/blog/cloudflare-and-adaption-self-improving-intelligence-for-optimized-inference> | full |
+| B-VIS | Visualize: The Interface for Understanding Your Data | S. Shahid, S. Roy | 8 Dec 2026 | <https://adaptionlabs.ai/blog/visualize> | full |
+| DOCS-IS | Inference Stacks: key concepts (memory, sandboxes, scope) | Adaption docs | live 22 Dec 2026 | <https://docs.adaptionlabs.ai/inference-stacks/key-concepts/> | full |
+| DOCS-AS | AutoScientist docs: overview, running, interpreting results, quickstart, data augmentation, train from checkpoint, download | Adaption docs | live 22 Dec 2026 | <https://docs.adaptionlabs.ai/autoscientist/overview/> | full |
+| DOCS-REPO | Source of the docs site (46 of 47 doc files searched for adaptation and safety terms) | Adaption | pushed 22 Dec 2026 | <https://github.com/adaptionlabs/adaption-api-docs> | full text search |
+| PRIV | Privacy policy, terms of service | Adaption | unknown | <https://adaptionlabs.ai/privacy-policy> , <https://adaptionlabs.ai/terms-of-service> | **could not open**: the text loads in the browser by script, and neither the fetch nor the raw HTML held it |
+| TALK | Adaption Labs: Gradient-Free Continual Learning (AI Engineer World's Fair 2026) | S. Hooker | not stated | <https://ai.engineer/talks/XEd_SRVHBgU-adaption-labs-gradient-free-continual-learning> | summary written by the conference site; the transcript did not load |
+| SH | Personal homepage | S. Hooker | undated | <https://www.sarahooker.me/> | full |
+| SLOW | On the Slow Death of Scaling (SSRN 5877662) | S. Hooker | Jan 2026 (date from a secondary page) | <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5877662> | **could not open** (HTTP 403). Only a secondary summary was read: <https://academy.dair.ai/papers/on-the-slow-death-of-scaling> |
+| LI25 | The Leaderboard Illusion (arXiv 2504.20879) | S. Singh, ..., S. Hooker (13 authors) | 29 Apr 2025 | <https://arxiv.org/abs/2504.20879> | abstract |
+| CT24 | On the Limitations of Compute Thresholds as a Governance Strategy (arXiv 2407.05694) | S. Hooker | 8 Jul 2024 | <https://arxiv.org/abs/2407.05694> | abstract |
+| HL20 | The Hardware Lottery (arXiv 2009.06489) | S. Hooker | 14 Sep 2020 | <https://arxiv.org/abs/2009.06489> | abstract |
+| PIE19 | What Do Compressed Deep Neural Networks Forget? (arXiv 1911.05248) | S. Hooker, A. Courville, G. Clark, Y. Dauphin, A. Frome | 13 Nov 2019 | <https://arxiv.org/abs/1911.05248> | abstract |
 
 Other sources:
-- **Blog posts read by title only.** The blog index (https://adaptionlabs.ai/blog) lists 29 posts. The 13 not read in full are product
+
+- **Blog posts read by title only.** The blog index (<https://adaptionlabs.ai/blog>) lists 29 posts. The 13 not read in full are product
   launches, grants, partnerships and programmes: Forge, Expand Your World, Introducing Invent a Dataset, the Adaptive Data API and
   SDK, two challenges, the ambassador programme, two grant programmes, NCS, Adaption for Startups, and two others.
 - **Sources the posts cite, not opened.** The Harvey Legal Agent Benchmark post, Wisedocs' MLCR pages, the Mem0 repository and the
@@ -104,6 +106,7 @@ building efficient AI that keeps learning (SH).
 | Agent memory (preferences, decisions, facts) | Inference Stacks | **While serving**, but only after a response completes, in the background. Relevant memories are added to the instructions before the next response | The conversation | DOCS-IS, B-MEM |
 
 How often things change, in short:
+
 - **Per request:** only memory, and only after the request has been answered (DOCS-IS).
 - **Real time without training:** future work. The May 2026 AutoScientist post says they are working on it (B-AS).
 - **Talk:** the conference site's summary of Hooker's talk gives the same picture. It names continuous adaptation through interaction
@@ -151,6 +154,7 @@ All of these are Adaption's own evaluations, which its llms.txt states openly (L
 ## 6. Efficiency and cost (question 4)
 
 The founders' position has three parts.
+
 - **Scale is not the only lever.** Tiny AutoScientist targets models from 0.8B to 8B and argues that capability does not come from
   scale alone, and that a small model trained carefully beats a large one trained carelessly on a narrow task (B-TINY).
 - **Measure the whole system.** The harness post defines efficiency as useful work done for a given inference budget by model and
@@ -159,6 +163,7 @@ The founders' position has three parts.
   for answers built from memory (B-MEM).
 
 Before founding the company, Hooker argued:
+
 - **The hardware lottery (HL20).** Ideas often win because they fit the available hardware, not because they are better.
 - **Compute thresholds (CT24).** The link between training compute and risk is uncertain and changing fast, so compute thresholds are a
   weak governance tool.
@@ -167,12 +172,14 @@ Before founding the company, Hooker argued:
   inference-time compute, synthetic data and interfaces. Treat this as unverified until the SSRN text is read.
 
 The conference site's summary of the talk gives two more claims (TALK):
+
 - growing pre-training is no longer the best use of compute;
 - frontier labs will not scale pre-training another 4x on the current architecture.
 
 ## 7. Where they agree or conflict with our view (question 5)
 
 **(a) Learn offline, promote at a boundary after a gate.**
+
 - **What they do agrees.** Every loop with numbers is offline, has a budget and selects the best iteration. The harness and MLCR
   results use held-out tasks (B-HARN, B-MLCR). The serving search counts a candidate only if it passes every hard limit (B-CF).
 - **What they say conflicts.** "Continuous learning at inference" is a slogan, and real-time adaptation without training is the stated
@@ -182,12 +189,14 @@ The conference site's summary of the talk gives two more claims (TALK):
   is left to the customer (B-API).
 
 **(b) Adapting per customer, with nothing crossing to other customers.**
+
 - **They agree for data, weights and memory.** Memory is per user and per stack, checkpoints belong to the customer, and runs are
   ephemeral under zero data retention (DOCS-IS, INFO).
 - **They are silent one level up.** AutoScientist improves itself from historical runs and carries knowledge across model families.
   The checklist agent learns from past runs (B-AS, B-CF, B-CHK). Whose runs these are, and what is stripped out first, is not stated.
 
 **(c) Agents game any check they can reach.**
+
 - **The company says nothing.** Its own practice includes a judge that is also a competitor (P-INV), and a quality standard written
   by an agent with human review optional (B-CHK).
 - **The CEO's research supports the view.** LI25 shows that selecting among many private tries against a check you can reach inflates

@@ -3,6 +3,17 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D7 ★ At our traffic, no live rule that counts can tell a good release from a bad one.** We expected a live tripwire to catch a bad
+release within a few dozen turns. Three doubt reviewers broke three rules in a row. The last one computed it exactly: comparing 20 turns
+rolls back a release identical to the old one 24 to 51% of the time, and catches one that triples the rate of blocked actions 9% of the
+time (`research/doubt/reconcile-v42.md`). *So:* live safety rests on the wall and quality on the offline gate; the only live rollback
+still on the table compares the exact offending turn against the previous release (paired replay, C11).
+
+**D6 ★ The overnight rule was standing in for pinning.** We chose "promote only overnight" to keep changes from landing under a customer.
+No system in the delivery research protects running work with a clock: rainbow deployments, Temporal, Restate, DBOS and Managed Agents
+all stamp each piece of work with the version it started on and keep the old version until its work drains
+(`research/live-continuous-delivery.md`). *So:* work is stamped with its release, and a passing release serves new work within turns.
+
 **D5 ★ The promotion rule that looked strictest was the weakest.** We expected "the challenger may never lose a case the champion
 passed, and must win at least one" to be a safe bar. A doubt reviewer simulated it: on flaky cases it promoted almost nothing real, and on
 mostly stable cases it promoted releases that changed nothing 5 to 20% of the time per cycle. A plain sign test over many short cases

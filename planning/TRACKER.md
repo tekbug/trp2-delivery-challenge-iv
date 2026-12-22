@@ -3,18 +3,20 @@
 **Start here in a new session.** Last updated Tuesday 22 December 2026, evening EAT. Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
-**In one line:** the research on self-improvement and architecture is done and written up. Nine primary-source notes, two doubt cycles
-(126 findings), and E001 (gate statistics, no model money) produced architecture v3, in
-[research/rsi-architecture-synthesis.md](../research/rsi-architecture-synthesis.md). Nothing is built; no model money is spent. The
-user set Sim Hours aside on 21 December: architecture first, then mocks and experiments, then Sim Hours.
+**In one line:** research continues; nothing is built or run. The architecture paper is at version 4
+([research/rsi-architecture-synthesis.md](../research/rsi-architecture-synthesis.md)): twelve primary-source notes, five doubt cycles
+(229 findings) and E001. On 22 December the user asked for more live adaptation (U8). Three notes and three doubt cycles settled
+stamping work with its release, data releases within turns, person memory and Week 2's rest rule (section 6.10). Live rollback, the
+refusal board, person-memory details and condemned moves are open (C11 to C14), each to be reviewed on its own (U12). The user said
+"no running yet": no experiment, paid or free, runs until they say so.
 
 | Next | Where |
 | --- | --- |
-| **1. The user reads the synthesis** and sets the nightly improvement budget once E002 measures cost | `research/rsi-architecture-synthesis.md` section 11 |
-| 2. Gemini reviews the synthesis against `research/doubt/contract.md` (the user's U6), and its findings are reconciled like the others | `research/doubt/` |
-| 3. Write `ARCHITECTURE.md` from v3, and move C1 to C10 in DESIGN.md to decided where v3 settles them | `planning/` |
-| 4. E002: A/A run of 10 decision cases × K 3 on the mock with a paid model (under $1), after checking the OpenRouter key | `experiments/` |
-| 5. Build tier 1 (the wall, the ledger, memory, the operator mock), then E003 and E004 | synthesis section 9 |
+| **1. Review C11, live rollback by paired replay, on its own** (a fresh reviewer, the contract, and a one-page artifact) | `research/doubt/`, `planning/DESIGN.md` C11 |
+| 2. Then C12 (refusal board), C13 (person memory), C14 (condemned moves), one review each | `planning/DESIGN.md` |
+| 3. Gemini reviews the paper against `research/doubt/contract.md` (the user runs it, U6) | `research/doubt/` |
+| 4. When the user allows running: E009 (no cost), then E002 (under $1, after checking the OpenRouter key) | `experiments/` |
+| 5. Write `ARCHITECTURE.md` from v4, then build tier 1 | synthesis sections 6 and 9 |
 
 ## Waiting for the user
 
@@ -23,7 +25,7 @@ user set Sim Hours aside on 21 December: architecture first, then mocks and expe
 | Keys in `.env` (`ANTHROPIC_API_KEY`, `OPEN_ROUTER_API_KEY`). Week 2's OpenRouter key was due to stop just after midnight on 22 December | Any model call |
 | The spend cap for one simulated sales week (`RUN_BUDGET_USD`). The workspace habit is $2 an order | Step 5 |
 | Does Week 3 have a client case? Only the engineering brief is here | The workspace map |
-| The nightly improvement budget, once E002 measures cost per case | The outer loop |
+| The daily improvement budget, once E002 measures cost per case | The outer loop |
 | Gemini's review of the synthesis (the user runs it) | Doubt cycle 3 |
 | Let the graders open `delivery-challenge-iii`: the offer's evidence points into it | The final |
 
@@ -38,12 +40,14 @@ user set Sim Hours aside on 21 December: architecture first, then mocks and expe
 | Owner data (prices, rules, opt-outs) is read live at every check; a customer order finishes on the release it started on | Reviewers found every reading of "session" either let live mutation back in or applied an owner's price change late |
 | Promotion uses a sign-test general lane and a hidden-variant fix lane, at α = 0.0125 a cycle | E001 (D5) |
 | The brief's business approvals (prices, tiers, new templates) still go to the owner despite U3 | U3 is about engineering changes; the brief requires these |
+| Work is stamped with the release it started on; a passing data release serves new work within turns | The overnight rule was standing in for pinning (D6, U4, U8) |
+| No live rollback rule that counts traffic | At tens of turns it fails both ways (D7); paired replay is the open proposal (C11) |
 
 ## Numbers
 
 | | Now |
 | --- | --- |
 | Tests | 0 |
-| Experiments | 1 (E001, simulation) |
+| Experiments | 1 (E001, simulation); E009 to E011 planned |
 | Model money spent this week | $0 |
 | Interim submissions used | 0 of 5 |
