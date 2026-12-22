@@ -1,0 +1,175 @@
+{
+ "K": 3,
+ "trials_per_cell": 3000,
+ "seed": 22,
+ "general_lane": {
+  "flaky": {
+   "base_mean": 0.699,
+   "n=30,alpha=0.05": {
+    "A/A promoted": 0.0307,
+    "+5 points promoted": 0.1273,
+    "+10 points promoted": 0.3987,
+    "+15 points promoted": 0.7327,
+    "redistribution (half up, half down) promoted": 0.008
+   },
+   "n=30,alpha=0.0125": {
+    "A/A promoted": 0.007,
+    "+5 points promoted": 0.0467,
+    "+10 points promoted": 0.1893,
+    "+15 points promoted": 0.491,
+    "redistribution (half up, half down) promoted": 0.0007
+   },
+   "n=60,alpha=0.05": {
+    "A/A promoted": 0.044,
+    "+5 points promoted": 0.2417,
+    "+10 points promoted": 0.694,
+    "+15 points promoted": 0.958,
+    "redistribution (half up, half down) promoted": 0.008
+   },
+   "n=60,alpha=0.0125": {
+    "A/A promoted": 0.0057,
+    "+5 points promoted": 0.095,
+    "+10 points promoted": 0.4527,
+    "+15 points promoted": 0.8697,
+    "redistribution (half up, half down) promoted": 0.0013
+   },
+   "n=100,alpha=0.05": {
+    "A/A promoted": 0.0307,
+    "+5 points promoted": 0.3487,
+    "+10 points promoted": 0.8737,
+    "+15 points promoted": 0.9937,
+    "redistribution (half up, half down) promoted": 0.004
+   },
+   "n=100,alpha=0.0125": {
+    "A/A promoted": 0.0083,
+    "+5 points promoted": 0.17,
+    "+10 points promoted": 0.7203,
+    "+15 points promoted": 0.9827,
+    "redistribution (half up, half down) promoted": 0.0013
+   },
+   "n=150,alpha=0.05": {
+    "A/A promoted": 0.0323,
+    "+5 points promoted": 0.4773,
+    "+10 points promoted": 0.9407,
+    "+15 points promoted": 0.9943,
+    "redistribution (half up, half down) promoted": 0.0007
+   },
+   "n=150,alpha=0.0125": {
+    "A/A promoted": 0.0083,
+    "+5 points promoted": 0.2573,
+    "+10 points promoted": 0.89,
+    "+15 points promoted": 0.9937,
+    "redistribution (half up, half down) promoted": 0.0
+   }
+  },
+  "decision": {
+   "base_mean": 0.665,
+   "n=30,alpha=0.05": {
+    "A/A promoted": 0.016,
+    "+5 points promoted": 0.2177,
+    "+10 points promoted": 0.6647,
+    "+15 points promoted": 0.9193,
+    "redistribution (half up, half down) promoted": 0.014
+   },
+   "n=30,alpha=0.0125": {
+    "A/A promoted": 0.0023,
+    "+5 points promoted": 0.0713,
+    "+10 points promoted": 0.38,
+    "+15 points promoted": 0.783,
+    "redistribution (half up, half down) promoted": 0.003
+   },
+   "n=60,alpha=0.05": {
+    "A/A promoted": 0.031,
+    "+5 points promoted": 0.4947,
+    "+10 points promoted": 0.9627,
+    "+15 points promoted": 0.9993,
+    "redistribution (half up, half down) promoted": 0.0153
+   },
+   "n=60,alpha=0.0125": {
+    "A/A promoted": 0.006,
+    "+5 points promoted": 0.2683,
+    "+10 points promoted": 0.874,
+    "+15 points promoted": 0.9963,
+    "redistribution (half up, half down) promoted": 0.003
+   },
+   "n=100,alpha=0.05": {
+    "A/A promoted": 0.0337,
+    "+5 points promoted": 0.7297,
+    "+10 points promoted": 0.998,
+    "+15 points promoted": 1.0,
+    "redistribution (half up, half down) promoted": 0.0147
+   },
+   "n=100,alpha=0.0125": {
+    "A/A promoted": 0.0077,
+    "+5 points promoted": 0.5077,
+    "+10 points promoted": 0.9877,
+    "+15 points promoted": 1.0,
+    "redistribution (half up, half down) promoted": 0.0033
+   },
+   "n=150,alpha=0.05": {
+    "A/A promoted": 0.0373,
+    "+5 points promoted": 0.889,
+    "+10 points promoted": 0.9993,
+    "+15 points promoted": 0.9997,
+    "redistribution (half up, half down) promoted": 0.0143
+   },
+   "n=150,alpha=0.0125": {
+    "A/A promoted": 0.009,
+    "+5 points promoted": 0.719,
+    "+10 points promoted": 0.999,
+    "+15 points promoted": 1.0,
+    "redistribution (half up, half down) promoted": 0.0027
+   }
+  }
+ },
+ "fix_lane": {
+  "n=30,variants=3": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.7723,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.0923,
+   "fix that costs 5 points elsewhere promoted": 0.4547
+  },
+  "n=30,variants=5": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.699,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.0187,
+   "fix that costs 5 points elsewhere promoted": 0.3797
+  },
+  "n=60,variants=3": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.7587,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.093,
+   "fix that costs 5 points elsewhere promoted": 0.1917
+  },
+  "n=60,variants=5": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.6697,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.0213,
+   "fix that costs 5 points elsewhere promoted": 0.1897
+  },
+  "n=100,variants=3": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.7377,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.0963,
+   "fix that costs 5 points elsewhere promoted": 0.0677
+  },
+  "n=100,variants=5": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.654,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.022,
+   "fix that costs 5 points elsewhere promoted": 0.0627
+  },
+  "n=150,variants=3": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.726,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.09,
+   "fix that costs 5 points elsewhere promoted": 0.0173
+  },
+  "n=150,variants=5": {
+   "A/A promoted": 0.0,
+   "real fix, no side effect, promoted": 0.637,
+   "fragile fix (passes variants 60-85% of runs) promoted": 0.025,
+   "fix that costs 5 points elsewhere promoted": 0.0173
+  }
+ }
+}
