@@ -1,0 +1,24 @@
+== partial window p=0.3, W=3600s, 12/h
+  per_intent  intents= 2333 unfinished=   0 calls=  3373 mean-delay=    42s mean-of-max-delay=   284s mean-max-lag-after-window=  -213s down-flips/run= 0.0
+  c12_reset   intents= 2333 unfinished=   0 calls=  3372 mean-delay=    39s mean-of-max-delay=   180s mean-max-lag-after-window=  -240s down-flips/run= 1.0
+  c12_keep    intents= 2333 unfinished=   0 calls=  3354 mean-delay=    59s mean-of-max-delay=   245s mean-max-lag-after-window=  -206s down-flips/run= 1.0
+== partial window p=0.3, W=3600s, 60/h
+  per_intent  intents=11909 unfinished=   0 calls= 16968 mean-delay=    39s mean-of-max-delay=   608s mean-max-lag-after-window=    30s down-flips/run= 0.0
+  c12_reset   intents=11909 unfinished=   0 calls= 16903 mean-delay=    72s mean-of-max-delay=   436s mean-max-lag-after-window=    -1s down-flips/run= 5.2
+  c12_keep    intents=11909 unfinished=   0 calls= 15589 mean-delay=   511s mean-of-max-delay=  1493s mean-max-lag-after-window=   331s down-flips/run= 3.9
+== full outage p=1.0, W=1200s, 60/h
+  per_intent  intents=11909 unfinished=   0 calls= 26475 mean-delay=   302s mean-of-max-delay=  1796s mean-max-lag-after-window=   835s down-flips/run= 0.0
+  c12_reset   intents=11909 unfinished=   0 calls= 13108 mean-delay=   497s mean-of-max-delay=  1834s mean-max-lag-after-window=   691s down-flips/run= 1.0
+  c12_keep    intents=11909 unfinished=   0 calls= 13108 mean-delay=   497s mean-of-max-delay=  1834s mean-max-lag-after-window=   691s down-flips/run= 1.0
+== full outage p=1.0, W=3600s, committed=0.5, 60/h
+  per_intent  intents=11909 unfinished=   0 calls= 34536 mean-delay=   289s mean-of-max-delay=  2516s mean-max-lag-after-window=   507s down-flips/run= 0.0
+  c12_reset   intents=11909 unfinished=   0 calls= 21026 mean-delay=  1235s mean-of-max-delay=  2472s mean-max-lag-after-window=   223s down-flips/run=12.0
+  c12_keep    intents=11909 unfinished=   0 calls= 14726 mean-delay=  1674s mean-of-max-delay=  3302s mean-max-lag-after-window=   170s down-flips/run= 4.1
+== poison intent 0, healthy service, 12/h
+  per_intent  intents=  623 unfinished=  50 calls=  1920 mean-delay=     0s mean-of-max-delay=     0s mean-max-lag-after-window=     0s down-flips/run= 0.0
+  c12_reset   intents=  623 unfinished= 611 calls=  1419 mean-delay=     0s mean-of-max-delay=     0s mean-max-lag-after-window=     0s down-flips/run= 1.0
+  c12_keep    intents=  623 unfinished= 611 calls=  1419 mean-delay=     0s mean-of-max-delay=     0s mean-max-lag-after-window=     0s down-flips/run= 1.0
+== rate limit 10/60s, burst 40 in 60s at t=600, 30/h
+  per_intent  intents= 6959 unfinished=   0 calls= 17247 mean-delay=   289s mean-of-max-delay=  1755s mean-max-lag-after-window=  1755s down-flips/run= 0.0
+  c12_reset   intents= 6959 unfinished=   0 calls=  7738 mean-delay=    48s mean-of-max-delay=   182s mean-max-lag-after-window=   182s down-flips/run= 3.9
+  c12_keep    intents= 6959 unfinished=   0 calls=  7790 mean-delay=   147s mean-of-max-delay=   831s mean-max-lag-after-window=   831s down-flips/run= 4.1
