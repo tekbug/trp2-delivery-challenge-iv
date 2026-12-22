@@ -20,6 +20,20 @@ for exactly that: "each choice between one agent and several has a reason and a 
 | C9 | **How the system improves itself** | Research agent proposes a new version of an agent record; gate runs held-out evals k times and promotes only on a win with no broken rule; owner approves rules, prices and tiers / no self-improvement, owner edits only | Gated proposals, after the basics pass. Guard against learning the evals (ACE's context collapse, a gate that is too easy). The model that judges is never the one being improved (Week 2 router R8) |
 | C10 | **Prompt injection in replies** | A reader that turns a reply into typed facts, framed as untrusted, and code that decides / let the conversation agent read raw replies | The reader. Week 2's `base/reader.py` already does this for customer text |
 
+## The user's decisions (21 and 22 December 2026)
+
+These shape C9. They are the user's word, not yet tested; each still gets its experiment.
+
+| # | Decision | In the user's words, or the option chosen |
+| --- | --- | --- |
+| U1 | The system's own changes take effect only at a boundary; its work adapts to the customer within a task | "A is a preferred choice, but the capability should be there too … if customer X asks our tool to ran them an Ad and in the middle of the build they so add Y, add Z, minus F, minus K … i want our agent to be capable of understanding those flows while it is also learning" |
+| U2 | Self-improvement may change instructions and context, skills, model routing, and executor and tool code | All four options chosen (21 Dec) |
+| U3 | No person approves a self-improvement change, code included; the gate stays restrictive and must not be gameable | "i don't want manual approval to be there as i want the system to work by itself without human intervention, so i think the gate should remain restrictive. and i don't want the system to game the gates, or any of the boundaries that we have" (22 Dec). The brief's own business approvals (prices, tiers, new message templates) still go to the owner |
+| U4 | During the graded market week, at most one promotion, at its overnight boundary | "Overnight only" (22 Dec) |
+| U5 | A lesson carries to another owner or product only if it names no customer and a held-out check shows it helps elsewhere | "General lessons only" (21 Dec) |
+| U6 | A second model family reviews the documents later | "gemini will review the documents later on" (22 Dec) |
+| U7 | Whether Week 2's live self-repair stays on for pilots the operator places | Open: decided after reading Adaption Labs (`research/adaptive-ai-adaption-labs.md`) |
+
 ## Decided
 
 None yet.

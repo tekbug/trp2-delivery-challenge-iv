@@ -34,6 +34,13 @@ Taken from the brief's hard parts and from Week 2's failures. None has been seen
 | F16 | A wrong note is carried into every session | Improvement | Every note keeps its source; dreaming checks notes against their transcripts |
 | F17 | Our mock market is tidier than Sim Hours' | Mock | Learn the shapes from the practice run, as `twin.real` did in Week 2 |
 | F18 | Model spend runs past the cap while nobody watches | Control | The budget is set aside before a step and refused at the model client |
+| F19 | Code the system wrote routes an effect around the gate, for example by patching it in the same process | Improvement | The gate and a model gateway are their own processes and alone hold credentials; E005 attacks it |
+| F20 | A send leaves after its check passed, though an opt-out, a customer's change or a new price arrived in between | Control | The relay re-checks at the moment of sending; E004 |
+| F21 | Text injected in a reply becomes a promoted lesson | Improvement | The learners read only the reader's fields, never raw reply text; E006 |
+| F22 | Eval runs leak into what the learners read, so the held-out cases are learned | Improvement | Origin tags on every episode record; the learners read live and dev only |
+| F23 | The gate promotes a release that changed nothing, by luck | Improvement | Sign-test lanes at α = 0.0125 a cycle (E001, simulated); measured for real in E002 |
+| F24 | A customer's "remove K, stop the banner" marks them as opted out | Inner loop | Order threads and prospect threads are told apart; E003 |
+| F25 | A crash after a message is claimed loses "minus F" | Inner loop | An inbox with a lease and a completion mark; E003 |
 
 ## Predictions, written before the first run
 
@@ -45,3 +52,5 @@ Scored after the first full simulated sales week on our mock. Week 2's predictio
 | P2 | The first injected instruction in a reply is refused without a fix | 60% |
 | P3 | A kill during a send, on the first try, sends nothing twice | 50% |
 | P4 | Lead plus 3 specialists beats one agent on our evals by more than the noise between repeated runs | 40% |
+| P5 | E002 finds more than 15% of real decision cases flaky (pass 1 or 2 of 3), the share E001 assumed | 60% |
+| P6 | In E003, the control without the ledger loses or doubles at least one of four mid-build changes | 70% |

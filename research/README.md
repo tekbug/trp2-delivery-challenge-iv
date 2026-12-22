@@ -5,7 +5,7 @@ write-up of it.
 
 ## Notes written (21-22 December 2026)
 
-Seven were written by research agents in fresh contexts, each from primary sources with a link after every claim. The eighth is from our
+Eight were written by research agents in fresh contexts, each from primary sources with a link after every claim. The ninth is from our
 own Week 2 code and records. Each note ends with "Doubts" (where its evidence is weak) and "What this means" for us.
 
 | Note | The question it answers |
@@ -18,6 +18,14 @@ own Week 2 code and records. Each note ends with "Doubts" (where its evidence is
 | [agent-platforms-registries-memory.md](agent-platforms-registries-memory.md) | Agents as versioned records, memory scopes, resumable runs, one agent or many, across 13 platforms |
 | [operator-control-and-durability.md](operator-control-and-durability.md) | Defending against instructions hidden in replies, approval tiers, exactly-once sends and orders |
 | [inner-loop-adaptation-and-environment.md](inner-loop-adaptation-and-environment.md) | Following a request that changes mid-task, learning the environment, keeping fast and slow loops apart |
+| [adaptive-ai-adaption-labs.md](adaptive-ai-adaption-labs.md) | What Adaption Labs means by "adaptive AI", and whether it argues for a product changing itself while live |
+
+## The synthesis, and how it was checked
+
+- [rsi-architecture-synthesis.md](rsi-architecture-synthesis.md): what the notes add up to, the professor's four points, the proposed
+  architecture (v3), build order, experiments and open decisions. Read this first.
+- [doubt/](doubt/): the contract the reviewers checked against, drafts v1 and v2, and how each of the 126 findings from two doubt cycles
+  was classified and answered.
 
 ## The brief's own references
 
