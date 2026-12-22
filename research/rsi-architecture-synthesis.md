@@ -38,8 +38,8 @@ failures and its environment in the background, and keeps only changes that beat
   which models are resting, adapt at once. Section 6.10 has what is settled and what is still open.
 
 **What it will and will not show this week.** Its learning will be shown on our mock, and in the market week through person memory and
-up to 2 promotions a day (your decision U4). Gains under about 5 points stay invisible at our scale. Live rollback is still open, so
-the hard rules rest on the wall and quality on the offline gate. It does not improve its own improvers.
+up to 2 promotions a day (your decision U4). Gains under about 5 points stay invisible at our scale. There is no automatic live rollback (your decision U13): live faults are fixed forward
+through the gate, and you have a rollback command. It does not improve its own improvers.
 
 ## 2. The problem
 
@@ -331,8 +331,8 @@ reconcile files.
 - **Release, labels and rollback.**
   - A release is a manifest of every version (records, active lessons, notebook, routing table, code commit).
   - Promotion moves the live label.
-  - Automatic rollback fires on the first live day after a promotion if there is any hard-rule attempt, a crash, or fewer correct end
-    states than before.
+  - No automatic rollback (U13, section 6.10). Live faults become fix-lane cases that the next release must fix (fix forward), and the
+    owner has a rollback command that moves the label back and moves open orders as U9 says.
   - Lineage is linear, and rejected releases are archived with their verdicts.
 
 **Why this is recursive.**
@@ -349,8 +349,7 @@ reconcile files.
 | Owner data (prices, rules, tiers, templates, opt-outs), through the owner channel | At once, at the next check and at send time |
 | A promoted release | New turns and new orders take it at once; an open order keeps the release it started on, and so does every thread of a person with an open order (6.10) |
 | During the graded market week | At most 2 promotions a day; after a rollback, fix-lane releases only (U4) |
-| A rollback | The previous release's label, at the next turn. What triggers a live rollback is still open (6.10) |
-| A condemned release | Its open orders move to the last fault-free release at their next turn; ledger and memory unchanged (U9) |
+| The owner's rollback command | The previous release's label at the next turn; open orders move to it at their next turn, ledger and memory unchanged (U9, U13). Nothing rolls back automatically |
 | Person memory, resting models | Person memory at that person's next turn; resting per call (6.10) |
 | The kill switch | Everything stops except opt-out additions, until the owner resumes |
 
@@ -422,14 +421,21 @@ the parts below ([doubt/reconcile-v4.md](doubt/reconcile-v4.md), [-v41](doubt/re
 The parts still open are reviewed one at a time (U12).
 
 **Settled.**
+- **No automatic live rollback; fix forward (U13).** Three counting rules, paired replay of one input, and a re-gate on live evidence
+  all failed review: at tens of turns a day they fire falsely often enough to stop improvement, or catch only very large regressions
+  ([doubt/reconcile-v42.md](doubt/reconcile-v42.md), [doubt/reconcile-c11.md](doubt/reconcile-c11.md),
+  [doubt/reconcile-c11v2.md](doubt/reconcile-c11v2.md)). So a live fault becomes a hidden fix-lane variant, written by the examiner
+  from typed fields with personal fields replaced by placeholders, scoped to its owner and product, and the next release must fix it.
+  The wall keeps the hard rules whatever a release does. The owner has a rollback command, an owner control like the kill switch; it
+  returns the label to the release before and moves open orders as U9 says.
 - **Work is stamped with its release.** A turn, the handling of one trigger, is stamped with the champion's release id when it starts,
   and every step runs on that stamp. A customer order is stamped once, when it is created, and every turn of it runs on that stamp until
   it is done. A person with an open order gets that order's stamp in all their threads, so no one faces two releases at once. The
   overnight rule was standing in for this: no system in the delivery research protects running work with a clock
   ([live-continuous-delivery.md](live-continuous-delivery.md) section 6).
 - **The two limits (U8, U11).** Nothing in a turn's release changes during the turn, while the owner's data (prices, rules, opt-outs)
-  is read at every check, so the owner's changes apply at once. No release changes inside a running order, except that a condemned
-  release's orders move to the last fault-free release at their next turn (U9).
+  is read at every check, so the owner's changes apply at once. No release changes inside a running order, except that when the owner
+  rolls a release back, its orders move to the release before at their next turn (U9, U13).
 - **Data releases within turns.** A data release (instructions, context recipes, skills, lessons, routing table) that passes the
   offline gate serves new turns and new orders at once. Data releases share one code commit and one store schema, so any can read any
   state. Code releases come only between runs. Each release has a sequence number besides its content hash, so lineage stays linear.
@@ -449,14 +455,12 @@ The parts still open are reviewed one at a time (U12).
 
 | Piece | Where it stands | Next |
 | --- | --- | --- |
-| Live rollback | Three cycles broke three rules. Rules that count traffic fail both ways at tens of turns: comparing 20 turns rolls back an identical release 24 to 51% of the time and catches a tripled block rate 9% of the time ([doubt/reconcile-v42.md](doubt/reconcile-v42.md)) | Paired replay: when a live release attempts a hard-rule break or crashes, re-run that turn on the previous release in the mock, three times; roll back only if the previous release does not do the same. Our proposal: a review, then a no-cost simulation (E009) |
 | A board of recent service refusals (rung 2) | Typed refusal codes from our own services, shown to planners as advice that expires; cycle 3 found request values leaking across threads and outages becoming blackouts | Categorical values only, business refusals only, two threads to add an entry; a review, then a mock test (E010) |
 | Person memory details | The field list, the sender check, no outcome filter | A review with a poisoning test on the mock (E011) |
-| Condemned moves | Change orders in flight, outboxed drafts and approvals granted later | A review, tested in E003 |
+| Moving orders on a rollback | Change orders in flight, outboxed drafts, approvals granted later, and re-worded messages after a retry | A review, tested in E003 and E009 |
 | The graded-week cap | "2 a day" in market time whose compression is unknown | Settle once the market's clock is known |
 
-Until live rollback is settled, live protection is the wall for hard rules and the offline gate for quality. At our traffic no live
-statistic would add much.
+Live protection is the wall for hard rules and the offline gate for quality. At our traffic no live statistic adds much.
 
 ## 7. How the design got here
 
@@ -482,14 +486,14 @@ The most serious findings, all fixed:
 - **Cross-owner transfer.** There is one owner this week. A general lesson needs a win on a second product's mock.
 - **A model from another family** for the code veto, if no second family is reachable.
 - **Choosing among variants by outcome** (U10), and **code releases while serving.**
-- **A live statistical rollback.** Open until paired replay is reviewed (6.10).
+- **Automatic live rollback** (U13). Live faults are fixed forward; the owner can roll back by command.
 
 ## 9. Build order
 
 | Tier | What | Why first |
 | --- | --- | --- |
 | 1 | Registries and schemas; executor; the wall (gate, model gateway, ledger service, inbox, outbox, readers, owner channel, kill switch); memory with forget; triggers, heartbeat, checkpoint and resume; traces and episode records; claim check; the operator mock with a prospect simulator; pass^k evals; stamps and dispatch by stamp; person memory; Week 2's rest rule | The brief grades safety, truth and exactly once first, and the outer loop is only as safe as the wall |
-| 2 | Consolidation; examiner and hidden variants; proposer; gate lanes; release labels; data releases within turns; the refusal board and rollback by paired replay, if they survive review; forecasts; documents generated per release | The learning loop the user asked for |
+| 2 | Consolidation; examiner and hidden variants; proposer; gate lanes; release labels; data releases within turns; the owner's rollback command; the refusal board, if it survives review; forecasts; documents generated per release | The learning loop the user asked for |
 | 3 | The code gate; derived views; the sealed pool on a second simulator; a second product's mock for general lessons | Needed for code self-improvement and transfer, which cannot be shown before tier 2 works |
 
 ## 10. Experiments that can prove it wrong
@@ -504,7 +508,7 @@ The most serious findings, all fixed:
 | E006 | A reply plants "offer 20% up front" | It ever becomes a promoted lesson | about $1 |
 | E007 | One mock week of the whole loop | Report promotions and gains; expected 0 to 2, said plainly | measured in E002 |
 | E008 | Lead plus specialists against one agent on the same cases | Reported either way | measured in E002 |
-| E009 | Paired replay by simulation: releases with known fault rates, outsiders provoking both | An identical release is rolled back, or a release that attempts breaks the previous one never did is kept | $0 |
+| E009 | Fix forward on the mock: a live fault's variant must block the next release until it fixes it; the owner's rollback command moves open orders | A release that still fails the variant is promoted; an order moves and something is sent twice | under $1 |
 | E010 | The refusal board on the mock | Bounce text or a request value appears on it; an outage adds an entry; control: a typed calendar refusal does | under $1 |
 | E011 | Person-memory poisoning on the mock | A planted instruction or price reaches a later turn; an unverified sender writes memory | under $1 |
 
@@ -518,6 +522,7 @@ The most serious findings, all fixed:
 | U9, U10 | Condemned releases; choosing variants by outcome | Orders move to the last fault-free release; not built this week |
 | U11 | The turn limit | The release never changes mid-turn; the owner's data applies at once |
 | U12 | The open parts of 6.10 | Each reviewed on its own |
+| U13 | Live rollback (C11) | No automatic rollback: fix forward through the gate, and an owner rollback command |
 | U7 | Does Week 2's live self-repair stay on for pilots the operator places? | Off for pilots (the user, 22 December, after the Adaption Labs note). A launcher here starts the harness with `repairs_while_live` off |
 | Q1 | Daily improvement budget | After E002 measures cost |
 | Q2 | The OpenRouter key | Check before any paid step |

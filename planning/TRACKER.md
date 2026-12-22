@@ -6,16 +6,17 @@
 **In one line:** research continues; nothing is built or run. The architecture paper is at version 4
 ([research/rsi-architecture-synthesis.md](../research/rsi-architecture-synthesis.md)): twelve primary-source notes, five doubt cycles
 (229 findings) and E001. On 22 December the user asked for more live adaptation (U8). Three notes and three doubt cycles settled
-stamping work with its release, data releases within turns, person memory and Week 2's rest rule (section 6.10). Live rollback, the
-refusal board, person-memory details and condemned moves are open (C11 to C14), each to be reviewed on its own (U12). The user said
+stamping work with its release, data releases within turns, person memory and Week 2's rest rule (section 6.10). Live rollback is
+decided (U13: fix forward, owner rollback command). The refusal board, person-memory details and condemned moves are open (C12 to C14),
+each to be reviewed on its own (U12). The user said
 "no running yet": no experiment, paid or free, runs until they say so.
 
 | Next | Where |
 | --- | --- |
-| **1. Review C11, live rollback by paired replay, on its own** (a fresh reviewer, the contract, and a one-page artifact) | `research/doubt/`, `planning/DESIGN.md` C11 |
-| 2. Then C12 (refusal board), C13 (person memory), C14 (condemned moves), one review each | `planning/DESIGN.md` |
+| **1. Review C12, the refusal board, on its own** (a fresh reviewer, the contract, and a one-page artifact) | `research/doubt/`, `planning/DESIGN.md` C12 |
+| 2. Then C13 (person memory) and C14 (moving orders on the owner's rollback), one review each | `planning/DESIGN.md` |
 | 3. Gemini reviews the paper against `research/doubt/contract.md` (the user runs it, U6) | `research/doubt/` |
-| 4. When the user allows running: E009 (no cost), then E002 (under $1, after checking the OpenRouter key) | `experiments/` |
+| 4. When the user allows running: E002 (under $1, after checking the OpenRouter key) | `experiments/` |
 | 5. Write `ARCHITECTURE.md` from v4, then build tier 1 | synthesis sections 6 and 9 |
 
 ## Waiting for the user
@@ -41,7 +42,7 @@ refusal board, person-memory details and condemned moves are open (C11 to C14), 
 | Promotion uses a sign-test general lane and a hidden-variant fix lane, at α = 0.0125 a cycle | E001 (D5) |
 | The brief's business approvals (prices, tiers, new templates) still go to the owner despite U3 | U3 is about engineering changes; the brief requires these |
 | Work is stamped with the release it started on; a passing data release serves new work within turns | The overnight rule was standing in for pinning (D6, U4, U8) |
-| No live rollback rule that counts traffic | At tens of turns it fails both ways (D7); paired replay is the open proposal (C11) |
+| No automatic live rollback; fix forward and an owner rollback command (U13) | Counting rules, paired replay and a re-gate all failed review (D7) |
 
 ## Numbers
 

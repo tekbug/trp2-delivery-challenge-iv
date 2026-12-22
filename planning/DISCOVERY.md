@@ -6,8 +6,10 @@ people.
 **D7 ★ At our traffic, no live rule that counts can tell a good release from a bad one.** We expected a live tripwire to catch a bad
 release within a few dozen turns. Three doubt reviewers broke three rules in a row. The last one computed it exactly: comparing 20 turns
 rolls back a release identical to the old one 24 to 51% of the time, and catches one that triples the rate of blocked actions 9% of the
-time (`research/doubt/reconcile-v42.md`). *So:* live safety rests on the wall and quality on the offline gate; the only live rollback
-still on the table compares the exact offending turn against the previous release (paired replay, C11).
+time (`research/doubt/reconcile-v42.md`). Two more designs failed the same way: replaying the offending turn on the previous release
+condemns equally good releases, and a re-gate on live evidence condemns an unchanged release 4.6% of the time per run
+(`research/doubt/reconcile-c11.md`, `reconcile-c11v2.md`). *So:* no automatic rollback; live faults are fixed forward through the gate,
+the wall keeps the hard rules, and the owner has a rollback command (U13).
 
 **D6 ★ The overnight rule was standing in for pinning.** We chose "promote only overnight" to keep changes from landing under a customer.
 No system in the delivery research protects running work with a clock: rainbow deployments, Temporal, Restate, DBOS and Managed Agents
