@@ -1,0 +1,20 @@
+A. split turns (some intents sending, some withdrawn) per command, 3 act-tier intents, relay concurrent
+   per-row CAS without abort: 0.14835
+   one serial transaction:    0.0
+B. share of commands during a drafting step that end with two messages for one slot
+   no stamp fence on the persisting write: 0.9105
+   fence:                                  0.0
+C. withdrawable intents per turn shape if the approval request is a same-turn intent:
+   first-touch email needing approval: nothing withdrawn (whole turn kept)
+   reply act + quote needing approval: nothing withdrawn (whole turn kept)
+   pilot order needing approval: nothing withdrawn (whole turn kept)
+   act-only reply: ['reply']
+D. challenger = R + no-op re-run against T (E001 decision pool, n=100, K=3, alpha=0.0125)
+   R's pool gain over T -> (promoted vs T, rejected vs R but promoted vs T)
+   +0 points: (0.006, 0.006)
+   +5 points: (0.4867, 0.484)
+   +10 points: (0.988, 0.9823)
+E. two T turns for one stopped R turn:
+   m1(gen1) vs m2(timer trigger): True
+   m1(gen0 fresh) vs withdrawn row same id: True
+   m1(gen1) vs m2_redo(ev1,gen1): True

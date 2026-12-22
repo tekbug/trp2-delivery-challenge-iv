@@ -64,6 +64,11 @@ question gets a vague answer" (`reference_doc architecture`, section `overview#s
 (`endpoint-runs#the-driver-executor`). The contract check tests `idempotent` and `duplicate_message` among its rules
 (`endpoint-contracts#endpoint-agents-mcpendpoint`).
 
+**No market world is visible yet.** On 22 December the practice catalogue (`play_catalogue`) listed four worlds (Contract check,
+Halden Trail, Larkspur Pantry, Lectern slide agents) and no sales market, and the tool catalogue (`mcp_tool_catalogue`, "operator")
+showed no operator-world tools. So the market's mail, pipeline and calendar interface (sender identity, domains, CC, thread links,
+event times) is unknown until a session opens. Week 2's world reached people through `ask_person` by persona id, not by mail address.
+
 ## Still to read
 
 - Spec 91's schemas and the operator world's tool names: `tools/list` in a session (practice market, when the user allows a run)

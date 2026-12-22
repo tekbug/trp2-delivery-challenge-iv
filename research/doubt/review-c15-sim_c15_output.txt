@@ -1,0 +1,11 @@
+S1 read during latency window -> effects, final state: (2, 'sent')
+S2a retry after committed 503, service checks key first -> effects, retry answer, recorded state: (1, 'ok', 'sent')
+S2b retry after committed 503, service validates first -> effects, retry answer, recorded state: (2, 'business_refusal', 'not run')
+S3 delivery re-sent under a new event id -> effects: 2
+S4 kill switch during unknown on a tool without a read -> state, later messages blocked: ('unknown, held', 10)
+S5 one unknown approval request to the owner -> owner-bound effects blocked / total: (17, 17)
+S6 crash in 'sending' -> intents the relay may take: []
+S7 owner edit after approval was sent -> effects: 2
+S8 Factory order_status before commit -> pilot orders, read answer: (2, 'failed')
+S9 pipeline update reordered by a retry -> final stage, answers: ('qualified', ('503', 'ok', 'ok'))
+S10 two approval requests for one intent -> live requests, decisions applied to one intent: (2, [('R1', 'approved'), ('R2', 'refused')])

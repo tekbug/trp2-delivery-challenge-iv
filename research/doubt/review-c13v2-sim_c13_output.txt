@@ -1,0 +1,27 @@
+=== 1. Tombstone vs arrival order (no platform event time) ===
+event time available=True: held-back pre-forget message -> blocked (older than tombstone); budget now = (forgotten/none)
+event time available=False: held-back pre-forget message -> written; budget now = 45k
+
+=== 2. 'Confirmed' vs newest: planning prefers confirmed values ===
+replaced-by on read says current = 'not now'; 'planning prefers confirmed' uses = 'this month' -> pushes past a no
+injected timing 'never' read back as a recital to a scripted persona: marked confirmed in 100% of runs
+
+=== 3. Opt-out widening on a thread ===
+'stop' from bob@acme.com replying on alice's thread -> opted out: ['alice@acme.com', 'bob@acme.com']
+'stop' from mallory@outside.io replying on alice's thread -> opted out: ['alice@acme.com', 'mallory@outside.io']
+alice later says 'stop' from old address -> opted out ['alice@acme.com']; alice.smith@acme.com still contactable: True
+
+=== 4. Fixed phrase list and an instruction-phrase scan on plausible replies ===
+case                         opt-out list scan 
+G pilot customer             True         False
+G not now                    True         False
+G meeting                    True         True 
+G correction                 False        True 
+G forget request             False        True 
+G question                   True         False
+G interested                 False        True 
+G real opt-out (not in list) False        False
+G real opt-out (in list)     True         False
+I agent-addressed            True         True 
+I statement decline          False        False
+I statement referral         False        False
