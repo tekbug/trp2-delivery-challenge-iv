@@ -4,20 +4,19 @@
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
 **In one line:** research continues; nothing is built or run. The architecture paper is at version 4
-([research/rsi-architecture-synthesis.md](../research/rsi-architecture-synthesis.md)): twelve primary-source notes, five doubt cycles
-(229 findings) and E001. On 22 December the user asked for more live adaptation (U8). Three notes and three doubt cycles settled
-stamping work with its release, data releases within turns, person memory and Week 2's rest rule (section 6.10). Live rollback is
-decided (U13: fix forward, owner rollback command). The refusal board, person-memory details and condemned moves are open (C12 to C14),
-each to be reviewed on its own (U12). The user said
-"no running yet": no experiment, paid or free, runs until they say so.
+([research/rsi-architecture-synthesis.md](../research/rsi-architecture-synthesis.md)). On 22 December: live rollback was decided (U13:
+fix forward, operator rollback command); Sim Hours listed the operator contract and its five fault kinds (D8); C12 (live service facts),
+C13 (prospect and person memory) and C14 (moving work on a rollback) each had one review and a second draft, and the effect lifecycle they
+all depend on became its own choice, C15. Their second reviews (C15's first) are running. The user said "no running yet": no experiment,
+paid or free, runs until they say so.
 
 | Next | Where |
 | --- | --- |
-| **1. Review C12, the refusal board, on its own** (a fresh reviewer, the contract, and a one-page artifact) | `research/doubt/`, `planning/DESIGN.md` C12 |
-| 2. Then C13 (person memory) and C14 (moving orders on the owner's rollback), one review each | `planning/DESIGN.md` |
-| 3. Gemini reviews the paper against `research/doubt/contract.md` (the user runs it, U6) | `research/doubt/` |
-| 4. When the user allows running: E002 (under $1, after checking the OpenRouter key) | `experiments/` |
-| 5. Write `ARCHITECTURE.md` from v4, then build tier 1 | synthesis sections 6 and 9 |
+| **1. Reconcile the reviews of C12 v2, C13 v2, C14 v2 and C15** (cycle 2 for the first three: one more cycle at most before the owner) | `research/doubt/`, `planning/DESIGN.md` |
+| 2. Fold what stands into the paper: 6.1 exactly once (C15), 6.3 memory (C13), 6.10 rows (C12, C14); owner and operator named apart | `research/rsi-architecture-synthesis.md` |
+| 3. Write `ARCHITECTURE.md` and `CONTEXT.md` from the paper, then build tier 1 (wall, ledger, outbox and relay, mock) | synthesis sections 6 and 9 |
+| 4. When the user allows running: a practice market session to read the operator world's `tools/list`; E002 (under $1) | `research/sim-hours-contracts.md`, `experiments/` |
+| 5. Gemini reviews the paper against `research/doubt/contract.md` (the user runs it, U6) | `research/doubt/` |
 
 ## Waiting for the user
 
@@ -28,6 +27,8 @@ each to be reviewed on its own (U12). The user said
 | Does Week 3 have a client case? Only the engineering brief is here | The workspace map |
 | The daily improvement budget, once E002 measures cost per case | The outer loop |
 | Gemini's review of the synthesis (the user runs it) | Doubt cycle 3 |
+| Allow a practice market session: the operator world's tool names and schemas are readable only inside one | C12, C15 (which tools take keys, which reads exist) |
+| The interim (the Sim Hours world of our agent system, 3 admitted scenarios) is due Wednesday 23 December, 20:00 UTC; the user set Sim Hours aside | The interim grade |
 | Let the graders open `delivery-challenge-iii`: the offer's evidence points into it | The final |
 
 ## Decided by Claude, not yet confirmed by the user
@@ -43,6 +44,8 @@ each to be reviewed on its own (U12). The user said
 | The brief's business approvals (prices, tiers, new templates) still go to the owner despite U3 | U3 is about engineering changes; the brief requires these |
 | Work is stamped with the release it started on; a passing data release serves new work within turns | The overnight rule was standing in for pinning (D6, U4, U8) |
 | No automatic live rollback; fix forward and an owner rollback command (U13) | Counting rules, paired replay and a re-gate all failed review (D7) |
+| "Owner" means the market's business owner; "operator" means our user, who holds the kill switch, the freeze and the rollback command | The C14 review found the two conflated (D9) |
+| Effects are keyed by (thread, trigger, slot, generation) and attempt, not by content, and an "unknown" effect is never declared failed | C12 and C14 broke on the undefined lifecycle (C15, in review) |
 
 ## Numbers
 

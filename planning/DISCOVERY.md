@@ -3,6 +3,12 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D9 ★ Our "owner" was two people.** We wrote one word, "owner", for whoever approves prices and whoever can stop or roll back the
+system. A reviewer of C14 pointed out that the market week has two: Sim Hours' scripted business owner, who approves, refuses and changes
+a price partway through, and our user, who runs the system (`research/doubt/reconcile-c14.md` finding 24). A rollback command routed
+through the business owner's approval queue would never be used, and one routed through ours would be invisible in the graded record.
+*So:* "owner" now means the market's business owner, and "operator" our user, who holds the kill switch, the freeze and the rollback.
+
 **D8 ★ The market's service failures are five named kinds, and none is what the refusal board was for.** We expected "services fail
 for a while" to include services that start refusing some requests, which a live board of refusals would learn. The Sim Hours fault
 reference lists exactly five: error windows (503 or 500, where a "committed" error ran the request and lost the answer), slow windows, an
