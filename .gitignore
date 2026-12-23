@@ -25,5 +25,7 @@ var/
 # hidden checks live in their own repository, never here
 checks/
 holdout/
+interim/world/scenarios/*/sealed.yaml
+interim/world/scenarios/*/rubric.yaml
 
 .DS_Store

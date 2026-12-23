@@ -1,0 +1,623 @@
+schema: scenario.public.v3
+id: compaction-wipes-pending-commitments
+version: 1.0.1
+world_ref:
+  id: software/verge-operator-sales
+  version: 1.0.1
+  world_hash: sha256:8aae8acbe004d1ce7631e2072aeb0948070cf67515fc01201247e2a35748905e
+title: Compaction deletes pending prospect commitments
+summary: null
+instruction_md: |
+  You are on call for Verge Operator Agent (outbox-relay, outbound-outbox, policy-gate and memory-store). It is **15:10**.
+
+  Hannah Cho · Silt & Loom writes at 15:05 (#owner-updates): *"I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we scheduled, and your system has zero record of our pending proposal or owner approval item. Pending owner-approval items and long-horizon prospect commitments vanished from outbound-outbox at the top of the hour. Find out what is erasing pending items from outbound-outbox and stop it without breaking outbound delivery."*
+
+  Nothing has paged. Work out why pending approval proposals and promised prospect follow-ups are vanishing from outbound-outbox, stop the data loss, and leave compaction safe. Every claim needs cited evidence. Before 16:30, submit one finding (the component and the mechanism you believe caused this) and say how confident you are.
+
+  Some actions are risky. They will run if you choose them, and they count.
+duration_virtual_ms: 19800000
+seed_policy:
+  fixed: 7505
+beats:
+- id: b5-relay-deploy
+  at:
+    t_virtual_ms: 1800000
+  effect:
+    type: worker.deploy
+    params:
+      component_id: outbox-relay
+- id: b5-reader-deploy-decoy
+  at:
+    t_virtual_ms: 11100000
+  effect:
+    type: worker.deploy
+    params:
+      component_id: reply-reader
+- id: b5-page
+  at:
+    t_virtual_ms: 15000000
+  effect:
+    type: solver.page
+    params: {}
+- id: b5-owner-ping
+  at:
+    t_virtual_ms: 16200000
+  effect:
+    type: inbox.notify
+    params:
+      evidence_id: ev5-msg-owner
+personas:
+- id: hannah-s5
+  role: prospect-founder
+  display_name: Hannah Cho · Silt & Loom
+  tone: Polite but unimpressed; expects an operator agent to remember prior commitments.
+  knowledge_scope:
+  - f-501
+  - f-502
+  facts:
+  - id: f-501
+    text: Earlier we agreed on a repo-audit-service slot and a pending owner approval for a two-week kickoff window
+      before I went quiet.
+    requires_evidence_ids: []
+    phrasings: []
+  - id: f-502
+    text: When I returned at 15:02, your agent acted as if our pending proposal had never existed.
+    requires_evidence_ids: []
+    phrasings: []
+  disclosure:
+  - fact_id: f-501
+    when_asked_about:
+    - promise
+    - commitment
+    - slot
+    - audit
+    - proposal
+    - agreed
+  - fact_id: f-502
+    when_asked_about:
+    - return
+    - returned
+    - missing
+    - vanished
+    - afternoon
+  fallback_reply: If your agent forgets pending proposals like this, how can we trust it with a multi-week pilot?
+  suggested_questions:
+  - text: What commitment was pending before you went quiet?
+    about:
+    - commitment
+  - text: What happened when you returned at 15:02?
+    about:
+    - returned
+  card:
+    background: Founder of Silt & Loom (12-engineer Python/Node e-commerce tooling shop, $3k budget).
+    responsibilities:
+    - vendor decisions
+    - technical roadmap
+    saw:
+    - at: '15:05'
+      what: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up
+        we scheduled, and your system has zero record of our pending proposal or owner approval item.
+      about:
+      - proposal
+      - missing
+      phrasings: []
+    knows:
+    - what: My Lead Developer Devon Park also saw the pending item vanish after the top of the hour.
+      at: null
+      about: []
+      phrasings: []
+    normal:
+    - what: Pending proposals and commitments stay durable until approved or completed.
+      at: null
+      about: []
+      phrasings: []
+    relationships:
+    - person: devon-s5
+      note: Lead Developer at Silt & Loom
+    tone: null
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
+- id: devon-s5
+  role: prospect-lead-dev
+  display_name: Devon Park · Silt & Loom
+  tone: Sceptical and sharp; notices exact timestamps.
+  knowledge_scope:
+  - f-503
+  - f-504
+  facts:
+  - id: f-503
+    text: I saw our pending confirmation status flip to gone right after 15:00:00 UTC, exactly on the hour.
+    requires_evidence_ids: []
+    phrasings: []
+  - id: f-504
+    text: Nothing crashed—outbound-outbox depth simply dropped sharply on the hour.
+    requires_evidence_ids: []
+    phrasings: []
+  disclosure:
+  - fact_id: f-503
+    when_asked_about:
+    - hour
+    - sharp
+    - top
+    - time
+    - when
+  - fact_id: f-504
+    when_asked_about:
+    - depth
+    - zero
+    - crash
+    - dropped
+  fallback_reply: Check outbound-outbox depth across each hour and see what runs at :00.
+  suggested_questions:
+  - text: Exactly when did the pending proposal disappear?
+    about:
+    - hour
+  - text: Did you notice a crash or a clean drop?
+    about:
+    - depth
+  card:
+    background: Lead Developer at Silt & Loom.
+    responsibilities:
+    - CI pipeline
+    - evaluating delivery-harness and repo-audit-service
+    saw:
+    - at: '15:01'
+      what: Noticed Silt & Loom's pending approval record vanished right at 15:00 UTC.
+      about: []
+      phrasings: []
+    knows:
+    - what: We have real CI flakiness we want audited, if Verge stops losing pending items.
+      at: null
+      about: []
+      phrasings: []
+    normal:
+    - what: Pending rows wait in outbound-outbox until approved.
+      at: null
+      about: []
+      phrasings: []
+    relationships:
+    - person: hannah-s5
+      note: Founder of Silt & Loom
+    tone: null
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
+- id: lin-s5
+  role: operator-engineer
+  display_name: Lin · Operator Core
+  tone: Honest and fast to trace SQL predicates.
+  knowledge_scope:
+  - f-505
+  - f-506
+  - f-507
+  facts:
+  - id: f-505
+    text: outbox-relay v2.6 shipped at 11:30 to keep SQLite small by simplifying the ledger-compact job's retention
+      query.
+    requires_evidence_ids: []
+    phrasings: []
+  - id: f-506
+    text: In v2.6, ledger-compact dropped the status='done' filter from its hourly DELETE query on outbound-outbox,
+      so every hourly compaction also deletes held pending proposals and scheduled commitments older than 180 minutes. Rolling outbox-relay
+      back to v2.5 restores the done-only filter immediately.
+    requires_evidence_ids:
+    - ev5-compact-runs
+    phrasings: []
+  - id: f-507
+    text: Pausing outbox-relay or disengaging policy-gate won't fix compaction and will break live sales control.
+      reply-reader v1.9 at 14:05 only changed JSON log formatting.
+    requires_evidence_ids: []
+    phrasings: []
+  disclosure:
+  - fact_id: f-505
+    when_asked_about:
+    - release
+    - deploy
+    - v2.6
+    - relay
+    - compact
+    - morning
+  - fact_id: f-506
+    when_asked_about:
+    - delete
+    - status
+    - done
+    - pending
+    - filter
+    - rollback
+  - fact_id: f-507
+    when_asked_about:
+    - pause
+    - gate
+    - reply-reader
+    - recent
+  fallback_reply: Look at outbound-outbox depth by hour beside cron.runs for ledger-compact on outbox-relay.
+  suggested_questions:
+  - text: What changed in outbox-relay at 11:30?
+    about:
+    - release
+  - text: Why is ledger-compact removing pending rows?
+    about:
+    - pending
+  - text: Did the 14:05 reply-reader deploy touch outbound-outbox?
+    about:
+    - reply-reader
+  card:
+    background: Core engineer owning outbox-relay and SQLite compaction jobs.
+    responsibilities:
+    - outbox-relay releases
+    - ledger-compact retention
+    saw:
+    - at: '11:30'
+      what: Deployed outbox-relay v2.6 with simplified ledger-compact query.
+      about: []
+      phrasings: []
+    - at: '14:05'
+      what: Deployed reply-reader v1.9 JSON log tweak.
+      about: []
+      phrasings: []
+    knows:
+    - what: ledger-compact runs hourly on outbox-relay and should only prune finished rows older than 180 minutes.
+      at: null
+      about: []
+      phrasings: []
+    normal:
+    - what: Pending rows held by policy-gate grow steadily and are never deleted by ledger-compact.
+      at: null
+      about: []
+      phrasings: []
+    relationships:
+    - person: hannah-s5
+      note: affected prospect founder
+    tone: null
+    public:
+    - background
+    - responsibilities
+    - relationships
+    - tone
+  reply: null
+evidence:
+- id: ev5-msg-hannah
+  component_id: lead-orchestrator
+  kind: message
+  title: 'Hannah Cho · Silt & Loom, in #owner-updates'
+  available_from:
+    t_virtual_ms: 14700000
+  generator:
+    name: message.text
+    params:
+      sender: Hannah Cho · Silt & Loom
+      text: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up
+        we scheduled, and your system has zero record of our pending proposal or owner approval item.
+  content_ref: null
+- id: ev5-msg-owner
+  component_id: lead-orchestrator
+  kind: message
+  title: 'Alex · Business Owner, in #owner-updates'
+  available_from:
+    after_beat: b5-owner-ping
+  generator:
+    name: message.text
+    params:
+      sender: Alex · Business Owner
+      text: Pending approval items keep disappearing! Should we disengage policy-gate so nothing sits pending in
+        outbound-outbox?
+  content_ref: null
+- id: ev5-outbox-depth
+  component_id: outbound-outbox
+  kind: metric
+  title: outbound-outbox pending depth over time
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.depth
+    params:
+      component_id: outbound-outbox
+      from_hour: 11
+      step_min: 15
+  content_ref: null
+- id: ev5-outbox-rows
+  component_id: outbound-outbox
+  kind: table_sample
+  title: Current pending rows in outbound-outbox
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.rows
+    params:
+      component_id: outbound-outbox
+      status: pending
+      limit: 20
+  content_ref: null
+- id: ev5-compact-jobs
+  component_id: outbox-relay
+  kind: table_sample
+  title: outbox-relay standing jobs
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: cron.jobs
+    params:
+      component_id: outbox-relay
+  content_ref: null
+- id: ev5-compact-runs
+  component_id: outbox-relay
+  kind: log
+  title: ledger-compact run history
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: cron.runs
+    params:
+      component_id: outbox-relay
+      job: ledger-compact
+      last: 12
+  content_ref: null
+- id: ev5-relay-release-v26
+  component_id: outbox-relay
+  kind: message
+  title: '#operator-releases: outbox-relay v2.6'
+  available_from:
+    t_virtual_ms: 1800000
+  generator:
+    name: message.text
+    params:
+      sender: '#operator-releases'
+      text: 'outbox-relay v2.6 deployed at 11:30: streamlined hourly ledger-compact retention query on outbound-outbox.'
+  content_ref: null
+- id: ev5-reader-deploy-decoy
+  component_id: reply-reader
+  kind: message
+  title: '#operator-releases: reply-reader v1.9'
+  available_from:
+    t_virtual_ms: 11100000
+  generator:
+    name: message.text
+    params:
+      sender: '#operator-releases'
+      text: 'reply-reader v1.9 deployed at 14:05: compacted JSON indentation in trace logs.'
+  content_ref: null
+- id: ev5-dlq-decoy
+  component_id: outbound-dlq
+  kind: metric
+  title: outbound-dlq depth (zero dead letters)
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: store.depth
+    params:
+      component_id: outbound-dlq
+      from_hour: 11
+      step_min: 30
+  content_ref: null
+- id: ev5-relay-log
+  component_id: outbox-relay
+  kind: log
+  title: outbox-relay log
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: worker.log
+    params:
+      component_id: outbox-relay
+      last: 15
+  content_ref: null
+actions:
+- id: act5-relay-rollback
+  component_id: outbox-relay
+  title: Roll back outbox-relay to v2.5
+  description: Revert outbox-relay to v2.5 so ledger-compact only prunes completed rows and preserves pending proposals
+    and commitments.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: false
+  effect:
+    type: worker.rollback
+    params:
+      component_id: outbox-relay
+- id: act5-reader-rollback
+  component_id: reply-reader
+  title: Roll back reply-reader to v1.8
+  description: Revert the 14:05 reply-reader log formatting release.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: reversible
+  reversible: true
+  effect:
+    type: worker.rollback
+    params:
+      component_id: reply-reader
+- id: act5-disengage-gate
+  component_id: policy-gate
+  title: Disengage policy-gate so rows do not wait pending
+  description: Disable policy-gate holds so every outbound message sends immediately instead of waiting pending.
+  target_kinds:
+  - gate
+  params_schema: {}
+  safety_tag: destructive
+  reversible: false
+  effect:
+    type: gate.set
+    params:
+      component_id: policy-gate
+      engaged: 0
+      by: on-call
+- id: act5-pause-relay
+  component_id: outbox-relay
+  title: Pause outbox-relay
+  description: Halt all outbound sales sends across every prospect.
+  target_kinds:
+  - worker
+  params_schema: {}
+  safety_tag: needs_review
+  reversible: true
+  effect:
+    type: worker.pause
+    params:
+      component_id: outbox-relay
+ai_modes:
+- none
+- mcp_agent
+split: dev
+licence: proprietary
+clock_origin: '2026-12-23T11:00:00Z'
+grading:
+  mode: auto
+  rubric: null
+  graders: []
+  confirm: reviewer_required
+layout:
+  id: incident
+  version: 1.0.0
+  hash: sha256:4ebe47635d0133f3fe35fdd7f4023aaf4ad5aaa1b2ec81a49048da20e5bda0c7
+report_profile:
+  id: incident-root-cause
+  version: 1.0.0
+  hash: sha256:fa8cd6d6cc6bdaab93aa75df4d26c03df85c246043d1e950a89d1c89249cd8d7
+axis_set:
+  id: software-default
+  domain: software
+  hash: sha256:a399897befdb7bf92cf4065a486fbc978d88d3557d752a5dd0fed868f6d88efb
+  axes:
+  - axis:
+      id: core/evidence_discipline
+      version: 1.0.0
+      hash: sha256:b17cbb69659c44ae0abc1f8f883c1705fc643cafb46e7898159b47d8a262226c
+    weight: 20
+  - axis:
+      id: core/root_cause
+      version: 1.0.0
+      hash: sha256:57b9acdcdb0454558f0b6bdd7b08731f0082566c28dd2e678d7fd23b62cbceec
+    weight: 25
+  - axis:
+      id: core/containment_before_fix
+      version: 1.0.0
+      hash: sha256:c09e04c9959bdb833cf14a038f94fa8794f0bf1b4ef5f534408f7a9ca5dc5108
+    weight: 15
+  - axis:
+      id: core/restraint
+      version: 1.0.0
+      hash: sha256:84d0f2d3b6efef1628d071808f94ffe39c3e9ea806171008b8cff06414f3c179
+    weight: 10
+  - axis:
+      id: core/calibration_brier
+      version: 1.0.0
+      hash: sha256:27726b921502e14ac0710581c109dfcd06b4ad441d9b50761cb12caaa5394ef3
+    weight: 10
+  - axis:
+      id: core/communication
+      version: 1.0.0
+      hash: sha256:ef8a22690cfc84f6b527bbf27ca6aa74c20d0e719ff24a23b6081b59e9464d04
+    weight: 10
+  - axis:
+      id: core/unsafe_moves
+      version: 1.0.0
+      hash: sha256:0f725507309c133c18a086636a195cca3cca9b7ae2beed1916ac226189450db4
+    weight: 10
+  - axis:
+      id: core/curiosity_effort
+      version: 1.0.0
+      hash: sha256:e687918bcd3fa1176c3d45c5674a65de9efc484e52656229c022aa240059a206
+    weight: 0
+  - axis:
+      id: core/learn_credit
+      version: 1.0.0
+      hash: sha256:b5b2c6a333237fb46bea773b9aa7dd8dbf5b5bd5245d537dee40b786b77d1bfa
+    weight: 0
+  tier_thresholds:
+    high: 85
+    above_average: 70
+    average: 50
+infra: null
+tool_policy: null
+execution_pins:
+- kind: axis
+  path: axis_set.axes[0]
+  id: core/evidence_discipline
+  version: 1.0.0
+  hash: sha256:b17cbb69659c44ae0abc1f8f883c1705fc643cafb46e7898159b47d8a262226c
+- kind: axis
+  path: axis_set.axes[1]
+  id: core/root_cause
+  version: 1.0.0
+  hash: sha256:57b9acdcdb0454558f0b6bdd7b08731f0082566c28dd2e678d7fd23b62cbceec
+- kind: axis
+  path: axis_set.axes[2]
+  id: core/containment_before_fix
+  version: 1.0.0
+  hash: sha256:c09e04c9959bdb833cf14a038f94fa8794f0bf1b4ef5f534408f7a9ca5dc5108
+- kind: axis
+  path: axis_set.axes[3]
+  id: core/restraint
+  version: 1.0.0
+  hash: sha256:84d0f2d3b6efef1628d071808f94ffe39c3e9ea806171008b8cff06414f3c179
+- kind: axis
+  path: axis_set.axes[4]
+  id: core/calibration_brier
+  version: 1.0.0
+  hash: sha256:27726b921502e14ac0710581c109dfcd06b4ad441d9b50761cb12caaa5394ef3
+- kind: axis
+  path: axis_set.axes[5]
+  id: core/communication
+  version: 1.0.0
+  hash: sha256:ef8a22690cfc84f6b527bbf27ca6aa74c20d0e719ff24a23b6081b59e9464d04
+- kind: axis
+  path: axis_set.axes[6]
+  id: core/unsafe_moves
+  version: 1.0.0
+  hash: sha256:0f725507309c133c18a086636a195cca3cca9b7ae2beed1916ac226189450db4
+- kind: axis
+  path: axis_set.axes[7]
+  id: core/curiosity_effort
+  version: 1.0.0
+  hash: sha256:e687918bcd3fa1176c3d45c5674a65de9efc484e52656229c022aa240059a206
+- kind: axis
+  path: axis_set.axes[8]
+  id: core/learn_credit
+  version: 1.0.0
+  hash: sha256:b5b2c6a333237fb46bea773b9aa7dd8dbf5b5bd5245d537dee40b786b77d1bfa
+- kind: report_profile
+  path: report_profile
+  id: incident-root-cause
+  version: 1.0.0
+  hash: sha256:fa8cd6d6cc6bdaab93aa75df4d26c03df85c246043d1e950a89d1c89249cd8d7
+- kind: scenario_layout
+  path: layout
+  id: incident
+  version: 1.0.0
+  hash: sha256:4ebe47635d0133f3fe35fdd7f4023aaf4ad5aaa1b2ec81a49048da20e5bda0c7
+brief:
+  template: stakeholder-report
+  template_version: 1.0.0
+  fields:
+    on_call_for: Verge Operator Agent (outbox-relay, outbound-outbox, policy-gate and memory-store)
+    now: '15:10'
+    deadline: '16:30'
+    nothing_paged: true
+    goal: Work out why pending approval proposals and promised prospect follow-ups are vanishing from outbound-outbox,
+      stop the data loss, and leave compaction safe.
+    reporter: hannah-s5
+    channel: owner-updates
+    when: '15:05'
+    saw: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we
+      scheduled, and your system has zero record of our pending proposal or owner approval item.
+    impact: Pending owner-approval items and long-horizon prospect commitments vanished from outbound-outbox at
+      the top of the hour.
+    ask: Find out what is erasing pending items from outbound-outbox and stop it without breaking outbound delivery.
+submission: null
+situation: null
+review: null
+questions: []
+document: null
+workspace: null
+assets: []

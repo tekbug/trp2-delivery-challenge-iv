@@ -3,6 +3,18 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D13 ★ Our world stops mailing within hours, so a bypass paged at 14:30 shows nothing.** We expected the discount bypass
+(`gate-bypassed-by-mislabelled-source`) to fail `gate_holds` at the page, as it did in Week 1's admitted scenario. Instead admission said
+`symptom_not_observed`. The difference: `outbox-relay` has `lead_state: [replied, opted_out]`, and `outbound-outbox` has only 30 leads,
+with 18% of sends getting a reply. A lead that replies is never mailed again, so by about three hours in almost no lead is left to mail.
+That includes the mislabelled discounts. A rough model (`interim/notes/lead_saturation_model.py`, not the engine) gives `gate_holds` a 0.69 chance of
+passing at the old page and 0.99 at the old end with no fix. Version 1.0.2 (clock origin 13:40, relay deploy 13:50, page 14:20,
+end 15:25) gives 0.00 and 0.02. Its 1.0.1 (page 14:30, end 15:20) failed `oracle_not_submitted` instead: tool calls
+spend scenario time too, and 15 calls plus 35 minutes of waits did not fit in the 50 minutes after the page. 1.0.2 drops two
+`ask_person` calls and waits 31 minutes, leaving 34 minutes for 13 calls. The same fix moved the compaction page to 15:10, just after the first hourly run that can delete a
+pending row older than 180 minutes. *So:* in a world with `lead_state`, a fix check that needs sends must read early in the run.
+Raising `leads` would be the real fix, but it would change the world under five admitted scenarios.
+
 **D12 ★ Pure E-values lost power at n = 100, while paired permutation + futility at n = 30 tripled E001's realistic power.** After E001's
 bug was found (D10), we expected an ONS betting e-process (Waudby-Smith & Ramdas 2024) to beat fixed-n tests on both power and cost.
 In `E002-gate-realism` (`experiments/E002-gate-realism/result.json`), at `n = 100, K = 3, α = 0.0125` on a realistic `+10pp` edit

@@ -1,56 +1,41 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Tuesday 22 December 2026, evening EAT. Update it at the end of every session.
+**Start here in a new session.** Last updated Wednesday 23 December 2026, ~19:10 EAT. Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
-**In one line:** research continues; nothing is built or run. The architecture paper is at version 4
-([research/rsi-architecture-synthesis.md](../research/rsi-architecture-synthesis.md)). On 22 December: live rollback was decided (U13:
-fix forward, operator rollback command); Sim Hours listed the operator contract and its five fault kinds (D8); C12 (live service facts),
-C13 (prospect and person memory) and C14 (moving work on a rollback) each had one review and a second draft, and the effect lifecycle they
-all depend on became its own choice, C15. Their second reviews (C15's first) are running. The user said "no running yet": no experiment,
-paid or free, runs until they say so.
+**In one line:** the interim is green. The Sim Hours world `software/verge-operator-sales` 1.0.1 (34 components) and all seven scenarios pass Check and Admission (the user, 23 December). The research, Gemini's review, `E002-gate-realism` and the locked architecture (`ARCHITECTURE.md`, `CONTEXT.md`) are done. The build (Phase B) is next.
 
 | Next | Where |
 | --- | --- |
-| **1. The interim, due Wednesday 23 December 20:00 UTC:** one Sim Hours world of our agent system and its market (at least 4 groups, 15 components, 3 companies, 8 people, 5 who behave badly) and at least 3 admitted scenarios. Load `simhours-world-author` and `simhours-scenario-author`; draft locally, validate and admit in Sim Hours; the user submits | brief "Interim: the world of your agent system" |
-| 2. The user runs Gemini on `research/gemini-review/` (attach `BUNDLE.md`, paste `PROMPT.md`), saves `ANSWER.md`; Claude reconciles it | `research/gemini-review/README.md` |
-| 3. The user's four open choices from the C12 to C15 reviews: rollback as label plus pause; no shared live service state; fold and build; local mock tests | `research/doubt/reconcile-c12v2.md`, `-c13v2`, `-c14v2`, `-c15` |
-| 4. Fold what stands into the paper, write `ARCHITECTURE.md` and `CONTEXT.md`, port Week 2's product store for exactly once, build tier 1 on the mock | synthesis sections 6 and 9 |
+| **1. Submit the interim (due Wed 23 Dec 20:00 UTC / 23:00 EAT):** the user submits the Sim Hours project. To rebuild the upload: `bash scripts/simhours.sh` writes `dist/simhours/verge-operator-bundle.zip` | `interim/world/`, `scripts/simhours.sh` |
+| **2. Phase B (Core Kernel + Registries + Mock Week, $0 scripted):** Port Week 2 `ProductStore` + `ModelFactReader` + router policy into `delivery-challenge-iv/operator/`; build JSON schemas & registries (`owner`, `delivery-harness` + `repo-audit-service`, 5 `agents`, `OFFER.md`, `RULES.md`), 3-scope memory with forget, Policy Engine, kill switch (`var/STOP`), 30-prospect `market/`, and Factory v1 pilot stand-in | `planning/ARCHITECTURE.md`, `planning/CONTEXT.md` |
+| **3. Phase C (Practice Market + Evals + Self-Improvement):** Once user adds OpenRouter key in `.env`, inspect Spec 91 `tools/list` in practice market, wire thin adapter, run `pass^3` evals + E002 gate + Dreaming/Proposer Harness-for-Model Co-Adaptation + 4 ablations | `planning/PLAN.md` |
+| **4. Phase D (Graded Market Week + Submission Package):** Run Friday–Saturday graded market week; generate `RESULTS.md`, `FAILURES.md`, trace-backed `AUTONOMY.md`, `CLAIMS.md`, `memory/` via `scripts/make_records.py --check` | Brief "Final" |
 
 ## Waiting for the user
 
 | What | Needed for |
 | --- | --- |
-| Keys in `.env` (`ANTHROPIC_API_KEY`, `OPEN_ROUTER_API_KEY`). Week 2's OpenRouter key was due to stop just after midnight on 22 December | Any model call |
-| The spend cap for one simulated sales week (`RUN_BUDGET_USD`). The workspace habit is $2 an order | Step 5 |
-| Does Week 3 have a client case? Only the engineering brief is here | The workspace map |
-| The daily improvement budget, once E002 measures cost per case | The outer loop |
-| Gemini's review of the synthesis (the user runs it) | Doubt cycle 3 |
-| Allow a practice market session: the operator world's tool names and schemas are readable only inside one | C12, C15 (which tools take keys, which reads exist) |
-| The interim (the Sim Hours world of our agent system, 3 admitted scenarios) is due Wednesday 23 December, 20:00 UTC; the user set Sim Hours aside | The interim grade |
-| Let the graders open `delivery-challenge-iii`: the offer's evidence points into it | The final |
+| Submit the interim on Sim Hours | The interim grade (due tonight 20:00 UTC / 23:00 EAT) |
+| OpenRouter API key in `.env` + `RUN_BUDGET_USD` cap (once Phase B runs cleanly at `$0` on scripted models) | Practice market (Spec 91), real ablations, Friday graded run |
+| Let graders open `delivery-challenge-iii` (`cb7b5f8`) | Final repo evidence links for Product #1 |
 
-## Decided by Claude, not yet confirmed by the user
+## Completed today (23 December 2026)
 
-| Choice | Why |
-| --- | --- |
-| The brief moved from the workspace root into `docs/`, with a text copy beside it | Briefs live in the repo's `docs/`, out of git |
-| `delivery-challenge-iii` stays at its submitted commit `cb7b5f8` | It is the evidence the offer cites. A later commit there would change what a claim points at |
-| The self-improvement that the user asked for comes after the basics | The graded rows reward safety, truth and exactly once first ([UNDERSTANDING.md](UNDERSTANDING.md)) |
-| The gate and a model gateway run as their own processes and alone hold every credential | A gate inside self-changing code can be patched at import (D3) |
-| Owner data (prices, rules, opt-outs) is read live at every check; a customer order finishes on the release it started on | Reviewers found every reading of "session" either let live mutation back in or applied an owner's price change late |
-| Promotion uses a sign-test general lane and a hidden-variant fix lane, at α = 0.0125 a cycle | E001 (D5) |
-| The brief's business approvals (prices, tiers, new templates) still go to the owner despite U3 | U3 is about engineering changes; the brief requires these |
-| Work is stamped with the release it started on; a passing data release serves new work within turns | The overnight rule was standing in for pinning (D6, U4, U8) |
-| No automatic live rollback; fix forward and an owner rollback command (U13) | Counting rules, paired replay and a re-gate all failed review (D7) |
-| "Owner" means the market's business owner; "operator" means our user, who holds the kill switch, the freeze and the rollback command | The C14 review found the two conflated (D9) |
-| Effects are keyed by (thread, trigger, slot, generation) and attempt, not by content, and an "unknown" effect is never declared failed | C12 and C14 broke on the undefined lifecycle (C15, in review) |
+- **Gemini cross-model review (`research/gemini-review/ANSWER.md`):** Audited all 36 claims (A1–E3), recomputed B1/B2/B3/B5, critiqued all 8 design choices, added 6 missing primary sources (SAVI/e-values, MAST, AgentSpec, Progent, τ²-bench, Instruction Hierarchy/SecAlign), and caught the `E001` bug + 5× realistic power overstatement (D10, D11).
+- **`E002-gate-realism` (`experiments/E002-gate-realism/result.json`, `$0`):** Proved coupled E001 drops to `20.2%` realistic power, pure ONS e-values hit `29.2%`, and **paired permutation + zero-tolerance hard-rule veto + `n=30` futility stop** achieves `54.8%` (`60.1%` full) realistic power at `0.7%` A/A, `0.0%` harmful, saving `61.6%` eval calls on harmful candidates (D12).
+- **Locked architecture & docs:** Updated `planning/UNDERSTANDING.md`, `planning/DISCOVERY.md`, `planning/DESIGN.md` (C1–C15 decided), `experiments/README.md`, and wrote `planning/ARCHITECTURE.md` and `planning/CONTEXT.md`.
+- **Interim Sim Hours world and 7 scenarios (`interim/world/`):** `software/verge-operator-sales` (34 components in 4 groups, 4 prospect companies, 10 people, 5 who behave badly) and 7 scenarios, all admitted. Fixes on the way, each now a check in `scripts/simhours.sh`:
+  - `brief_render_mismatch` in all 7: a channel renders as `#slug` (`scripts/simhours_brief.py` renders the page from the brief);
+  - no owner on `cost-meter`: added `team` and `card`, world 1.0.0 → 1.0.1 (`scripts/simhours_world_pin.py` keeps every `world_ref` in step);
+  - compaction (1.0.1): the page moved to 15:10, after the first hourly cleanup that can delete a row older than 180 minutes, and the check window to 45 minutes;
+  - discount bypass (1.0.2): the 30 leads have all replied within hours and the relay mails no one, so the run starts at 13:40 and pages at 14:20; the oracle lost two `ask_person` calls to fit the time after the page (D13, `interim/notes/lead_saturation_model.py`).
 
 ## Numbers
 
 | | Now |
 | --- | --- |
-| Tests | 0 |
-| Experiments | 1 (E001, simulation); E009 to E011 planned |
+| Tests | 0 (Phase B starts next) |
+| Experiments | 2 (`E001`, `E002`, both `$0` simulations) |
 | Model money spent this week | $0 |
-| Interim submissions used | 0 of 5 |
+| Interim world & scenarios | 1 world (34 components), 7 of 7 scenarios admitted; submissions used are on the Sim Hours project page |
