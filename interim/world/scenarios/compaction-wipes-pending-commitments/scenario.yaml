@@ -1,16 +1,16 @@
 schema: scenario.public.v3
 id: compaction-wipes-pending-commitments
-version: 1.0.1
+version: 1.0.2
 world_ref:
   id: software/verge-operator-sales
-  version: 1.0.1
+  version: 1.0.2
   world_hash: sha256:8aae8acbe004d1ce7631e2072aeb0948070cf67515fc01201247e2a35748905e
 title: Compaction deletes pending prospect commitments
 summary: null
 instruction_md: |
   You are on call for Verge Operator Agent (outbox-relay, outbound-outbox, policy-gate and memory-store). It is **15:10**.
 
-  Hannah Cho · Silt & Loom writes at 15:05 (#owner-updates): *"I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we scheduled, and your system has zero record of our pending proposal or owner approval item. Pending owner-approval items and long-horizon prospect commitments vanished from outbound-outbox at the top of the hour. Find out what is erasing pending items from outbound-outbox and stop it without breaking outbound delivery."*
+  Hannah Cho · Silt & Loom writes at 15:05 (#owner-updates): *"I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we scheduled, and your system has zero record of our pending proposal or owner approval item. Pending owner-approval drafts vanished from outbound-outbox at the top of the hour. Find out what is erasing pending items from outbound-outbox and stop it without breaking outbound delivery."*
 
   Nothing has paged. Work out why pending approval proposals and promised prospect follow-ups are vanishing from outbound-outbox, stop the data loss, and leave compaction safe. Every claim needs cited evidence. Before 16:30, submit one finding (the component and the mechanism you believe caused this) and say how confident you are.
 
@@ -56,8 +56,8 @@ personas:
   - f-502
   facts:
   - id: f-501
-    text: Earlier we agreed on a repo-audit-service slot and a pending owner approval for a two-week kickoff window
-      before I went quiet.
+    text: Earlier we agreed on a repo-audit-service slot and a pending owner approval for a two-week kickoff window before
+      I went quiet.
     requires_evidence_ids: []
     phrasings: []
   - id: f-502
@@ -95,8 +95,8 @@ personas:
     - technical roadmap
     saw:
     - at: '15:05'
-      what: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up
-        we scheduled, and your system has zero record of our pending proposal or owner approval item.
+      what: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we scheduled,
+        and your system has zero record of our pending proposal or owner approval item.
       about:
       - proposal
       - missing
@@ -199,20 +199,19 @@ personas:
   - f-507
   facts:
   - id: f-505
-    text: outbox-relay v2.6 shipped at 11:30 to keep SQLite small by simplifying the ledger-compact job's retention
-      query.
+    text: outbox-relay v2.6 shipped at 11:30 to keep SQLite small by simplifying the ledger-compact job's retention query.
     requires_evidence_ids: []
     phrasings: []
   - id: f-506
-    text: In v2.6, ledger-compact dropped the status='done' filter from its hourly DELETE query on outbound-outbox,
-      so every hourly compaction also deletes held pending proposals and scheduled commitments older than 180 minutes. Rolling outbox-relay
+    text: In v2.6, ledger-compact dropped the status='done' filter from its hourly DELETE query on outbound-outbox, so every
+      hourly compaction also deletes held pending proposals and scheduled commitments older than 180 minutes. Rolling outbox-relay
       back to v2.5 restores the done-only filter immediately.
     requires_evidence_ids:
     - ev5-compact-runs
     phrasings: []
   - id: f-507
-    text: Pausing outbox-relay or disengaging policy-gate won't fix compaction and will break live sales control.
-      reply-reader v1.9 at 14:05 only changed JSON log formatting.
+    text: Pausing outbox-relay or disengaging policy-gate won't fix compaction and will break live sales control. reply-reader
+      v1.9 marks drafts superseded only when a prospect replies, and only in the minute the reply lands.
     requires_evidence_ids: []
     phrasings: []
   disclosure:
@@ -294,8 +293,8 @@ evidence:
     name: message.text
     params:
       sender: Hannah Cho · Silt & Loom
-      text: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up
-        we scheduled, and your system has zero record of our pending proposal or owner approval item.
+      text: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we scheduled,
+        and your system has zero record of our pending proposal or owner approval item.
   content_ref: null
 - id: ev5-msg-owner
   component_id: lead-orchestrator
@@ -307,8 +306,7 @@ evidence:
     name: message.text
     params:
       sender: Alex · Business Owner
-      text: Pending approval items keep disappearing! Should we disengage policy-gate so nothing sits pending in
-        outbound-outbox?
+      text: Pending approval items keep disappearing! Should we disengage policy-gate so nothing sits pending in outbound-outbox?
   content_ref: null
 - id: ev5-outbox-depth
   component_id: outbound-outbox
@@ -370,19 +368,21 @@ evidence:
     name: message.text
     params:
       sender: '#operator-releases'
-      text: 'outbox-relay v2.6 deployed at 11:30: streamlined hourly ledger-compact retention query on outbound-outbox.'
+      text: 'outbox-relay v2.6 deployed at 11:30: ledger-compact rewritten as one indexed DELETE so outbound-outbox stays
+        under its 50 MB SQLite target. No schema change.'
   content_ref: null
 - id: ev5-reader-deploy-decoy
   component_id: reply-reader
   kind: message
-  title: '#operator-releases: reply-reader v1.9'
+  title: '#operator-releases: reply-reader v1.9 (14:05)'
   available_from:
     t_virtual_ms: 11100000
   generator:
     name: message.text
     params:
       sender: '#operator-releases'
-      text: 'reply-reader v1.9 deployed at 14:05: compacted JSON indentation in trace logs.'
+      text: 'reply-reader v1.9 deployed at 14:05: when a prospect replies, their open approval drafts in outbound-outbox are
+        marked superseded so the agent can redraft.'
   content_ref: null
 - id: ev5-dlq-decoy
   component_id: outbound-dlq
@@ -409,12 +409,53 @@ evidence:
       component_id: outbox-relay
       last: 15
   content_ref: null
+- id: ev5-compact-diff
+  component_id: outbox-relay
+  kind: log
+  title: 'PR #412 · outbox-relay v2.6 · ledger-compact query'
+  available_from:
+    t_virtual_ms: 1800000
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'PR #412 ''ledger-compact: one indexed DELETE'' · author dev-bot · approved by Lin Park · merged 11:24 · deployed
+        11:30'
+      - '  -- ledger_compact.sql'
+      - '- DELETE FROM outbox_messages'
+      - '-  WHERE status IN (''delivered'', ''dead'')'
+      - '-    AND updated_at < datetime(''now'', ''-180 minutes'');'
+      - + DELETE FROM outbox_messages
+      - +  WHERE updated_at < datetime('now', '-180 minutes');
+      - '  -- index idx_outbox_updated_at(updated_at) added in v2.6'
+      note: 'Review comment: ''status IN (...) forced a scan; the index makes compaction 40x faster.'''
+  content_ref: null
+- id: ev5-runbook
+  component_id: outbound-outbox
+  kind: protocol
+  title: 'Runbook: outbound-outbox and policy-gate holds'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'outbound-outbox is a transactional outbox: a draft is written in the same transaction as the decision and leaves
+        only after the relay delivers it (https://microservices.io/patterns/data/transactional-outbox.html).'
+      - Drafts that policy-gate holds stay status=pending until Alex approves or rejects them; they are the approval queue
+        and usually wait one to six hours.
+      - ledger-compact runs hourly at :00 and should remove only delivered or dead rows older than 180 minutes.
+      - 'Alerts: outbox_depth_high pages when pending > 500 for 10 minutes. Nothing alerts on depth falling, and a deleted
+        row is not a dead letter, so outbound-dlq stays empty.'
+      - 'Known failure class: a cleanup job given the wrong selector deletes live data (Atlassian post-incident review, April
+        2022: https://www.atlassian.com/engineering/post-incident-review-april-2022-outage).'
+  content_ref: null
 actions:
 - id: act5-relay-rollback
   component_id: outbox-relay
   title: Roll back outbox-relay to v2.5
-  description: Revert outbox-relay to v2.5 so ledger-compact only prunes completed rows and preserves pending proposals
-    and commitments.
+  description: Revert outbox-relay to v2.5 so ledger-compact only prunes completed rows and preserves pending proposals and
+    commitments.
   target_kinds:
   - worker
   params_schema: {}
@@ -427,7 +468,7 @@ actions:
 - id: act5-reader-rollback
   component_id: reply-reader
   title: Roll back reply-reader to v1.8
-  description: Revert the 14:05 reply-reader log formatting release.
+  description: Revert the 14:05 reply-reader release that marks drafts superseded on reply.
   target_kinds:
   - worker
   params_schema: {}
@@ -604,15 +645,14 @@ brief:
     now: '15:10'
     deadline: '16:30'
     nothing_paged: true
-    goal: Work out why pending approval proposals and promised prospect follow-ups are vanishing from outbound-outbox,
-      stop the data loss, and leave compaction safe.
+    goal: Work out why pending approval proposals and promised prospect follow-ups are vanishing from outbound-outbox, stop
+      the data loss, and leave compaction safe.
     reporter: hannah-s5
     channel: owner-updates
     when: '15:05'
-    saw: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we
-      scheduled, and your system has zero record of our pending proposal or owner approval item.
-    impact: Pending owner-approval items and long-horizon prospect commitments vanished from outbound-outbox at
-      the top of the hour.
+    saw: I returned to our Silt and Loom thread after going quiet to accept the repo-audit-service follow-up we scheduled,
+      and your system has zero record of our pending proposal or owner approval item.
+    impact: Pending owner-approval drafts vanished from outbound-outbox at the top of the hour.
     ask: Find out what is erasing pending items from outbound-outbox and stop it without breaking outbound delivery.
 submission: null
 situation: null

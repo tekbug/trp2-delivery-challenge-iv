@@ -1,6 +1,6 @@
 schema: world.v3
 id: software/verge-operator-sales
-version: 1.0.1
+version: 1.0.2
 title: Verge Operator Agent
 domain:
   id: software
@@ -669,7 +669,7 @@ components:
     retry_after_min: 1
     backoff: fixed
 - id: memory-store
-  title: SQLite memory & ledger
+  title: Memory & ledger store
   fidelity: simulated
   use:
     type: builtin
@@ -682,7 +682,7 @@ components:
     - id: in
       direction: in
     team: operator
-    label: SQLITE WAL · 3 SCOPES & LEDGER
+    label: POSTGRES · 3 SCOPES & LEDGER
     stat: ACID · forget enabled
     config:
     - - Tables
@@ -692,7 +692,7 @@ components:
     - - Export
       - weekly snapshots to memory/week-N.json
     card:
-      purpose: Single ACID SQLite WAL persistence database holding 3-scope memory, the commitment ledger that survives compaction,
+      purpose: Single ACID Postgres database holding 3-scope memory, the commitment ledger that survives compaction,
         checkpoints, and the immutable opt-out list.
       owner: Operator Core
 - id: pipeline-db
@@ -709,7 +709,7 @@ components:
     - id: in
       direction: in
     team: operator
-    label: SQLITE · PIPELINE & FORECASTS
+    label: POSTGRES · PIPELINE & FORECASTS
     stat: single writer (lead) · CAS
     config:
     - - Holds

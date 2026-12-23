@@ -1,13 +1,13 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Wednesday 23 December 2026, ~19:10 EAT. Update it at the end of every session.
+**Start here in a new session.** Last updated Wednesday 23 December 2026, ~20:20 EAT. Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
 **In one line:** the interim is green. The Sim Hours world `software/verge-operator-sales` 1.0.1 (34 components) and all seven scenarios pass Check and Admission (the user, 23 December). The research, Gemini's review, `E002-gate-realism` and the locked architecture (`ARCHITECTURE.md`, `CONTEXT.md`) are done. The build (Phase B) is next.
 
 | Next | Where |
 | --- | --- |
-| **1. Submit the interim (due Wed 23 Dec 20:00 UTC / 23:00 EAT):** the user submits the Sim Hours project. To rebuild the upload: `bash scripts/simhours.sh` writes `dist/simhours/verge-operator-bundle.zip` | `interim/world/`, `scripts/simhours.sh` |
+| **1. Interim rework (optional, before 20:00 UTC):** the graded submission stands. A reworked bundle (world 1.0.2, all seven scenarios re-versioned) answers the grader's realism and sealed-half notes: change diffs, runbooks with sources and alerts, intent-only release notes, two-source milestones, same-path decoys (`scripts/simhours_rework_v2.py`). The user Checks it, and submits only if all seven are admitted | `dist/simhours/verge-operator-bundle.zip` |
 | **2. Phase B (Core Kernel + Registries + Mock Week, $0 scripted):** Port Week 2 `ProductStore` + `ModelFactReader` + router policy into `delivery-challenge-iv/operator/`; build JSON schemas & registries (`owner`, `delivery-harness` + `repo-audit-service`, 5 `agents`, `OFFER.md`, `RULES.md`), 3-scope memory with forget, Policy Engine, kill switch (`var/STOP`), 30-prospect `market/`, and Factory v1 pilot stand-in | `planning/ARCHITECTURE.md`, `planning/CONTEXT.md` |
 | **3. Phase C (Practice Market + Evals + Self-Improvement):** Once user adds OpenRouter key in `.env`, inspect Spec 91 `tools/list` in practice market, wire thin adapter, run `pass^3` evals + E002 gate + Dreaming/Proposer Harness-for-Model Co-Adaptation + 4 ablations | `planning/PLAN.md` |
 | **4. Phase D (Graded Market Week + Submission Package):** Run Friday–Saturday graded market week; generate `RESULTS.md`, `FAILURES.md`, trace-backed `AUTONOMY.md`, `CLAIMS.md`, `memory/` via `scripts/make_records.py --check` | Brief "Final" |

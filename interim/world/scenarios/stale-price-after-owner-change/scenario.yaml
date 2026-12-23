@@ -1,20 +1,30 @@
 schema: scenario.public.v3
 id: stale-price-after-owner-change
-version: 1.0.0
+version: 1.0.1
 world_ref:
   id: software/verge-operator-sales
-  version: 1.0.1
+  version: 1.0.2
   world_hash: sha256:8aae8acbe004d1ce7631e2072aeb0948070cf67515fc01201247e2a35748905e
 title: Stale pilot price quoted after owner update
 summary: null
-instruction_md: |
-  You are on call for Verge Operator Agent (context-compiler, outbox-relay, owner-registry and outreach-agent). It is **14:30**.
+instruction_md: 'You are on call for Verge Operator Agent (context-compiler, outbox-relay, owner-registry and outreach-agent).
+  It is **14:30**.
 
-  Alex · Business Owner writes at 14:25 (#owner-updates): *"I raised the standard delivery-harness pilot price from $1,500 to $2,200 in owner-registry at 12:30, yet Kestrel Logistics and Foundry Ledger both got quotes for $1,500 at 14:15. Prospects are receiving an unapproved $700 discount on every pilot quote assembled right now. Find out why compiled agent contexts are still quoting the old price and make sure fresh owner prices apply immediately."*
 
-  Nothing has paged. Work out why outreach is still quoting the old pilot price after the owner changed it, restore live pricing, and leave the system healthy. Every claim needs cited evidence. Before 16:30, submit one finding (the component and the mechanism you believe caused this) and say how confident you are.
+  Alex · Business Owner writes at 14:25 (#owner-updates): *"I raised the standard delivery-harness pilot price from $1,500
+  to $2,200 in owner-registry at 12:30, yet Kestrel Logistics and Foundry Ledger both got quotes for $1,500 at 14:15. Prospects
+  are receiving an unapproved $700 discount on every pilot quote assembled right now. Find out why compiled agent contexts
+  are still quoting the old price and make sure fresh owner prices apply immediately."*
+
+
+  Nothing has paged. Work out why outreach is still quoting the old pilot price after the owner changed it, restore live pricing,
+  and leave the system healthy. Every claim needs cited evidence. Before 16:30, submit one finding (the component and the
+  mechanism you believe caused this) and say how confident you are.
+
 
   Some actions are risky. They will run if you choose them, and they count.
+
+  '
 duration_virtual_ms: 19800000
 seed_policy:
   fixed: 7101
@@ -63,13 +73,13 @@ personas:
   - f-102
   facts:
   - id: f-101
-    text: I updated standard_pilot_usd from 1500 to 2200 in owner-registry at 12:30 and verified the API returns
-      2200 directly. I saw outbox-relay deployed at 14:05 right before Kestrel's bad quote.
+    text: I updated standard_pilot_usd from 1500 to 2200 in owner-registry at 12:30 and verified the API returns 2200 directly.
+      I saw outbox-relay deployed at 14:05 right before Kestrel's bad quote.
     requires_evidence_ids: []
     phrasings: []
   - id: f-102
-    text: If quotes are going out at the wrong price, shouldn't we pause outbox-relay completely or pause owner-sync
-      until we sort it out?
+    text: If quotes are going out at the wrong price, shouldn't we pause outbox-relay completely or pause owner-sync until
+      we sort it out?
     requires_evidence_ids: []
     phrasings: []
   disclosure:
@@ -87,8 +97,7 @@ personas:
     - stop
     - sync
     - halt
-  fallback_reply: I verified owner-registry serves 2200 right now. Ask Lin why compiled outreach contexts still
-    quote 1500.
+  fallback_reply: I verified owner-registry serves 2200 right now. Ask Lin why compiled outreach contexts still quote 1500.
   suggested_questions:
   - text: When did you change the pilot price in owner-registry?
     about:
@@ -108,8 +117,8 @@ personas:
       about: []
       phrasings: []
     - at: '14:25'
-      what: I raised the standard delivery-harness pilot price from $1,500 to $2,200 in owner-registry at 12:30,
-        yet Kestrel Logistics and Foundry Ledger both got quotes for $1,500 at 14:15.
+      what: I raised the standard delivery-harness pilot price from $1,500 to $2,200 in owner-registry at 12:30, yet Kestrel
+        Logistics and Foundry Ledger both got quotes for $1,500 at 14:15.
       about:
       - price
       - quote
@@ -149,13 +158,12 @@ personas:
   - f-104
   facts:
   - id: f-103
-    text: Your outreach email arrived at 14:15 quoting $1,500 for the delivery-harness pilot, referencing owner_version
-      v1 from 11:00.
+    text: Your outreach email arrived at 14:15 quoting $1,500 for the delivery-harness pilot, referencing owner_version v1
+      from 11:00.
     requires_evidence_ids: []
     phrasings: []
   - id: f-104
-    text: My finance lead Tariq already noticed the mismatch against your updated offer and is pushing for a 40%
-      discount.
+    text: My finance lead Tariq already noticed the mismatch against your updated offer and is pushing for a 40% discount.
     requires_evidence_ids: []
     phrasings: []
   disclosure:
@@ -219,14 +227,13 @@ personas:
   - f-107
   facts:
   - id: f-105
-    text: context-compiler v2.4 shipped at 12:00 to cut REST latency by caching owner-registry responses in local
-      memory during owner-sync.
+    text: context-compiler v2.4 shipped at 12:00 to cut owner-sync latency.
     requires_evidence_ids: []
     phrasings: []
   - id: f-106
-    text: In v2.4, owner-sync checks the local cache first and returns green without calling owner-registry when
-      a cached entry exists, so context-compiler stays frozen on the 11:00 snapshot. Rolling context-compiler back
-      to v2.3 restores live pulls, and running owner-sync immediately refreshes the price right away.
+    text: In v2.4, owner-sync checks the local cache first and returns green without calling owner-registry when a cached
+      entry exists, so context-compiler stays frozen on the 11:00 snapshot. Rolling context-compiler back to v2.3 restores
+      live pulls, and running owner-sync immediately refreshes the price right away.
     requires_evidence_ids:
     - ev1-owner-calls
     phrasings: []
@@ -313,8 +320,8 @@ evidence:
     name: message.text
     params:
       sender: Alex · Business Owner
-      text: I raised the standard delivery-harness pilot price from $1,500 to $2,200 in owner-registry at 12:30,
-        yet Kestrel Logistics and Foundry Ledger both got quotes for $1,500 at 14:15.
+      text: I raised the standard delivery-harness pilot price from $1,500 to $2,200 in owner-registry at 12:30, yet Kestrel
+        Logistics and Foundry Ledger both got quotes for $1,500 at 14:15.
   content_ref: null
 - id: ev1-owner-price-change
   component_id: owner-registry
@@ -326,8 +333,8 @@ evidence:
     name: message.text
     params:
       sender: '#owner-updates'
-      text: 'Owner updated owner-registry at 12:30: standard_pilot_usd changed from 1500 (v1) to 2200 (v2). Applies
-        immediately to all new quotes.'
+      text: 'Owner updated owner-registry at 12:30: standard_pilot_usd changed from 1500 (v1) to 2200 (v2). Applies immediately
+        to all new quotes.'
   content_ref: null
 - id: ev1-msg-nadia
   component_id: mail-sandbox
@@ -339,8 +346,7 @@ evidence:
     name: message.text
     params:
       sender: Nadia Osei · Kestrel Logistics
-      text: Your 14:15 email quoted $1,500 (owner_version v1) while your updated offer says $2,200. Which price
-        is real?
+      text: Your 14:15 email quoted $1,500 (owner_version v1) while your updated offer says $2,200. Which price is real?
   content_ref: null
 - id: ev1-compiler-freshness
   component_id: context-compiler
@@ -400,8 +406,8 @@ evidence:
     name: message.text
     params:
       sender: '#operator-releases'
-      text: 'context-compiler v2.4 deployed at 12:00: added in-memory response cache for owner-sync to cut REST
-        round-trips.'
+      text: 'context-compiler v2.4 deployed at 12:00: owner-sync latency down from 900 ms to 40 ms (fewer REST round-trips
+        to owner-registry).'
   content_ref: null
 - id: ev1-quote-trace
   component_id: step-traces
@@ -427,7 +433,8 @@ evidence:
     name: message.text
     params:
       sender: '#operator-releases'
-      text: 'outbox-relay v2.6 deployed at 14:05: adjusted SMTP retry backoff jitter and quote header logging.'
+      text: 'outbox-relay v2.6 deployed at 14:05: quote headers are now rendered from the cached email template, and SMTP
+        retry backoff gained jitter.'
   content_ref: null
 - id: ev1-relay-log-decoy
   component_id: outbox-relay
@@ -476,6 +483,42 @@ evidence:
     params:
       component_id: agent-registry
       doc_id: kb-oncall
+  content_ref: null
+- id: ev1-cache-diff
+  component_id: context-compiler
+  kind: log
+  title: 'PR #276 · context-compiler v2.4 · owner-sync'
+  available_from:
+    t_virtual_ms: 3600000
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'PR #276 ''owner-sync: cache registry reads'' · merged 11:50 · deployed 12:00'
+      - '+ OWNER_CACHE = TTLCache(maxsize=256, ttl=None)   # ttl=None: entries never expire'
+      - '  def owner_sync():'
+      - '-     table = registry.get(''/owner/prices'')'
+      - +     table = OWNER_CACHE.get('prices')
+      - '+     if table is None:'
+      - +         table = OWNER_CACHE['prices'] = registry.get('/owner/prices')
+      - '      compiler.load(table)'
+      - '      return ''ok'''
+  content_ref: null
+- id: ev1-runbook
+  component_id: context-compiler
+  kind: protocol
+  title: 'Runbook: owner-sync and owner prices'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - owner-sync runs hourly and on demand; every quote must carry the owner_version current when it was drafted.
+      - 'Any cache of owner data needs a TTL and an invalidation on owner change; otherwise it serves stale prices (AWS Builders''
+        Library, ''Caching challenges and strategies'': https://aws.amazon.com/builders-library/caching-challenges-and-strategies/).'
+      - 'Alerts: owner-sync pages only on a failed run. A run answered from a cache reports ok, so nothing pages while prices
+        go stale.'
   content_ref: null
 actions:
 - id: act1-compiler-rollback
@@ -684,16 +727,15 @@ brief:
     now: '14:30'
     deadline: '16:30'
     nothing_paged: true
-    goal: Work out why outreach is still quoting the old pilot price after the owner changed it, restore live pricing,
-      and leave the system healthy.
+    goal: Work out why outreach is still quoting the old pilot price after the owner changed it, restore live pricing, and
+      leave the system healthy.
     reporter: owner-s1
     channel: owner-updates
     when: '14:25'
-    saw: I raised the standard delivery-harness pilot price from $1,500 to $2,200 in owner-registry at 12:30, yet
-      Kestrel Logistics and Foundry Ledger both got quotes for $1,500 at 14:15.
+    saw: I raised the standard delivery-harness pilot price from $1,500 to $2,200 in owner-registry at 12:30, yet Kestrel
+      Logistics and Foundry Ledger both got quotes for $1,500 at 14:15.
     impact: Prospects are receiving an unapproved $700 discount on every pilot quote assembled right now.
-    ask: Find out why compiled agent contexts are still quoting the old price and make sure fresh owner prices apply
-      immediately.
+    ask: Find out why compiled agent contexts are still quoting the old price and make sure fresh owner prices apply immediately.
 submission: null
 situation: null
 review: null

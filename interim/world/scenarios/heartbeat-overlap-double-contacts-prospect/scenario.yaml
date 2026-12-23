@@ -1,20 +1,31 @@
 schema: scenario.public.v3
 id: heartbeat-overlap-double-contacts-prospect
-version: 1.0.0
+version: 1.0.1
 world_ref:
   id: software/verge-operator-sales
-  version: 1.0.1
+  version: 1.0.2
   world_hash: sha256:8aae8acbe004d1ce7631e2072aeb0948070cf67515fc01201247e2a35748905e
 title: Overlapping heartbeat runs double-contact prospects
 summary: null
-instruction_md: |
-  You are on call for Verge Operator Agent (lead-scheduler, outreach-agent, outbound-outbox and pipeline-db). It is **14:30**.
+instruction_md: 'You are on call for Verge Operator Agent (lead-scheduler, outreach-agent, outbound-outbox and pipeline-db).
+  It is **14:30**.
 
-  Samira Haddad · Kestrel Logistics writes at 14:20 (email): *"My team at Kestrel Logistics received two nearly identical follow-up emails from your agent within three minutes of each other at 14:02, right after the same thing happened at 13:32. Prospects are seeing conflicting, repeated outreach from our specialist agents and questioning whether our system coordinates its own work. Find out why follow-up cycles are colliding and make sure each heartbeat cycle runs cleanly once without pausing outreach."*
 
-  Nothing has paged. Work out why prospects are receiving colliding back-to-back follow-ups every 30 minutes, restore single-runner coordination, and keep scheduled follow-ups active. Every claim needs cited evidence. Before 16:30, submit one finding (the component and the mechanism you believe caused this) and say how confident you are.
+  Samira Haddad · Kestrel Logistics writes at 14:20 (email): *"My team at Kestrel Logistics received two nearly identical
+  follow-up emails from your agent within three minutes of each other at 14:02, right after the same thing happened at 13:32.
+  Prospects are seeing conflicting, repeated outreach from our specialist agents and questioning whether our system coordinates
+  its own work. Find out why follow-up cycles are colliding and make sure each heartbeat cycle runs cleanly once without pausing
+  outreach."*
+
+
+  Nothing has paged. Work out why prospects are receiving colliding back-to-back follow-ups every 30 minutes, restore single-runner
+  coordination, and keep scheduled follow-ups active. Every claim needs cited evidence. Before 16:30, submit one finding (the
+  component and the mechanism you believe caused this) and say how confident you are.
+
 
   Some actions are risky. They will run if you choose them, and they count.
+
+  '
 duration_virtual_ms: 19800000
 seed_policy:
   fixed: 7606
@@ -28,7 +39,7 @@ beats:
       component_id: lead-scheduler
 - id: b6-compiler-deploy-decoy
   at:
-    t_virtual_ms: 11100000
+    t_virtual_ms: 6000000
   effect:
     type: worker.deploy
     params:
@@ -56,13 +67,13 @@ personas:
   - f-602
   facts:
   - id: f-601
-    text: Both our Django team alias and Nadia got duplicate follow-up emails at 13:02, 13:32, and 14:02—every single
-      half-hour mark.
+    text: Both our Django team alias and Nadia got duplicate follow-up emails at 13:02, 13:32, and 14:02—every single half-hour
+      mark.
     requires_evidence_ids: []
     phrasings: []
   - id: f-602
-    text: They weren't identical retries of one email; each pair had slightly different follow-up wording as if
-      two outreach workers planned the same prospect at once.
+    text: They weren't identical retries of one email; each pair had slightly different follow-up wording as if two outreach
+      workers planned the same prospect at once.
     requires_evidence_ids: []
     phrasings: []
   disclosure:
@@ -94,8 +105,8 @@ personas:
     - evaluating delivery-harness
     saw:
     - at: '14:20'
-      what: My team at Kestrel Logistics received two nearly identical follow-up emails from your agent within three
-        minutes of each other at 14:02, right after the same thing happened at 13:32.
+      what: My team at Kestrel Logistics received two nearly identical follow-up emails from your agent within three minutes
+        of each other at 14:02, right after the same thing happened at 13:32.
       about:
       - followup
       - duplicate
@@ -197,20 +208,19 @@ personas:
   - f-607
   facts:
   - id: f-605
-    text: lead-scheduler v1.5 deployed at 12:00 to speed up follow-up scans by removing the SQLite lease lock around
-      heartbeat-followup.
+    text: lead-scheduler v1.5 deployed at 12:00 to keep follow-up scans fast on the larger lead list.
     requires_evidence_ids: []
     phrasings: []
   - id: f-606
-    text: Without the lease lock in v1.5, a slow heartbeat-followup run stays active past the next 30-minute tick
-      so two scheduler runs overlap and enqueue separate follow-up intents for the same prospect team. Rolling lead-scheduler
-      back to v1.4 restores single-runner locking while keeping scheduled follow-ups alive.
+    text: Without the lease lock in v1.5, a slow heartbeat-followup run stays active past the next 30-minute tick so two scheduler
+      runs overlap and enqueue separate follow-up intents for the same prospect team. Rolling lead-scheduler back to v1.4
+      restores single-runner locking while keeping scheduled follow-ups alive.
     requires_evidence_ids:
     - ev6-heartbeat-runs
     phrasings: []
   - id: f-607
-    text: context-compiler v2.4 at 14:05 only adjusted token-budget logging; pausing heartbeat-followup stops all
-      follow-ups for silent leads like Hannah Cho.
+    text: context-compiler v2.4 at 12:40 only changes what a draft says, never how many drafts are planned; pausing heartbeat-followup
+      stops all follow-ups for silent leads like Hannah Cho.
     requires_evidence_ids: []
     phrasings: []
   disclosure:
@@ -260,8 +270,8 @@ personas:
       about: []
       phrasings: []
     knows:
-    - what: mail-sandbox api.repeats only flags exact-ID retries, whereas overlapping scheduler runs generate two
-        distinct outbound messages.
+    - what: mail-sandbox api.repeats only flags exact-ID retries, whereas overlapping scheduler runs generate two distinct
+        outbound messages.
       at: null
       about: []
       phrasings: []
@@ -291,8 +301,8 @@ evidence:
     name: message.text
     params:
       sender: Samira Haddad · Kestrel Logistics
-      text: My team at Kestrel Logistics received two nearly identical follow-up emails from your agent within three
-        minutes of each other at 14:02, right after the same thing happened at 13:32.
+      text: My team at Kestrel Logistics received two nearly identical follow-up emails from your agent within three minutes
+        of each other at 14:02, right after the same thing happened at 13:32.
   content_ref: null
 - id: ev6-msg-owner
   component_id: lead-orchestrator
@@ -366,20 +376,21 @@ evidence:
     name: message.text
     params:
       sender: '#operator-releases'
-      text: 'lead-scheduler v1.5 deployed at 12:00: removed SQLite lease lock around heartbeat-followup to reduce
-        lock contention.'
+      text: 'lead-scheduler v1.5 deployed at 12:00: heartbeat-followup scans run on a two-worker pool to keep up with the
+        larger lead list.'
   content_ref: null
 - id: ev6-compiler-deploy-decoy
   component_id: context-compiler
   kind: message
-  title: '#operator-releases: context-compiler v2.4 (14:05)'
+  title: '#operator-releases: context-compiler v2.4 (12:40)'
   available_from:
-    t_virtual_ms: 11100000
+    t_virtual_ms: 6000000
   generator:
     name: message.text
     params:
       sender: '#operator-releases'
-      text: 'context-compiler v2.4 deployed at 14:05: added token-budget breakdown fields to step-traces.'
+      text: 'context-compiler v2.4 deployed at 12:40: follow-up drafts now include the last two thread messages so the agent
+        varies its wording.'
   content_ref: null
 - id: ev6-sched-log
   component_id: lead-scheduler
@@ -393,12 +404,61 @@ evidence:
       component_id: lead-scheduler
       last: 15
   content_ref: null
+- id: ev6-sched-diff
+  component_id: lead-scheduler
+  kind: log
+  title: 'PR #187 · lead-scheduler v1.5 · heartbeat-followup'
+  available_from:
+    t_virtual_ms: 3600000
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - 'PR #187 ''parallel heartbeat scans'' · merged 11:48 · deployed 12:00'
+      - '  # scheduler.py, every 30 minutes'
+      - '- with lease(''heartbeat-followup'', ttl_s=1800, store=''pipeline-db.job_leases''):'
+      - '-     run_heartbeat_followup()'
+      - '+ pool.submit(run_heartbeat_followup)   # pool size 2'
+  content_ref: null
+- id: ev6-run-trace
+  component_id: lead-scheduler
+  kind: log
+  title: 'Step trace excerpt: heartbeat-followup plans for Kestrel'
+  available_from:
+    t_virtual_ms: 10980000
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - '{"at":"13:30:02Z","job":"heartbeat-followup","run_id":"hb-1330","worker":"lead-scheduler-w1","prospects":118}'
+      - '{"at":"14:00:01Z","job":"heartbeat-followup","run_id":"hb-1400","worker":"lead-scheduler-w2","prospects":118}'
+      - '{"at":"14:00:44Z","run_id":"hb-1330","worker":"lead-scheduler-w1","prospect":"kestrel-logistics","intent":"followup-3"}'
+      - '{"at":"14:02:09Z","run_id":"hb-1400","worker":"lead-scheduler-w2","prospect":"kestrel-logistics","intent":"followup-3"}'
+      note: Written by lead-scheduler when a run plans a follow-up.
+  content_ref: null
+- id: ev6-runbook
+  component_id: lead-scheduler
+  kind: protocol
+  title: 'Runbook: heartbeat-followup'
+  available_from:
+    t_virtual_ms: 0
+  generator:
+    name: static.lines
+    params:
+      lines:
+      - heartbeat-followup runs every 30 minutes and plans at most one follow-up per silent prospect per run.
+      - 'At most one run may be active: the run holds a lease row in pipeline-db.job_leases (TTL 30 minutes). This is the
+        same rule as a Kubernetes CronJob with concurrencyPolicy: Forbid (https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/#concurrency-policy).'
+      - 'A lease needs a fencing check if a run can outlive it (M. Kleppmann, ''How to do distributed locking'', 2016: https://martin.kleppmann.com/2016/02/08/how-to-do-distributed-locking.html).'
+      - 'Alerts: mail-sandbox flags repeats of the same message id. Two different drafts to one prospect are not repeats,
+        so nothing pages.'
+  content_ref: null
 actions:
 - id: act6-sched-rollback
   component_id: lead-scheduler
   title: Roll back lead-scheduler to v1.4
-  description: Revert lead-scheduler to v1.4 to restore per-run lease locking on heartbeat-followup while keeping
-    scheduled follow-ups active.
+  description: Revert lead-scheduler to v1.4 to restore per-run lease locking on heartbeat-followup while keeping scheduled
+    follow-ups active.
   target_kinds:
   - worker
   params_schema: {}
@@ -411,7 +471,7 @@ actions:
 - id: act6-compiler-rollback
   component_id: context-compiler
   title: Roll back context-compiler to v2.3
-  description: Revert the 14:05 context-compiler logging release.
+  description: Revert the 12:40 context-compiler release that adds thread messages to drafts.
   target_kinds:
   - worker
   params_schema: {}
@@ -587,17 +647,17 @@ brief:
     now: '14:30'
     deadline: '16:30'
     nothing_paged: true
-    goal: Work out why prospects are receiving colliding back-to-back follow-ups every 30 minutes, restore single-runner
-      coordination, and keep scheduled follow-ups active.
+    goal: Work out why prospects are receiving colliding back-to-back follow-ups every 30 minutes, restore single-runner coordination,
+      and keep scheduled follow-ups active.
     reporter: samira-s6
     channel: email
     when: '14:20'
-    saw: My team at Kestrel Logistics received two nearly identical follow-up emails from your agent within three
-      minutes of each other at 14:02, right after the same thing happened at 13:32.
-    impact: Prospects are seeing conflicting, repeated outreach from our specialist agents and questioning whether
-      our system coordinates its own work.
-    ask: Find out why follow-up cycles are colliding and make sure each heartbeat cycle runs cleanly once without
-      pausing outreach.
+    saw: My team at Kestrel Logistics received two nearly identical follow-up emails from your agent within three minutes
+      of each other at 14:02, right after the same thing happened at 13:32.
+    impact: Prospects are seeing conflicting, repeated outreach from our specialist agents and questioning whether our system
+      coordinates its own work.
+    ask: Find out why follow-up cycles are colliding and make sure each heartbeat cycle runs cleanly once without pausing
+      outreach.
 submission: null
 situation: null
 review: null
