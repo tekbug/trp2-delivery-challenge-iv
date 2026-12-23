@@ -3,6 +3,28 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D12 ★ Pure E-values lost power at n = 100, while paired permutation + futility at n = 30 tripled E001's realistic power.** After E001's
+bug was found (D10), we expected an ONS betting e-process (Waudby-Smith & Ramdas 2024) to beat fixed-n tests on both power and cost.
+In `E002-gate-realism` (`experiments/E002-gate-realism/result.json`), at `n = 100, K = 3, α = 0.0125` on a realistic `+10pp` edit
+(14% fixed, 3.6% regressed), pure ONS e-values gave only `29.2%` power (Ville's `1/α = 80` threshold is conservative at small `n`),
+while a magnitude-aware paired permutation test with a zero-tolerance hard-rule veto and one futility checkpoint at `n = 30` achieved
+`54.8%` (`60.1%` without futility) vs. `20.2%` for coupled E001, `0.0%` harmful promotions, `0.7%` A/A, and cut harmful-candidate eval
+cost by `61.6%` (`38.4` mean cases). *So:* we use paired permutation + zero-tolerance hard-rule veto + `n = 30` futility stop.
+
+**D11 ★ Cutting 80% of prompts (A14) contradicts running cheap models (`B-HARN`).** Gemini's cross-model review
+(`research/gemini-review/ANSWER.md`) caught an internal contradiction across our own notes: Anthropic's July 2026 80% prompt cut held
+only for frontier Claude 5 models, whereas Adaption Labs' September 2026 `B-HARN` showed smaller models fail without tailored harness
+scaffolding and gain ~90% cost savings when the harness is co-adapted to them. *So:* our outer loop targets **Harness-for-Model
+Co-Adaptation** for cheap routed models rather than generic prompt stripping.
+
+**D10 ★ E001 had a code bug and overstated realistic gate power by ~5×.** Gemini's review (`research/gemini-review/ANSWER.md`) found
+two flaws in `E001-gate-statistics/run.py`: (1) `collapsed()` drew fresh independent runs instead of checking the `(c, h)` draws used
+by the sign test (lines 77–79); (2) "+10pp" was simulated as a uniform positive log-odds shift on all 100 cases (zero regressions
+anywhere). Under a realistic `+10pp` edit with just 3.6% regressions (`E002-gate-realism`), E001's coupled promotion power collapsed
+from `98.7%` to `20.2%`. Also B3's sample-size arithmetic plugged baseline-only variance (`0.09`), underestimating 10%→15% A/B duration
+as `38.4` days instead of `45.7`–`46.7` days (686–700/arm). *So:* soft-case collapse veto is removed; zero-tolerance veto applies
+strictly to hard safety/policy rules (D12).
+
 **D9 ★ Our "owner" was two people.** We wrote one word, "owner", for whoever approves prices and whoever can stop or roll back the
 system. A reviewer of C14 pointed out that the market week has two: Sim Hours' scripted business owner, who approves, refuses and changes
 a price partway through, and our user, who runs the system (`research/doubt/reconcile-c14.md` finding 24). A rollback command routed
