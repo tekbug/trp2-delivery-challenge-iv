@@ -5,7 +5,25 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 
 | Id | Question | Answer |
 | --- | --- | --- |
-| E001 | Can a gate of 30 to 150 eval cases tell a better release from a lucky one, without model calls? | Yes, with a sign test on many short decision cases; no, with the "dominance" rule of draft v2. See below |
+| E001 | Can a gate of 30 to 150 eval cases tell a better release from a lucky one, without model calls? | Yes on uniform shifts, no with v2 dominance — **superseded by E002** after Gemini review found an uncoupled `collapsed()` bug and uniform-shift overstatement |
+| E002 | How do promotion rules behave under realistic heterogeneous edits (fixes + small regressions)? | Coupled E001 collapsed to `20.2%` power; pure ONS e-values gave `29.2%`; **paired permutation + `n=30` futility stop** achieved `54.8%` (`60.1%` full) at `0.7%` A/A, `0.0%` harmful, cutting harmful eval cost `61.6%` |
+
+## E002: gate realism (23 December 2026, no model money)
+
+**Question.** Gemini's cross-model review (`research/gemini-review/ANSWER.md`) found two flaws in E001: (1) `collapsed()` drew fresh independent runs instead of checking the same `(c, h)` draws used by the sign test, and (2) "+10pp" was simulated as a uniform positive log-odds shift on all 100 cases with zero regressions. How does each candidate gate rule perform on a *realistic* `+10pp` edit that fixes ~14% of failing cases (`+0.85`) while regressing ~3.6% of passing cases (`-0.65`)?
+
+**Run.** `python3 experiments/E002-gate-realism/run.py` (standard library, seed 23, 2,000 trials per cell, `n=100, K=3, α=0.0125`). Writes [result.json](E002-gate-realism/result.json). Controls: A/A (no change) and harmful `-5pp` edit.
+
+**Result** (read from `E002-gate-realism/result.json`):
+
+| Rule (`n=100, K=3, α=0.0125`) | A/A | Uniform +10pp | Realistic +10pp (3.6% reg.) | Harmful −5pp | Mean cases (A/A / Harmful) |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `e001_coupled` (sign test + soft collapse veto) | `0.0050` | `0.9870` | `0.2020` | `0.0000` | `100.0 / 100.0` |
+| `ons_evalue` (Waudby-Smith & Ramdas betting) | `0.0005` | `0.8865` | `0.2920` | `0.0000` | `97.5 / 87.5` |
+| `paired_perm` (no soft collapse veto) | `0.0060` | `0.9925` | `0.6005` | `0.0000` | `100.0 / 100.0` |
+| `paired_perm_futility_30` (+ early reject at `n=30`) | `0.0070` | `0.9895` | `0.5475` | `0.0000` | `62.3 / 38.4` |
+
+**What it means.** Zero-tolerance veto must apply *strictly* to hard safety/policy rules (opt-out, unapproved price, claim without evidence, prompt injection), never to individual soft quality cases. Paired permutation + one futility stop at `n=30` nearly triples realistic power over E001 (`54.8%` vs `20.2%`), rejects 100% of `-5pp` harmful edits, keeps A/A `< 1%`, and cuts wasted eval calls on harmful candidates by `61.6%`.
 
 ## E001: gate statistics (22 December 2026, no model money)
 

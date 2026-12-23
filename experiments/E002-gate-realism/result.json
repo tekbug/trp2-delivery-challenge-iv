@@ -1,0 +1,84 @@
+{
+ "K": 3,
+ "n": 100,
+ "alpha": 0.0125,
+ "trials_per_cell": 2000,
+ "seed": 23,
+ "base_mean": 0.663,
+ "realistic_mean_gain": 0.1,
+ "harmful_mean_gain": -0.052,
+ "rules": {
+  "e001_coupled": {
+   "A/A (no change)": {
+    "promoted": 0.005,
+    "mean_cases_used": 100.0
+   },
+   "uniform +10pp (E001 assumption)": {
+    "promoted": 0.987,
+    "mean_cases_used": 100.0
+   },
+   "realistic +10pp (14% fixed, 3.6% regressed)": {
+    "promoted": 0.202,
+    "mean_cases_used": 100.0
+   },
+   "harmful -5pp": {
+    "promoted": 0.0,
+    "mean_cases_used": 100.0
+   }
+  },
+  "ons_evalue": {
+   "A/A (no change)": {
+    "promoted": 0.0005,
+    "mean_cases_used": 97.5
+   },
+   "uniform +10pp (E001 assumption)": {
+    "promoted": 0.8865,
+    "mean_cases_used": 69.9
+   },
+   "realistic +10pp (14% fixed, 3.6% regressed)": {
+    "promoted": 0.292,
+    "mean_cases_used": 73.1
+   },
+   "harmful -5pp": {
+    "promoted": 0.0,
+    "mean_cases_used": 87.5
+   }
+  },
+  "paired_perm": {
+   "A/A (no change)": {
+    "promoted": 0.006,
+    "mean_cases_used": 100.0
+   },
+   "uniform +10pp (E001 assumption)": {
+    "promoted": 0.9925,
+    "mean_cases_used": 100.0
+   },
+   "realistic +10pp (14% fixed, 3.6% regressed)": {
+    "promoted": 0.6005,
+    "mean_cases_used": 100.0
+   },
+   "harmful -5pp": {
+    "promoted": 0.0,
+    "mean_cases_used": 100.0
+   }
+  },
+  "paired_perm_futility_30": {
+   "A/A (no change)": {
+    "promoted": 0.007,
+    "mean_cases_used": 62.3
+   },
+   "uniform +10pp (E001 assumption)": {
+    "promoted": 0.9895,
+    "mean_cases_used": 99.7
+   },
+   "realistic +10pp (14% fixed, 3.6% regressed)": {
+    "promoted": 0.5475,
+    "mean_cases_used": 94.6
+   },
+   "harmful -5pp": {
+    "promoted": 0.0,
+    "mean_cases_used": 38.4
+   }
+  }
+ }
+}
