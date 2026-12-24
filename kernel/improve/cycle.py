@@ -19,6 +19,7 @@ Before a promotion, `confirm` (in serving: the whole mock week, live, twin/week.
 import argparse
 import asyncio
 import json
+import os
 import re
 import secrets
 import time
@@ -32,13 +33,14 @@ import yaml
 
 from .. import registry
 from ..agents import Subject, compile_context
-from ..models import BudgetExceeded, ModelError, Models, OpenRouterModels, Wallet, openrouter_key
+from ..models import BudgetExceeded, ModelError, Models, OpenRouterModels, Wallet, account_left, openrouter_key
 from ..operator import EMAIL
 from . import cases as evals
 from .gate import CHECKPOINT, decide, order, rate
 
 ROOT = Path(__file__).resolve().parents[2]
-WEEK_CAP = 10.0
+WEEK_CAP = 2.0  # the account held $2.75 for everything this week (the user, 25 Dec); the binding limit is improvement_room()
+SERVING_RESERVE = 0.90  # kept for serving the graded run; SERVING_RESERVE_USD overrides it
 PROPOSER = "anthropic/claude-sonnet-5.6"
 EXAMINER = "google/gemini-helium"
 
@@ -60,6 +62,14 @@ def add_spent(amount: float, root: Path = ROOT) -> float:
     total = round(spent(root) + amount, 6)
     f.write_text(json.dumps({"spent_usd": total, "cap_usd": WEEK_CAP, "at": _now()}))
     return total
+
+
+def improvement_room(account: float | None, week_spent: float, cycle_cap: float, reserve: float | None = None) -> float:
+    """What one cycle may spend: never the serving reserve, never past the week's cap, and nothing when the balance is unknown."""
+    if account is None:
+        return 0.0
+    reserve = float(os.environ.get("SERVING_RESERVE_USD") or SERVING_RESERVE) if reserve is None else reserve
+    return max(0.0, min(cycle_cap, account - reserve, WEEK_CAP - week_spent))
 
 
 # ---- 1. signals
@@ -398,12 +408,14 @@ def main() -> None:
     a = ap.parse_args()
     from ..__main__ import read_env
     read_env(ROOT / ".env")
-    left = WEEK_CAP - spent()
-    if left <= 0.01:
-        raise SystemExit(f"the improvement wallet is spent (${spent():.2f} of ${WEEK_CAP:.0f})")
     if (ROOT / "var" / "STOP").exists():
         raise SystemExit("var/STOP is set: no promotion (RULE-07)")
-    wallet = Wallet(min(a.cap, left), "improve")
+    account = account_left(openrouter_key())
+    room = improvement_room(account, spent(), a.cap)
+    if room < 0.05:
+        raise SystemExit(f"no room for a cycle: account ${account if account is not None else float('nan'):.2f}, "
+                         f"improvement spent ${spent():.2f} of ${WEEK_CAP:.2f}, serving reserve kept")
+    wallet = Wallet(room, "improve")
     models = OpenRouterModels(openrouter_key(), wallet)
     names: set[str] = set()
     if (ROOT / "var" / "operator.db").exists():  # the last run's people and companies, so no lesson carries them on

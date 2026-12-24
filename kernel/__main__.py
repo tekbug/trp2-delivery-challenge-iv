@@ -61,13 +61,16 @@ async def serve() -> None:
     if os.environ.get("IMPROVE_PER_DAY", "1") != "0":
         from twin.week import confirm as on_mock_week
 
-        from .improve.cycle import WEEK_CAP, add_spent, names_from, run_cycle, spent
+        from .improve.cycle import add_spent, improvement_room, names_from, run_cycle, spent
+        from .models import account_left
 
-        async def improver(steps, stopped):  # its own wallet, apart from serving; the week's $10 is read from var/
-            left = WEEK_CAP - spent()
-            if left <= 0.01 or (var / "STOP").exists():
-                return {"outcome": "skipped", "why": "the improvement wallet is spent" if left <= 0.01 else "var/STOP"}
-            w = Wallet(min(float(os.environ.get("IMPROVE_CYCLE_CAP_USD") or 0.40), left), "improve")
+        async def improver(steps, stopped):  # its own wallet, apart from serving: never the serving reserve (DESIGN U15, 25 Dec)
+            if (var / "STOP").exists():
+                return {"outcome": "skipped", "why": "var/STOP"}
+            room = improvement_room(await asyncio.to_thread(account_left, key), spent(), float(os.environ.get("IMPROVE_CYCLE_CAP_USD") or 0.40))
+            if room < 0.05:
+                return {"outcome": "skipped", "why": "no room: the account's balance less the serving reserve, or the week's cap"}
+            w = Wallet(room, "improve")
             m = OpenRouterModels(key, w, on_call=lambda c: store.record_step("improve", "loop", "model.call", c))
             try:
                 return await run_cycle(m, w, steps=steps, reason="simulated day", stopped=lambda: stopped() or (var / "STOP").exists(),

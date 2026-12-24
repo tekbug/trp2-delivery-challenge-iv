@@ -139,3 +139,11 @@ def test_a_promotion_during_an_event_takes_effect_at_the_next_event(monkeypatch)
     assert loaded
     tick = [(s["detail"]["agent"], s["detail"]["agent_version"]) for s in r["steps"] if s["request_id"] == "e10" and s["step"] == "agent.step"]
     assert tick == [("lead", 1), ("outreach", 1)]
+
+
+def test_a_cycle_never_spends_the_serving_reserve_and_nothing_when_the_balance_is_unknown():
+    from kernel.improve.cycle import improvement_room
+    assert improvement_room(2.09, 0.18, 0.40, reserve=0.90) == 0.40
+    assert round(improvement_room(1.00, 0.18, 0.40, reserve=0.90), 2) == 0.10
+    assert improvement_room(0.80, 0.18, 0.40, reserve=0.90) == 0.0
+    assert improvement_room(None, 0.0, 0.40, reserve=0.90) == 0.0

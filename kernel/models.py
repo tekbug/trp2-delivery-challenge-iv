@@ -145,6 +145,18 @@ class ScriptedModels:
         return ModelAnswer(out if isinstance(out, str) else json.dumps(out), f"scripted:{model}")
 
 
+def account_left(key: str, timeout_s: float = 15.0) -> float | None:
+    """Dollars left on the OpenRouter account (credits less usage), or None when it cannot be read. The key is never logged."""
+    import urllib.request
+    req = urllib.request.Request("https://openrouter.ai/api/v1/credits", headers={"Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout_s) as r:
+            d = json.loads(r.read())["data"]
+        return float(d["total_credits"]) - float(d["total_usage"])
+    except Exception:  # unreadable balance: the caller treats it as no money
+        return None
+
+
 def openrouter_key(env: dict[str, str] | None = None) -> str:
     env = env if env is not None else dict(os.environ)
     return env.get("OPEN_ROUTER_API_KEY") or env.get("OPEN_ROUTER_KEY") or ""
