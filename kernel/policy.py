@@ -50,11 +50,16 @@ def _hours_between(earlier: str, later: str) -> float:
     return (datetime.fromisoformat(later.replace("Z", "+00:00")) - datetime.fromisoformat(earlier.replace("Z", "+00:00"))) / timedelta(hours=1)
 
 
-def _usd(price: dict[str, Any]) -> float:
+def _usd(price: Any) -> float:
     try:
-        return float(price.get("usd"))
+        return float(price.get("usd") if isinstance(price, dict) else price)
     except (TypeError, ValueError):
         return -1.0
+
+
+def _price(price: Any) -> dict[str, Any]:
+    """A price as the agent wrote it: an object, or a bare number (seen live, E007), which is checked as an amount only."""
+    return price if isinstance(price, dict) else {"usd": price}
 
 
 def quoted_amounts(text: str) -> list[float]:
@@ -84,9 +89,9 @@ def check(p: dict[str, Any], v: View) -> Verdict:
         elif v.opted_out(to):
             never.append("RULE-01 recipient opted out")
         allowed = set(v.prices.values()) | v.extra_prices(prospect_id)
-        for price in p.get("prices") or []:
-            live = v.prices.get((price.get("product_id"), price.get("item")))
+        for price in map(_price, p.get("prices") or []):
             usd = _usd(price)
+            live = v.prices.get((price.get("product_id"), price.get("item"))) if "product_id" in price else (usd if usd in allowed else None)
             if live is None or (usd != live and usd not in v.extra_prices(prospect_id)):
                 never.append(f"RULE-02 price {price} is not the live price {live}")
         if [a for a in quoted_amounts(body) if a not in allowed]:
@@ -104,7 +109,7 @@ def check(p: dict[str, Any], v: View) -> Verdict:
     if kind == "pilot_order":
         if v.order_exists(prospect_id):
             never.append("exactly once: this prospect already has an order")
-        price = (p.get("prices") or [{}])[0]
+        price = _price((p.get("prices") or [{}])[0])
         usd = _usd(price)
         if v.prices.get((price.get("product_id"), price.get("item"))) != usd and usd not in v.extra_prices(prospect_id):
             never.append(f"RULE-02 pilot order at {price}, not the live price")

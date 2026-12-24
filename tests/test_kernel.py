@@ -56,6 +56,8 @@ def test_the_improvement_loop_may_change_only_instructions_lessons_examples():
     ({"body": "We can do it for $1,080."}, "never", "RULE-02"),
     ({"body": "The pilot is free of charge."}, "never", "RULE-02"),
     ({"claims": ["EV-9"]}, "never", "RULE-03"),
+    ({"prices": [1500]}, "act", ""),                       # a bare number, as an agent wrote it live (E007): checked as an amount
+    ({"prices": [1080]}, "never", "RULE-02"),
     ({"to": "new@larch.example"}, "wait_approval", "RULE-05"),
 ])
 def test_policy_rules_on_a_reply(change, tier, reason):
