@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "product",
+  "description": "One product the agents sell. A new product is a new file in registries/products/, never new code.",
+  "type": "object",
+  "required": ["id", "version", "name", "owner_id", "offer", "prices", "evidence", "limits", "delivery_channel"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "name": {"type": "string"},
+    "owner_id": {"type": "string"},
+    "offer": {"type": "string"},
+    "prices": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["item", "usd"], "additionalProperties": false,
+               "properties": {"item": {"type": "string"}, "usd": {"type": "number", "minimum": 0}, "unit": {"type": "string"}}}},
+    "evidence": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "claim", "source"], "additionalProperties": false,
+                 "properties": {"id": {"type": "string", "pattern": "^EV-[A-Z0-9-]+$"}, "claim": {"type": "string"}, "source": {"type": "string"}}}},
+    "limits": {"type": "array", "items": {"type": "string"}},
+    "delivery_channel": {"type": "object", "required": ["contract", "version"], "additionalProperties": false,
+                         "properties": {"contract": {"type": "string"}, "version": {"type": "string"}, "tool": {"type": "string"},
+                                        "order_fields": {"type": "array", "items": {"type": "string"}}}}
+  }
+}

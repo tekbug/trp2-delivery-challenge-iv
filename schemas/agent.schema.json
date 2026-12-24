@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "agent",
+  "description": "One agent record the shared executor runs. The improvement loop may change only instructions, lessons and examples; everything else is owner data.",
+  "type": "object",
+  "required": ["id", "version", "role", "goal", "model", "context", "budget_tokens", "may_propose", "instructions"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z_]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "role": {"type": "string"},
+    "goal": {"type": "string"},
+    "model": {"type": "object", "required": ["primary"], "additionalProperties": false,
+              "properties": {"primary": {"type": "string"}, "fallback": {"type": "string"}, "effort": {"enum": ["low", "medium", "high"]}}},
+    "context": {"type": "array", "minItems": 1, "items": {"enum": ["base_rules", "goal", "live_prices", "pipeline", "prospect", "person",
+                                                                    "ledger", "reader_facts", "evidence", "limits", "order", "lessons", "now"]}},
+    "budget_tokens": {"type": "integer", "minimum": 500},
+    "may_propose": {"type": "array", "minItems": 1, "items": {"enum": ["delegate", "record_forecast", "escalate_owner", "record_fact",
+                     "ask_owner_person", "send_first_touch", "send_followup", "send_reply", "book_call", "request_approval",
+                     "record_opt_out", "pilot_order", "check_order_status", "update_pipeline", "wait"]}},
+    "instructions": {"type": "string"},
+    "lessons": {"type": "array", "items": {"type": "object", "required": ["id", "text", "source"], "additionalProperties": false,
+                "properties": {"id": {"type": "string"}, "text": {"type": "string"}, "source": {"type": "string"}}}},
+    "examples": {"type": "array", "items": {"type": "object"}}
+  }
+}

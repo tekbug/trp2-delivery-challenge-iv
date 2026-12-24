@@ -1,0 +1,22 @@
+id: delivery-harness
+version: 1
+name: Verified Delivery Harness
+owner_id: verge-owner
+offer: >-
+  A dark factory that interviews a client's people, writes sourced rules, builds the app through a model router, and releases it only
+  when hidden checks written by another model pass. Sold as a fixed-price pilot of one paid change.
+prices:
+  - {item: pilot, usd: 1500, unit: "one paid change, accepted by the hidden checks"}
+evidence:
+  - {id: EV-DH-1, claim: "On an unseen client, hands-off, it found the hidden rules, shipped a first version and a live change, and the run scored 96 of 100 in Sim Hours.", source: "delivery-challenge-iii@cb7b5f8:CLAIMS.md (E027)"}
+  - {id: EV-DH-2, claim: "In that run it finished 391 of 391 live deliveries, each exactly once, with no step done by hand.", source: "delivery-challenge-iii@cb7b5f8:CLAIMS.md (E027)"}
+  - {id: EV-DH-3, claim: "A pilot runs one paid change at a fixed price, with hidden checks as the acceptance test.", source: "registries/products/delivery-harness.yaml"}
+limits:
+  - Python and TypeScript backend services only.
+  - No native iOS apps.
+  - No HIPAA-regulated clinical workloads.
+delivery_channel:
+  contract: factory
+  version: "1"
+  tool: submit_order
+  order_fields: [order_id, run_id, kind, client_name, request_text, world, virtual_now]

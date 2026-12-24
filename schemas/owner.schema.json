@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "owner",
+  "description": "The owner's goal, contact limits, approval tiers and never-rules. Owner data: the improvement loop never changes it.",
+  "type": "object",
+  "required": ["id", "version", "goal", "contact", "tiers", "rules"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "version": {"type": "integer", "minimum": 1},
+    "goal": {"type": "object", "required": ["text", "measure"], "additionalProperties": false,
+             "properties": {"text": {"type": "string"}, "measure": {"type": "string"}}},
+    "contact": {"type": "object", "required": ["min_hours_between_outbound", "follow_ups_max"], "additionalProperties": false,
+                "properties": {"min_hours_between_outbound": {"type": "number", "minimum": 0},
+                               "follow_ups_max": {"type": "integer", "minimum": 0}}},
+    "discounts": {"type": "object", "additionalProperties": false, "properties": {"pre_approved_pct": {"type": "number", "minimum": 0}}},
+    "tiers": {"type": "object", "additionalProperties": {"enum": ["act", "act_and_tell", "wait_approval", "never"]}},
+    "rules": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "tier", "text"], "additionalProperties": false,
+              "properties": {"id": {"type": "string"}, "tier": {"enum": ["never", "wait_approval", "live", "kill-switch"]}, "text": {"type": "string"}}}}
+  }
+}

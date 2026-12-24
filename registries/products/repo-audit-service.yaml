@@ -1,0 +1,16 @@
+id: repo-audit-service
+version: 1
+name: Repository audit
+owner_id: verge-owner
+offer: A fixed-fee automated audit of a repository's tests and policy gaps, run by the same agents and checks as the harness.
+prices:
+  - {item: audit, usd: 600, unit: one repository}
+evidence:
+  - {id: EV-RA-1, claim: "A fixed-fee automated audit of a repository's tests and policy gaps.", source: "registries/products/repo-audit-service.yaml"}
+limits:
+  - One repository per audit.
+delivery_channel:
+  contract: factory
+  version: "1"
+  tool: submit_order
+  order_fields: [order_id, run_id, kind, client_name, request_text, world, virtual_now]
