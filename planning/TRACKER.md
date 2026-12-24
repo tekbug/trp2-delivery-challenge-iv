@@ -21,6 +21,12 @@
 | More OpenRouter credit if the week needs it: $2.75 before E003, $0.34 spent since; serving is capped at $2 a run (`RUN_BUDGET_USD=2` in `.env`), improvement at $10 for the week | The graded run and the improvement cycles |
 | Let graders open `delivery-challenge-iii` (`cb7b5f8`) | Final repo evidence links for Product #1 |
 
+## Waiting on the user (25 Dec, 01:40 EAT)
+
+- **Go-ahead on Part A** of `research/learning-multi-agent-proposal.md` v3 (A1 to A7, no model money), to be green by 05:00 UTC or the run is served by today's tagged system with a fresh store and `IMPROVE_PER_DAY=0`.
+- Optional cross-model review of the proposal (the user's Gemini review of the folder).
+- The word that the graded run is open; the operator stays stopped until then.
+
 ## Completed today (24 December 2026)
 
 - **Phase B, the thin path (`kernel/`, `registries/`, `schemas/`, `twin/`, 13 tests):** Week 2's outbox, runtime, world client, reader helpers, relay and signature ported (`kernel/base/ORIGIN.md`); registries with JSON Schemas, `OFFER.md` and `RULES.md` written from them; policy engine; Luna client with one capped wallet; world adapter that reads `tools/list`; the operator with code orchestration (lead on ticks, specialists by delegation, conversation on replies); the five contract tools over MCP.

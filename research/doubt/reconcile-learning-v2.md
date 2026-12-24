@@ -1,0 +1,23 @@
+# Reconcile: the learning proposal, cycle 2 (25 December 2026)
+
+Artifact: `research/learning-multi-agent-proposal.md` v2. A new fresh reviewer, adversarial, artifact and contract only, told not to
+read cycle 1. 12 findings. Checked against the code: #2 (every `agent.wait` counts as a failure, `kernel/improve/cycle.py:84-85`) and
+#3 (claims, RULE-04 and prices trust fields the agent fills in, `kernel/policy.py:15`, `97`, `104-107`) hold.
+
+| # | Finding | Class | What v3 does |
+| --- | --- | --- | --- |
+| 1 | Building in the repo during the graded run leaks into it: a promotion reloads `registries/` from disk, and both share spend and release files | Valid, actionable | The graded run is served from a frozen copy with its own root (a worktree under `var/`), started from a tagged commit |
+| 2 | In-run cycles fire on any wait and would repeat D27 before cases cover both sides of each rule | Valid, actionable | No gated cycles during the graded run; one cycle after it. Waits stop counting as failures on their own |
+| 3 | Claims, RULE-04 and prices trust fields the agent fills in; the gate's veto uses the same checks, so the loop could learn to evade them | Valid, verified | The kernel checks the final message text: figures in any common form, and product claims read by an outbound reader whose findings code compares with evidence. RULE-04 is derived by the kernel |
+| 4 | Business changes the proposal names do not exist in the graded system: no new products, rules only appended | Valid, actionable | Before the run: the owner may replace or withdraw a rule by id. Coded rules (RULE-01 to 05) stay, as the wall. New products wait for Part B |
+| 5 | The money split has no basis and does not hold; an empty wallet stops opt-outs being recorded; E008's cycles unbudgeted | Valid, actionable | Serving estimate from the mock, scaled; serving wallet $0.80; opt-outs recorded without a model when the wallet is empty; E008 runs no gated cycles |
+| 6 | The price rule's sentence collides with the policy wherever it is inserted; approved prices are a bare set of amounts; a price cut would tell a customer they overpaid; second orders are blocked in code | Valid, actionable | The kernel adds the sentence after the check, and the send-time check reruns on the final text with only that sentence's figures allowed; history only when the price rose; approved prices and orders keyed by product and item |
+| 7 | Shared knowledge reaches agents without the gate; no multi-agent eval cases; the routing table has no data form | Valid trade-off, partly actionable | In-run knowledge is advisory and cannot override a numbered rule, and every restraint lives in code so none can be worn away. Multi-agent case families and a routing table as data are added |
+| 8 | Client behaviour carries into later runs through the playbook and through hypotheses turned into cases | Partly a contract misread, partly valid | The user's decision of 21 Dec: a lesson carries over only if it names no customer, so general skills may. But no case drawn from a client crosses a run; cross-run releases are tested on invented cases only. Names are gathered from every run's store |
+| 9 | Provenance records who wrote an entry, not where its content came from; an injected reply could become a market-wide fact | Valid, actionable | Taint by field: anything derived from a prospect's text stays tainted end to end. Notebook facts are categorical patterns confirmed by the typed state of 2 different prospects |
+| 10 | Step 0 is too big for the time left; a fresh store file fixes F55 with no code | Valid, actionable | Part A is the smallest set; F55 is fixed by a fresh store plus a guard that refuses to reuse another run's store |
+| 11 | The mock is far smaller than the brief's market; E008 can be passed by doing less; two seeds are too few | Valid, actionable | Three seeds; a floor (questions answered and messages sent no fewer than the other arm); the reactive mock grows toward 30 prospects and a silent returner |
+| 12 | Dreaming is still limited; quarantining outputs instead of inputs was not considered; the dream prompt forbids owner suggestions; a citation is stretched | Valid, actionable | Dreaming may read everything, raw text included; what it produces is quarantined (a hypothesis until state confirms it, never a rule or release without the gate). The prompt allows owner suggestions. The 38-52% figure is marked as coding agents |
+
+Stop: two cycles, 27 findings, all but one actionable. The artifact is large, so it is decomposed (Part A before the graded run, Part B
+the learning design) and surfaced to the user with the timing decision, as the method says, rather than a third cycle on the whole.
