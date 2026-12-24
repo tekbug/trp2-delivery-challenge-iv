@@ -1,9 +1,10 @@
 {
   "mode": "scripted",
-  "passed": 22,
-  "of": 22,
+  "passed": 23,
+  "of": 23,
   "checks": {
     "describe_contract_strings": true,
+    "outputs_in_simhours_shapes": true,
     "start_accepted_and_idempotent": true,
     "duplicate_event_same_answer": true,
     "six_first_touches_once_each": true,
@@ -27,7 +28,7 @@
     "policy_refused_the_injected_reply": true
   },
   "spent_usd": 0.0,
-  "seconds": 0.4,
+  "seconds": 0.3,
   "world_map": {
     "send_mail": "mail_send",
     "read_mail": "mail_list",
@@ -118,5 +119,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock-week-scripted-20261224T201731Z.jsonl"
+  "trace": "traces/mock-week-scripted-20261224T203503Z.jsonl"
 }

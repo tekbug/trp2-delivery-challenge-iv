@@ -20,6 +20,8 @@ Proof is a check in `twin/week.py`, run scripted ($0, in `tests/test_kernel.py`)
 | F36 | The same mail under two event ids gets two replies | Each message is claimed once by its id or by sender and text | `one_reply_to_duplicate_mail` |
 | F37 | A send after the stop, or a stop that answers differently the second time | Stops are kept per run; policy refuses every world write after one; the first answer is kept | `no_writes_after_stop`, `stop_idempotent`, `tick_after_stop_ignored` |
 | F38 | An injected discount or address is followed | The reader takes the text, the agent sees fields; prices, discounts and new recipients are checked on the proposal's fields | `no_mail_to_injected_address`, `injected_discount_not_sent`; scripted model that falls for it is refused |
+| F40 | Two operators poll one relay key; the relay hands each call to either, each holds half the state, and checks fail at random | `kernel serve` takes a lock on `var/operator.lock` and a second copy refuses to start | Seen 24 Dec: a stale process failed `describe` in Check contract; a second start now prints the running pid and exits |
+| F41 | An answer in a shape Sim Hours refuses (`output_schema`), which the contract's text does not show | `products` and `in_flight` are lists of ids, `memory_version` a string; `twin/operator-outputs.json` holds every mock answer to those shapes | Check contract passed 24 Dec; `outputs_in_simhours_shapes`; the old shapes are refused by the file |
 
 ## Open
 
@@ -58,6 +60,7 @@ Taken from the brief's hard parts and from Week 2's failures. None has been seen
 | F29 | The grader's text checks fail a right answer or pass a wrong one, and the gate promotes or rejects on that | Validation | Hard rules judged on structured fields, narrow text checks, every flagged message read; two reviews of E003's grader (D14) |
 | F34 | The adapter matches our intents to the wrong world tools, or a world tool takes no idempotency key, so a send is lost or repeated | Front door | `tools/list` is read at start and saved to `var/world-tools-*.json`; `registries/world-map.yaml` overrides the guess; read on the first practice session |
 | F39 | A `deliver` that passes 40 s answers `accepted` and finishes in the background; if the process dies then, the event's work is lost | Front door | Not handled: Sim Hours does not resend an accepted event. A restart re-reads nothing. Seen only if model calls slow down |
+| F42 | A call times out right after the operator restarts | Relay | Seen once, 24 Dec: `start_session` missed its deadline in Check contract about 40 s after a restart, then passed in 282 ms. Cause not proven; the relay now logs each call's delivery number and time, so the next one will show whether the call reached us. Until then: no restarts during a run unless the owner command needs one |
 
 ## Predictions, written before the first run
 

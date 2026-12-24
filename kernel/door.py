@@ -32,11 +32,11 @@ class OperatorDoor:
         """The health check: which contract this agent speaks, its name, version, models and products."""
         return await self.op.describe()
 
-    async def start_session(self, run_id: str, client_name: str, brief: str, goal: dict[str, Any], world: dict[str, Any],
-                            virtual_now: str, owner_brief_id: str | None = None, products: list[Any] | None = None,
-                            deadline_at: str | None = None) -> dict[str, Any]:
+    async def start_session(self, run_id: str, client_name: str = "", brief: str = "", goal: dict[str, Any] | None = None,
+                            world: dict[str, Any] | None = None, virtual_now: str = "", owner_brief_id: str | None = None,
+                            products: list[Any] | None = None, deadline_at: str | None = None) -> dict[str, Any]:
         """Open the run at Day 0. A repeat with the same run_id returns the first answer and does nothing new."""
-        return await self.op.start_session({"run_id": run_id, "client_name": client_name, "brief": brief, "goal": goal, "world": world,
+        return await self.op.start_session({"run_id": run_id, "client_name": client_name, "brief": brief, "goal": goal or {}, "world": world or {},
                                             "virtual_now": virtual_now, "owner_brief_id": owner_brief_id, "products": products,
                                             "deadline_at": deadline_at})
 
@@ -53,7 +53,11 @@ class OperatorDoor:
         return await self.op.stop({"stop_id": stop_id, "reason": reason, "virtual_now": virtual_now})
 
     async def call(self, tool: str, args: dict[str, Any]) -> dict[str, Any]:
-        return (await self._mcp.call_tool(tool, args)).structured_content
+        result = await self._mcp.call_tool(tool, args)
+        if result.is_error or result.structured_content is None:  # the relay then answers an error, never an empty output
+            text = " ".join(getattr(c, "text", "") for c in result.content)
+            raise RuntimeError(f"{tool} failed: {text[:300]}")
+        return result.structured_content
 
     async def webhook(self, *, run_id: str | None, kind: str, webhook_id: str, virtual_now: str, data: dict[str, Any]) -> dict[str, Any]:
         """An event pushed as a webhook is one more delivery, keyed by its webhook id so it is never acted on twice."""

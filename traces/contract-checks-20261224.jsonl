@@ -1,0 +1,7 @@
+{"at": "2026-12-24T20:26:48Z", "check": "health", "ok": false, "code": "output_schema", "note": "describe sent products as objects"}
+{"at": "2026-12-24T20:30:26Z", "check": "health", "ok": true, "code": null, "note": "products as a list of ids"}
+{"at": "2026-12-24T20:30:34Z", "check": "contract", "passed": false, "failed": [["health", "describe", "output_schema"], ["output_schema", "status", "output_schema"]], "note": "a stale operator from 23:26 EAT was still polling the same relay key and answered some calls with the old describe"}
+{"at": "2026-12-24T20:31:17Z", "check": "contract", "passed": false, "failed": [["output_schema", "status", "output_schema"]], "note": "stale operator stopped; status sent in_flight as objects and memory_version as an integer"}
+{"at": "2026-12-24T20:31:49Z", "check": "contract", "passed": false, "failed": [["output_schema", "status", "output_schema"]], "note": "in_flight as ids; memory_version still an integer"}
+{"at": "2026-12-24T20:32:58Z", "check": "contract", "passed": false, "failed": [["deadline", "start_session", "endpoint_timeout"]], "note": "memory_version as a string; status passed. start_session timed out about 40 s after a restart, cause not proven (F42)"}
+{"at": "2026-12-24T20:33:58Z", "check": "contract", "passed": true, "failed": [], "note": "all 10 rows pass; every call delivery 1, replied in 266 to 851 ms (var/operator.log)"}

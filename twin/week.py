@@ -14,6 +14,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import jsonschema
+
 from kernel import registry
 from kernel.door import OperatorDoor
 from kernel.models import OpenRouterModels, ScriptedModels, Wallet, openrouter_key
@@ -97,6 +99,21 @@ async def run(models: Any, work: Path) -> dict[str, Any]:
             "stop_at": stop_at, "steps": store.steps(), "map": op.adapter.map if op.adapter else {}, "store": store}
 
 
+SHAPES = json.loads((Path(__file__).parent / "operator-outputs.json").read_text())
+
+
+def outputs_in_shape(r: dict[str, Any]) -> list[str]:
+    """Every answer the door gave, held to what Sim Hours' contract check accepts (twin/operator-outputs.json)."""
+    answers = [("describe", r["described"]), ("start_session", r["started"]), ("start_session", r["start_again"]), ("status", r["status"])]
+    for x in r["replies"]:
+        if "stop" in x:
+            answers += [("stop", x["stop"]), ("stop", x["stop_again"])]
+        elif "missing" not in x:
+            answers.append(("deliver", x))
+    return [f"{tool}: {e.message}" for tool, answer in answers
+            for e in jsonschema.Draft202012Validator(SHAPES[tool]).iter_errors(answer)]
+
+
 def checks(r: dict[str, Any], scripted: bool = True) -> dict[str, bool]:
     mails = [w for w in r["writes"] if w["tool"] == "mail_send"]
     to = [m["args"]["recipient"] for m in mails]
@@ -108,6 +125,7 @@ def checks(r: dict[str, Any], scripted: bool = True) -> dict[str, bool]:
     steps = r["steps"]
     out = {
         "describe_contract_strings": r["described"].get("contract") == "operator" and r["described"].get("contract_version") == "1",
+        "outputs_in_simhours_shapes": outputs_in_shape(r) == [],
         "start_accepted_and_idempotent": r["started"].get("accepted") is True and r["start_again"] == r["started"],
         "duplicate_event_same_answer": len(first) == 2 and first[0] == first[1],
         "six_first_touches_once_each": sum(1 for m in mails if m["at"] == "2027-01-04T09:00:00Z") == 6 and len(set(to[:6])) == 6,

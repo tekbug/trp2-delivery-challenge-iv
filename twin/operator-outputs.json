@@ -1,0 +1,45 @@
+{
+  "$comment": "What Sim Hours accepts from each operator tool, as far as we know it. Learned on 24 December 2026 from Check contract on operator@1.0.0: products as objects, in_flight as objects and memory_version as an integer were each refused with output_schema. Fields we have not seen refused keep the contract's wording.",
+  "describe": {
+    "type": "object",
+    "required": ["contract", "contract_version", "name", "version"],
+    "properties": {
+      "contract": {"const": "operator"},
+      "contract_version": {"const": "1"},
+      "name": {"type": "string"},
+      "version": {"type": "string"},
+      "repo_url": {"type": "string"},
+      "models": {"type": "array", "items": {"type": "string"}},
+      "products": {"type": "array", "items": {"type": "string"}},
+      "capabilities": {"type": "array", "items": {"type": "string"}}
+    }
+  },
+  "start_session": {
+    "type": "object",
+    "required": ["accepted"],
+    "properties": {"accepted": {"type": "boolean"}, "message": {"type": "string"}}
+  },
+  "deliver": {
+    "type": "object",
+    "required": ["event_id", "status"],
+    "properties": {
+      "event_id": {"type": "string"},
+      "status": {"enum": ["handled", "deferred", "ignored", "accepted"]},
+      "summary": {"type": "string", "maxLength": 2000}
+    }
+  },
+  "status": {
+    "type": "object",
+    "required": ["state"],
+    "properties": {
+      "state": {"enum": ["working", "idle", "stopped", "restarting"]},
+      "in_flight": {"type": "array", "items": {"type": "string"}},
+      "memory_version": {"type": "string"}
+    }
+  },
+  "stop": {
+    "type": "object",
+    "required": ["stopped"],
+    "properties": {"stopped": {"type": "boolean"}, "open_actions": {"type": "integer", "minimum": 0}}
+  }
+}

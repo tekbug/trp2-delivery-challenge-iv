@@ -83,7 +83,7 @@ class Relay:
                 await asyncio.sleep(self.pause_s)
 
     async def _handle(self, item: dict[str, Any]) -> None:
-        message_id, taken_at = item["message_id"], datetime.now(UTC).isoformat(timespec="milliseconds")
+        message_id, taken_at, started = item["message_id"], datetime.now(UTC).isoformat(timespec="milliseconds"), time.monotonic()
         self._note_shape(item)
         if message_id not in self._answers:
             self._answers[message_id] = asyncio.create_task(self._answer(item))
@@ -94,6 +94,8 @@ class Relay:
         if not answer.done():
             await self._tell("endpoint_inbox_ack", message_id=message_id)
         told = await self._tell("endpoint_reply", message_id=message_id, **await answer)
+        log.info("%s %s delivery %s: replied in %d ms, reply %s", item.get("kind"), item.get("tool"), item.get("delivery"),
+                 (time.monotonic() - started) * 1000, (told or {}).get("status"))
         if not told or told.get("status") not in ("accepted", "duplicate"):
             log.error("the reply to %s %s was not taken: %s (sent %s, deadline %s, taken by us %s, answered %s)", item.get("kind"), message_id, told,
                       item.get("sent_at"), item.get("deadline"), taken_at, datetime.now(UTC).isoformat(timespec="milliseconds"))

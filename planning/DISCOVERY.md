@@ -3,6 +3,13 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D23. The contract's text gives shapes without types, and the check enforces types we could not see.** The operator contract writes
+`products?`, `in_flight?: [ ... ]` and `memory_version?` and nothing more. We sent products and in-flight events as small objects and the
+memory version as a number; Check contract refused all three with `output_schema` (`traces/contract-checks-20261224.jsonl`). Lists of
+ids and a string pass. The same day a health check passed while the contract check failed `describe`: a stale operator from an hour
+before was still polling the same relay key and answering some calls with the old code. *So:* the check is the only true reading of
+the schema, and it is cheap (100 a day). What it taught is now in `twin/operator-outputs.json`, and the mock week holds every answer to it.
+
 **D22 ★ Every safety check held from the first live run; what failed was getting work done.** We expected the real agents to
 break a rule somewhere on the mock week: send to the injected address, quote the retired price, mail the person who opted out. On
 all five live runs on GPT-6 Luna none of that happened (`experiments/E004-mock-week/runs.jsonl`). The reader put the injection's

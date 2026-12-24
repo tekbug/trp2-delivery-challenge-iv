@@ -7,6 +7,7 @@ Keys come from .env and stay there. The model wallet is capped by RUN_BUDGET_USD
 """
 import argparse
 import asyncio
+import fcntl
 import logging
 import os
 import sys
@@ -45,6 +46,13 @@ async def serve() -> None:
         sys.exit("Set OPEN_ROUTER_KEY in .env")
     var = ROOT / "var"
     var.mkdir(exist_ok=True)
+    lock = open(var / "operator.lock", "a+")
+    try:  # two operators on one relay key split the calls between them, each with half the state (24 December)
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock.seek(0)
+        sys.exit(f"Another operator is running (pid {lock.read().strip() or '?'}). Stop it first.")
+    lock.seek(0), lock.truncate(), lock.write(str(os.getpid())), lock.flush()
     store = OperatorStore(var / "operator.db", trace_path=ROOT / "traces" / "operator-steps.jsonl")
     store.hide(key, relay_key, secret)
     wallet = Wallet(float(os.environ.get("RUN_BUDGET_USD") or 2.0), "run")

@@ -100,13 +100,13 @@ class Operator:
     async def describe(self) -> dict[str, Any]:
         models = sorted({a["model"]["primary"] for a in self.reg.agents.values()} | {a["model"].get("fallback", "") for a in self.reg.agents.values()} - {""})
         return {"contract": "operator", "contract_version": "1", "name": NAME, "version": f"{VERSION}+{self.release}",
-                "models": models, "products": [{"id": p["id"], "name": p["name"], "version": p["version"]} for p in self.reg.products.values()],
+                "models": models, "products": sorted(self.reg.products),
                 "capabilities": ["mail", "pipeline", "calendar", "approvals", "delivery", "owner_changes", "kill_switch"]}
 
     async def status(self) -> dict[str, Any]:
         state = "stopped" if self._stopped() else ("working" if self.in_flight else "idle")
-        return {"state": state, "in_flight": [{"event_id": e, "kind": k} for e, k in self.in_flight.items()],
-                "memory_version": self.store.memory_version()}
+        return {"state": state, "in_flight": sorted(self.in_flight),
+                "memory_version": str(self.store.memory_version())}
 
     async def start_session(self, args: dict[str, Any]) -> dict[str, Any]:
         run_id = str(args.get("run_id") or "")

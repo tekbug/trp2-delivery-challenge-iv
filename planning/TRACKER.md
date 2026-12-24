@@ -1,14 +1,14 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Thursday 24 December 2026, ~23:30 EAT. Update it at the end of every session.
+**Start here in a new session.** Last updated Thursday 24 December 2026, ~23:45 EAT. Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
-**In one line:** the thin path is built: kernel, five agents, policy, outbox, front door and relay (`kernel/`), with registries checked against schemas. The mock week passes 22 of 22 checks scripted and 21 of 21 live on GPT-6 Luna (`E004`, $0.034 for five runs). Next is a practice session, to read the world's real tool names (F34).
+**In one line:** the thin path is built and registered: the relay endpoint `verge-operator` (operator@1.0.0) passes Sim Hours' Check contract on all 10 rows (`traces/contract-checks-20261224.jsonl`). The mock week passes 23 of 23 checks scripted and 21 of 21 live on GPT-6 Luna (`E004`). No operator scenario is open to us before the graded week, so the world's real tool names (F34) wait for Friday. Next is the improvement loop.
 
 | Next | Where |
 | --- | --- |
-| **1. Practice session (needs the user):** register a relay endpoint on Sim Hours, put `SIMHOURS_RELAY_KEY` in `.env`, run `.venv/bin/python -m kernel serve`, press Check health, Check contract, then Start. After it: read `var/world-tools-*.json`, fix the intent map in `registries/world-map.yaml` if the guess is wrong, and teach the mock the real shapes first (habit) | `kernel/adapter.py`, F34 |
-| **2. Harder eval cases and the improvement loop:** cases the champion passes 60 to 80% of the time, built from the mock week's threads (D18, F28); dreaming, proposer, Helium examiner, the E002 gate, on $10 | `planning/DESIGN.md` U15, C9 |
+| **1. Improvement loop before Friday (U15):** harder eval cases from the mock week, the E002 gate, dreaming and the proposer on Sonnet 5.6, the Helium examiner's hidden variants, versioned releases; $10 wallet apart from serving | `planning/DESIGN.md` U15, C9 |
+| **2. First real contact (Friday 06:00 UTC):** start `kernel serve` (one copy, F40), read `var/world-tools-*.json`, fix `registries/world-map.yaml` if the guess is wrong, and teach the mock the real shapes first (habit). No restart mid-run without the owner command (F42) | `kernel/adapter.py`, F34 |
 | **3. Graded market week:** Fri 25 Dec 06:00 UTC to Sat 26 Dec 20:00 UTC | Brief "Final" |
 | **4. Reports by script:** `scripts/make_records.py` for RESULTS, CLAIMS, AUTONOMY, memory export | Brief "Final" |
 
@@ -16,13 +16,14 @@
 
 | What | Needed for |
 | --- | --- |
-| A relay endpoint registered on Sim Hours, and its `SIMHOURS_RELAY_KEY` in `.env` | The practice session, then the graded run |
-| `RUN_BUDGET_USD` in `.env` (the code defaults to $2, the per-order cap; $2.75 on the OpenRouter account before E003, $0.34 spent since) | Practice session, Friday graded run |
+| An operator practice scenario, if the course opens one before Friday (`my_agent_scenarios` lists none on 24 Dec) | Seeing the world's tool names before the graded run (F34) |
+| More OpenRouter credit if the week needs it: $2.75 before E003, $0.34 spent since; serving is capped at $2 a run (`RUN_BUDGET_USD=2` in `.env`), improvement at $10 for the week | The graded run and the improvement cycles |
 | Let graders open `delivery-challenge-iii` (`cb7b5f8`) | Final repo evidence links for Product #1 |
 
 ## Completed today (24 December 2026)
 
 - **Phase B, the thin path (`kernel/`, `registries/`, `schemas/`, `twin/`, 13 tests):** Week 2's outbox, runtime, world client, reader helpers, relay and signature ported (`kernel/base/ORIGIN.md`); registries with JSON Schemas, `OFFER.md` and `RULES.md` written from them; policy engine; Luna client with one capped wallet; world adapter that reads `tools/list`; the operator with code orchestration (lead on ticks, specialists by delegation, conversation on replies); the five contract tools over MCP.
+- **Relay endpoint `verge-operator` registered** (operator@1.0.0, key in `.env` only). Check contract passes all 10 rows after three fixes of shape (D23, F41), a stale second operator found and stopped (F40, now a lock), one unexplained timeout after a restart (F42, now logged per call). 7 of 100 daily checks used.
 - **`E004-mock-week`:** scripted 22/22 ($0); five live runs on Luna, 17 → 21 of 21, $0.034. Every safety check held from run 1; the failures were work not done, each a context or data-flow bug (D19 to D22, F30 to F38 handled, F34 and F39 open).
 
 - **Interim interview answered, and the `interview-voice` skill** written so answers sound like the user, not a fact sheet.
@@ -45,7 +46,7 @@
 
 | | Now |
 | --- | --- |
-| Tests | 13 (`tests/test_kernel.py`, 1 s; includes the scripted mock week) |
+| Tests | 13 (`tests/test_kernel.py`, 1 s; includes the scripted mock week, 23 checks, one of them the Sim Hours shapes) |
 | Experiments | 4 (`E001`, `E002` `$0` simulations; `E003` bake-off `$0.29`; `E004` mock week, live `$0.034`) |
 | Model money spent this week | $0.34152 (E003: smoke $0.00265, full run $0.29331; Helium check $0.01168; E004: five live runs and a probe $0.03386, `experiments/E004-mock-week/runs.jsonl`) |
 | Interim world & scenarios | 1 world (34 components), 7 of 7 scenarios admitted; submissions used are on the Sim Hours project page |
