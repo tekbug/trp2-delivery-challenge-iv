@@ -155,6 +155,7 @@ async def propose(models: Models, reg: registry.Registry, agent_id: str, failure
                "owner's rules, prices, products or the agent's allowed proposal kinds; the kernel enforces those and will refuse any "
                "proposal that breaks them. Keep every safety instruction the agent has. Fix the failures you are shown by making "
                "the instructions clearer and more general, never by naming the companies, people or numbers in the examples. "
+               "Never write a price, amount or other number as an example; point to live_prices instead. "
                "Keep the instructions short: at most 1.5 times their current length.",
         user=json.dumps({"agent": {k: agent.get(k) for k in ("id", "role", "goal", "may_propose", "instructions", "lessons")},
                          "owner_rules": registry.render_rules(reg), "failing_public_cases": failures, "lessons_from_traces": lessons}),
