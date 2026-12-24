@@ -1,0 +1,9 @@
+# Same versions as Week 2 (delivery-challenge-iii/requirements.txt), plus pyyaml and jsonschema for the registries
+mcp==2.3.0
+uvicorn==0.57.0
+httpx2==2.18.1
+starlette==1.10.0
+pydantic==2.14.4
+pyyaml==6.0.5
+jsonschema==4.26.0
+pytest==9.2.0
