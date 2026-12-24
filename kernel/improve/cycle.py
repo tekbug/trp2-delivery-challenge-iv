@@ -10,18 +10,22 @@
 4. Examiner (Gemini Helium, a third family): hidden variants of the cases from a secret seed, their wording rewritten. They live in
    var/holdout/ and never reach the proposer.
 5. Gate (kernel/improve/gate.py) on the public cases and the hidden variants, both versions on the agents' own model.
+Nothing the loop keeps may name a person, a company or an address: lessons that do are dropped, a proposal that adds one is
+refused, and the rationale is recorded with them hidden (the user's rule: never carry a client's details into a later build).
+Before a promotion, `confirm` (in serving: the whole mock week, live, twin/week.py) must pass on the candidate.
 6. Promote: the agent file gets the new version, the old one goes to registries/history/, and every cycle, promoted or not, is a line
    in releases/releases.jsonl.
 """
 import argparse
 import asyncio
 import json
+import re
 import secrets
 import time
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Awaitable, Callable, Iterable
 
 import jsonschema
 import yaml
@@ -29,6 +33,7 @@ import yaml
 from .. import registry
 from ..agents import Subject, compile_context
 from ..models import BudgetExceeded, ModelError, Models, OpenRouterModels, Wallet, openrouter_key
+from ..operator import EMAIL
 from . import cases as evals
 from .gate import CHECKPOINT, decide, order, rate
 
@@ -114,6 +119,56 @@ async def dream(models: Models, agent_id: str, steps: list[dict[str, Any]]) -> l
     return data["lessons"]
 
 
+# ---- names: what the loop may never keep
+
+def _domain(email: str) -> set[str]:
+    """The registrable label of an address's host: gus@mail.ashgrove.example gives ashgrove."""
+    labels = email.rpartition("@")[2].lower().split(".")
+    return {labels[-2]} if len(labels) >= 2 and len(labels[-2]) >= 4 else set()
+
+
+def names_from(people: Iterable[dict[str, Any]] = (), companies: Iterable[str] = (), texts: Iterable[str] = ()) -> set[str]:
+    """People's names and their parts, companies and their first word, address domains. Lowercase entries match in any case."""
+    out: set[str] = set()
+    for person in people:
+        name = (person.get("name") or "").strip()
+        if name:
+            out |= {name} | {t for t in name.split() if len(t) >= 3}
+        out |= _domain(person.get("email") or "")
+    for company in companies:
+        company = (company or "").strip()
+        if company:
+            out |= {company} | ({company.split()[0]} if len(company.split()[0]) >= 4 else set())
+    for text in texts:
+        for e in EMAIL.findall(text or ""):
+            out |= _domain(e)
+    return out
+
+
+def case_names(cases: Iterable[dict[str, Any]]) -> set[str]:
+    subjects = [c.get("subject") or {} for c in cases]
+    return names_from([p for s in subjects for p in s.get("people") or []],
+                      [(s.get("prospect") or {}).get("company") for s in subjects], [s.get("sender") or "" for s in subjects])
+
+
+def mentions(text: str, names: Iterable[str]) -> set[str]:
+    found = set(EMAIL.findall(text or ""))
+    for n in names:
+        if re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text or "", re.IGNORECASE if n == n.lower() else 0):
+            found.add(n)
+    return found
+
+
+def hide(text: str, names: Iterable[str]) -> str:
+    for n in sorted(mentions(text, names), key=len, reverse=True):
+        text = re.sub(rf"(?<!\w){re.escape(n)}(?!\w)", "[name]", text, flags=re.IGNORECASE if n == n.lower() else 0)
+    return text
+
+
+def _kept_text(agent: dict[str, Any]) -> str:
+    return "\n".join([agent.get("instructions") or "", json.dumps(agent.get("lessons") or []), json.dumps(agent.get("examples") or [])])
+
+
 # ---- 3. proposer
 
 PROPOSAL_SCHEMA = {"type": "object", "additionalProperties": False, "required": ["instructions", "lessons", "rationale"],
@@ -148,7 +203,7 @@ def failing_cases(agent_id: str, results: list[dict[str, Any]], cases: dict[str,
 
 
 async def propose(models: Models, reg: registry.Registry, agent_id: str, failures: list[dict[str, Any]],
-                  lessons: list[dict[str, str]]) -> tuple[dict[str, Any] | None, str]:
+                  lessons: list[dict[str, str]], names: Iterable[str] = ()) -> tuple[dict[str, Any] | None, str]:
     agent = reg.agents[agent_id]
     ans = await models.complete(
         system="You improve one agent of a small sales operation by rewriting its instructions and lessons. You may not change the "
@@ -170,6 +225,8 @@ async def propose(models: Models, reg: registry.Registry, agent_id: str, failure
     new = {**agent, "version": agent["version"] + 1, "instructions": data["instructions"].rstrip() + "\n", "lessons": data["lessons"]}
     if (bad := registry.improvable_change(agent, new)):
         return None, f"the proposal changes fields outside the improvable ones: {bad}"
+    if (named := mentions(_kept_text(new), names) - mentions(_kept_text(agent), names)):
+        return None, f"the proposal names {len(named)} people, companies or addresses"  # counted, never written down
     try:
         jsonschema.validate(new, json.loads((reg.root / "schemas" / "agent.schema.json").read_text()))
     except jsonschema.ValidationError as e:
@@ -265,11 +322,13 @@ def record(root: Path, line: dict[str, Any]) -> None:
 # ---- the cycle
 
 async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps: list[dict[str, Any]] | None = None, k: int = 3,
-                    reason: str = "manual", stopped=lambda: False) -> dict[str, Any]:
+                    reason: str = "manual", stopped=lambda: False, names: Iterable[str] = (),
+                    confirm: Callable[[dict[str, dict[str, Any]]], Awaitable[tuple[bool, str]]] | None = None) -> dict[str, Any]:
     started, cycle_id = time.monotonic(), f"cycle-{_now().replace(':', '').replace('-', '')}"
     reg = registry.load(root)
     public = evals.load_cases(root / "evals" / "cases.jsonl")
     by_id = {c["id"]: c for c in public}
+    names = set(names) | case_names(public) | names_from(texts=[json.dumps(s.get("detail") or {}) for s in steps or []])
     line: dict[str, Any] = {"cycle": cycle_id, "at": _now(), "reason": reason, "release_before": {a: v["version"] for a, v in reg.agents.items()}}
 
     def done(**kw: Any) -> dict[str, Any]:
@@ -285,10 +344,12 @@ async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps:
             return done(outcome="no signal")
         if stopped():
             return done(outcome="stopped before proposing", agent=agent_id)
-        lessons = await dream(models, agent_id, steps or [])
+        dreamt = await dream(models, agent_id, steps or [])
+        lessons = [x for x in dreamt if not mentions(x["text"], names)]
         failures = failing_cases(agent_id, champion, by_id, reg)
-        candidate, rationale = await propose(models, reg, agent_id, failures, lessons)
-        line.update(agent=agent_id, dream_lessons=len(lessons), public_failures_shown=len(failures), rationale=rationale[:600])
+        candidate, rationale = await propose(models, reg, agent_id, failures, lessons, names)
+        line.update(agent=agent_id, dream_lessons=len(lessons), dream_lessons_dropped=len(dreamt) - len(lessons),
+                    public_failures_shown=len(failures), rationale=hide(rationale, names)[:600])
         if candidate is None:
             return done(outcome="refused before the gate", why=rationale)
         families = {c["family"] for c in public if c["agent"] == agent_id}
@@ -307,6 +368,11 @@ async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps:
         verdict = decide({c: champ_runs[c] for c in chall_runs}, chall_runs, hidden={c["id"] for c in hidden},
                          ids=[c for c in ids if c in chall_runs])
         line.update(gate=verdict, candidate_version=candidate["version"])
+        if verdict["promote"] and not stopped() and confirm is not None:
+            ok, why = await confirm(challenger)  # the last check: situations the cases do not have (F44)
+            line["mock_week"] = why
+            if not ok:
+                return done(outcome="refused by the mock week", why=why)
         if verdict["promote"] and not stopped():
             write_agent(root, candidate, reg.agents[agent_id])
             return done(outcome="promoted")
@@ -339,9 +405,16 @@ def main() -> None:
         raise SystemExit("var/STOP is set: no promotion (RULE-07)")
     wallet = Wallet(min(a.cap, left), "improve")
     models = OpenRouterModels(openrouter_key(), wallet)
+    names: set[str] = set()
+    if (ROOT / "var" / "operator.db").exists():  # the last run's people and companies, so no lesson carries them on
+        from ..state import OperatorStore
+        store = OperatorStore(ROOT / "var" / "operator.db")
+        names = names_from(store.people(), [p["company"] for p in store.prospects()])
+    from twin.week import confirm as on_mock_week
     try:
         line = asyncio.run(run_cycle(models, wallet, steps=load_steps(a.trace), k=a.k, reason="manual",
-                                     stopped=lambda: (ROOT / "var" / "STOP").exists()))
+                                     stopped=lambda: (ROOT / "var" / "STOP").exists(), names=names,
+                                     confirm=lambda agents: on_mock_week(models, agents)))
     finally:
         add_spent(wallet.spent)
     print(json.dumps({k: v for k, v in line.items() if k != "rationale"}, indent=1))

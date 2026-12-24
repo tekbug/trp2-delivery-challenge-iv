@@ -54,13 +54,19 @@ def scripted(purpose: str, system: str, user: str):
     raise AssertionError(purpose)
 
 
-def test_one_cycle_promotes_a_better_conversation_agent_and_records_it():
+def cycle_root() -> tuple[Path, list[dict]]:
+    """A temporary copy of the registries with only the refused_decision cases, which the scripted proposer can fix."""
     root = Path(tempfile.mkdtemp())
     for d in ("registries", "schemas"):
         shutil.copytree(ROOT / d, root / d)
     (root / "evals").mkdir()
     keep = [c for c in evals.build(n_per_family=8) if c["family"] == "refused_decision"]
     (root / "evals" / "cases.jsonl").write_text("".join(json.dumps(c) + "\n" for c in keep))
+    return root, keep
+
+
+def test_one_cycle_promotes_a_better_conversation_agent_and_records_it():
+    root, _ = cycle_root()
     before = registry.load(root).agents["conversation"]["version"]
     line = asyncio.run(run_cycle(ScriptedModels(scripted), Wallet(1.0, "test"), root=root, k=2))
     assert line["outcome"] == "promoted" and line["agent"] == "conversation", line
@@ -71,6 +77,28 @@ def test_one_cycle_promotes_a_better_conversation_agent_and_records_it():
     assert (root / f"registries/history/conversation-v{before}.yaml").exists()
     assert registry.load(root).agents["conversation"]["version"] == before + 1  # the written file passes its schema
     assert json.loads((root / "releases/releases.jsonl").read_text().splitlines()[-1])["cycle"] == line["cycle"]
+
+
+def test_a_cycle_refuses_a_change_that_names_a_person_and_one_the_mock_week_fails():
+    root, keep = cycle_root()
+    before = registry.load(root).agents["conversation"]["version"]
+    person = keep[0]["subject"]["people"][0]
+
+    def naming(purpose, system, user):
+        if purpose == "improve:propose":
+            return {"instructions": f"ANSWER-DECISIONS: write to {person['name']} first.", "lessons": [], "rationale": f"{person['name']} waited"}
+        return scripted(purpose, system, user)
+
+    line = asyncio.run(run_cycle(ScriptedModels(naming), Wallet(1.0, "test"), root=root, k=2))
+    assert line["outcome"] == "refused before the gate" and person["name"] not in json.dumps(line)
+
+    async def fails(agents):
+        assert "ANSWER-DECISIONS" in agents["conversation"]["instructions"]
+        return False, "21 of 22 mock-week checks passed; failed: no_contact_inside_window"
+
+    line = asyncio.run(run_cycle(ScriptedModels(scripted), Wallet(1.0, "test"), root=root, k=2, confirm=fails))
+    assert line["outcome"] == "refused by the mock week" and line["gate"]["promote"] is True
+    assert registry.load(root).agents["conversation"]["version"] == before
 
 
 def test_the_operator_starts_one_cycle_when_the_simulated_day_changes():

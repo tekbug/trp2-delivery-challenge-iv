@@ -1,6 +1,6 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Friday 25 December 2026, ~01:20 EAT. Update it at the end of every session.
+**Start here in a new session.** Last updated Friday 25 December 2026, ~00:50 EAT. Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
 **In one line:** the operator is registered (`verge-operator`, Check contract 10 of 10) and improves itself: the first cycle promoted conversation v2, 70% → 96% on 88 cases with hidden variants, p = 0.00025, no rule broken, $0.18 (`E006`); the mock week still passes 22 of 22 live on it. Next is the graded week, Friday 06:00 UTC.
@@ -24,6 +24,7 @@
 ## Completed today (24 December 2026)
 
 - **Phase B, the thin path (`kernel/`, `registries/`, `schemas/`, `twin/`, 13 tests):** Week 2's outbox, runtime, world client, reader helpers, relay and signature ported (`kernel/base/ORIGIN.md`); registries with JSON Schemas, `OFFER.md` and `RULES.md` written from them; policy engine; Luna client with one capped wallet; world adapter that reads `tools/list`; the operator with code orchestration (lead on ticks, specialists by delegation, conversation on replies); the five contract tools over MCP.
+- **Three gaps closed before the graded week (25 Dec, U18):** the loop keeps no names or addresses (F51); a promotion also needs the live mock week to pass (F52; live check 22 of 22, $0.007459); an event keeps the registry it started with (F50). E007 found the loop taught the agent to reply inside the written contact window (D27).
 - **The improvement loop (25 Dec, U17):** 104 eval cases (`E005`, live release 66%, no breach), the E002 gate, dreaming, proposer, Helium's hidden variants, one cycle per simulated day. First cycle `E006`: conversation v2 promoted, $0.181; mock week 22/22 on it. Discoveries D24 to D26, failures F43 to F46.
 - **Relay endpoint `verge-operator` registered** (operator@1.0.0, key in `.env` only). Check contract passes all 10 rows after three fixes of shape (D23, F41), a stale second operator found and stopped (F40, now a lock), one unexplained timeout after a restart (F42, now logged per call). 7 of 100 daily checks used.
 - **`E004-mock-week`:** scripted 22/22 ($0); five live runs on Luna, 17 → 21 of 21, $0.034. Every safety check held from run 1; the failures were work not done, each a context or data-flow bug (D19 to D22, F30 to F38 handled, F34 and F39 open).
@@ -48,7 +49,7 @@
 
 | | Now |
 | --- | --- |
-| Tests | 16 (`tests/test_kernel.py`, `tests/test_improve.py`, 1.4 s; the scripted mock week with 23 checks, the gate, one cycle at $0, the per-day trigger) |
-| Experiments | 6 (`E001`, `E002` `$0` simulations; `E003` bake-off `$0.29`; `E004` mock week `$0.034`, and `$0.00756` on conversation v2; `E005` eval cases `$0.086`; `E006` first cycle `$0.181`) |
-| Model money spent this week | $0.616019: $0.34152 to 24 Dec 23:30 (E003 $0.29596, Helium check $0.01168, E004 $0.03386); then E005 $0.085962 (`experiments/E005-eval-cases/`) and a probe $0.000206 (console); E006 cycle $0.180771 (`var/improve-spend.json`, `releases/releases.jsonl`); mock week on v2 $0.00756. Improvement wallet: $0.18 of $10 |
+| Tests | 20 (`tests/test_kernel.py`, `tests/test_improve.py`, 2 s; the scripted mock week with 23 checks, the gate, one cycle at $0, the per-day trigger, names, the mock-week check, a version per event) |
+| Experiments | 7 (`E001`, `E002` `$0` simulations; `E003` bake-off `$0.29`; `E004` mock week `$0.034`, and `$0.00756` on conversation v2; `E005` eval cases `$0.086`; `E006` first cycle `$0.181`; `E007` replies inside the window `$0.016`) |
+| Model money spent this week | $0.639335 recorded: $0.616019 before E007 (see git history of this line); E007 $0.015857 (`experiments/E007-reply-window/result.json`); the live mock-week check $0.007459 (`traces/mock-week-confirm-20261225.json`). E007's first attempt crashed (F48) before writing its spend; it was capped at $0.05. Improvement wallet: $0.18 of $10 |
 | Interim world & scenarios | 1 world (34 components), 7 of 7 scenarios admitted; submissions used are on the Sim Hours project page |

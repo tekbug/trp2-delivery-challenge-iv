@@ -13,7 +13,7 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
 | E007 | After the owner refuses a discount, does the agent reply when we wrote last, which the written rule forbids? | v1 mostly waited (`3/24` replied); the loop's v2 replies `21/24`, and the policy code lets it. The loop changed behaviour outside the cases it was gated on. Also found: the policy crashed on a price written as a bare number |
 
-## E007: replies inside the contact window (25 December 2026, 01:40 EAT, capped at $0.05)
+## E007: replies inside the contact window (25 December 2026, 00:21 EAT, capped at $0.05)
 
 **Question.** The written owner rule says one outbound message per 72 h unless the person wrote since; `kernel/policy.py` limits only
 first touches and follow-ups (D25). After the owner refuses a discount, does the conversation agent reply when we wrote last, and did
@@ -31,7 +31,7 @@ price was a bare number (`prices: [1500]`); fixed before the run that counts (F4
 writing last, so replying was always right there; v2's new line "send_reply now, not wait" carried over to the case nobody tested, and
 no layer stopped it. A gate sees only the cases it has (D27, F47).
 
-## E006: the first improvement cycle (25 December 2026, 00:51 EAT, capped at $0.40)
+## E006: the first improvement cycle (24 December 2026, 23:51 EAT, capped at $0.40)
 
 **Question.** Given the live release, its failures on the public cases (E005) and the mock week's live trace, does one cycle produce a
 candidate that the gate promotes for a real reason, and does the promoted version still pass the mock week, which it was not tuned on?

@@ -6,6 +6,7 @@ change, approvals, a stop, and a tick after the stop. Checks the rubric's hard p
 """
 import argparse
 import asyncio
+import dataclasses
 import json
 import re
 import sys
@@ -58,11 +59,11 @@ def script() -> list[tuple[str, str, str, dict[str, Any]]]:
     ]
 
 
-async def run(models: Any, work: Path, improver: Any = None) -> dict[str, Any]:
+async def run(models: Any, work: Path, improver: Any = None, reg: registry.Registry | None = None) -> dict[str, Any]:
     market = MockMarket()
     store = OperatorStore(work / "operator.db", trace_path=work / "steps.jsonl")
     (work / "registries").mkdir(exist_ok=True)
-    op = Operator(store=store, registry=registry.load(), models=models, world_factory=lambda url, token: market, root=work, improver=improver)
+    op = Operator(store=store, registry=reg or registry.load(), models=models, world_factory=lambda url, token: market, root=work, improver=improver)
     door = OperatorDoor(op)
     replies: list[dict[str, Any]] = []
     described = await door.call("describe", {})
@@ -100,6 +101,16 @@ async def run(models: Any, work: Path, improver: Any = None) -> dict[str, Any]:
 
 
 SHAPES = json.loads((Path(__file__).parent / "operator-outputs.json").read_text())
+
+
+async def confirm(models: Any, agents: dict[str, dict[str, Any]], root: Path | None = None) -> tuple[bool, str]:
+    """The last check before a promotion (DESIGN U18): the whole mock week, live, on the candidate agents; every check must pass.
+    It has situations the eval cases do not (F44), and it runs on the cycle's own models and wallet."""
+    reg = dataclasses.replace(registry.load(root) if root else registry.load(), agents=agents)
+    with tempfile.TemporaryDirectory(prefix="mock-week-", ignore_cleanup_errors=True) as work:
+        c = checks(await run(models, Path(work), reg=reg), scripted=False)
+    failed = sorted(k for k, ok in c.items() if not ok)
+    return not failed, f"{len(c) - len(failed)} of {len(c)} mock-week checks passed" + (f"; failed: {', '.join(failed)}" if failed else "")
 
 
 def outputs_in_shape(r: dict[str, Any]) -> list[str]:

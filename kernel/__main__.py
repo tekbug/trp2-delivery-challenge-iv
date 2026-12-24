@@ -59,7 +59,9 @@ async def serve() -> None:
     models = OpenRouterModels(key, wallet, on_call=lambda c: store.record_step("model", os.environ.get("RELEASE", "v1"), "model.call", c))
     improver = None
     if os.environ.get("IMPROVE_PER_DAY", "1") != "0":
-        from .improve.cycle import WEEK_CAP, add_spent, run_cycle, spent
+        from twin.week import confirm as on_mock_week
+
+        from .improve.cycle import WEEK_CAP, add_spent, names_from, run_cycle, spent
 
         async def improver(steps, stopped):  # its own wallet, apart from serving; the week's $10 is read from var/
             left = WEEK_CAP - spent()
@@ -68,7 +70,9 @@ async def serve() -> None:
             w = Wallet(min(float(os.environ.get("IMPROVE_CYCLE_CAP_USD") or 0.40), left), "improve")
             m = OpenRouterModels(key, w, on_call=lambda c: store.record_step("improve", "loop", "model.call", c))
             try:
-                return await run_cycle(m, w, steps=steps, reason="simulated day", stopped=lambda: stopped() or (var / "STOP").exists())
+                return await run_cycle(m, w, steps=steps, reason="simulated day", stopped=lambda: stopped() or (var / "STOP").exists(),
+                                       names=names_from(store.people(), [p["company"] for p in store.prospects()]),
+                                       confirm=lambda agents: on_mock_week(m, agents))
             finally:
                 add_spent(w.spent)
     op = Operator(store=store, registry=registry.load(), models=models, release=os.environ.get("RELEASE", "v1"),

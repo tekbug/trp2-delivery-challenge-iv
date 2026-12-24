@@ -1,0 +1,8 @@
+{
+ "at": "2026-12-24T21:47:47Z",
+ "what": "twin.week.confirm, live, on the committed agents (conversation v2)",
+ "ok": true,
+ "why": "22 of 22 mock-week checks passed",
+ "cost_usd": 0.007459,
+ "seconds": 58.8
+}
