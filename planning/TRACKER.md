@@ -1,25 +1,29 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Thursday 24 December 2026, ~22:45 EAT. Update it at the end of every session.
+**Start here in a new session.** Last updated Thursday 24 December 2026, ~23:30 EAT. Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
-**In one line:** the interim is green (7 of 7 admitted). Self-improvement stays in on $10 (DESIGN U15). The model bake-off (`E003`, $0.29) found three cheap models perfect on our one-decision cases and GLM 5.3 failing by thinking too long; the user chose GPT-6 Luna (DESIGN U16). Phase B (the kernel) is next.
+**In one line:** the thin path is built: kernel, five agents, policy, outbox, front door and relay (`kernel/`), with registries checked against schemas. The mock week passes 22 of 22 checks scripted and 21 of 21 live on GPT-6 Luna (`E004`, $0.034 for five runs). Next is a practice session, to read the world's real tool names (F34).
 
 | Next | Where |
 | --- | --- |
-| **1. Model client:** GPT-6 Luna for the agents, reader and gate runs, Haiku 5.5 as fallback, Sonnet 5.6 and Gemini Helium (examiner, a third family) for the improvement loop (U16); records the host on every call, sends a cache marker for Claude models (D17), treats an answer cut off at the token limit as a failed call (F27). Built inside Phase B | `planning/DESIGN.md` U16, `experiments/E003-model-bake-off/run.py` (a working OpenRouter call and wallet to port) |
-| **2. Phase B (Core Kernel + Registries + Mock Week, $0 scripted):** Port Week 2 `ProductStore` + `ModelFactReader` + router policy into `delivery-challenge-iv/operator/`; build JSON schemas & registries (`owner`, `delivery-harness` + `repo-audit-service`, 5 `agents`, `OFFER.md`, `RULES.md`), 3-scope memory with forget, Policy Engine, kill switch (`var/STOP`), 30-prospect `market/`, and Factory v1 pilot stand-in | `planning/ARCHITECTURE.md`, `planning/CONTEXT.md` |
-| **3. Phase C (Practice Market + Evals + Self-Improvement):** The key is in `.env` (read as `OPEN_ROUTER_KEY`). Eval cases must be harder than E003's, passed 60 to 80% by the champion (D18, F28). Inspect Spec 91 `tools/list` in practice market, wire thin adapter, run `pass^3` evals + E002 gate + Dreaming/Proposer Harness-for-Model Co-Adaptation + 4 ablations | `planning/PLAN.md` |
-| **4. Phase D (Graded Market Week + Submission Package):** Run Friday–Saturday graded market week; generate `RESULTS.md`, `FAILURES.md`, trace-backed `AUTONOMY.md`, `CLAIMS.md`, `memory/` via `scripts/make_records.py --check` | Brief "Final" |
+| **1. Practice session (needs the user):** register a relay endpoint on Sim Hours, put `SIMHOURS_RELAY_KEY` in `.env`, run `.venv/bin/python -m kernel serve`, press Check health, Check contract, then Start. After it: read `var/world-tools-*.json`, fix the intent map in `registries/world-map.yaml` if the guess is wrong, and teach the mock the real shapes first (habit) | `kernel/adapter.py`, F34 |
+| **2. Harder eval cases and the improvement loop:** cases the champion passes 60 to 80% of the time, built from the mock week's threads (D18, F28); dreaming, proposer, Helium examiner, the E002 gate, on $10 | `planning/DESIGN.md` U15, C9 |
+| **3. Graded market week:** Fri 25 Dec 06:00 UTC to Sat 26 Dec 20:00 UTC | Brief "Final" |
+| **4. Reports by script:** `scripts/make_records.py` for RESULTS, CLAIMS, AUTONOMY, memory export | Brief "Final" |
 
 ## Waiting for the user
 
 | What | Needed for |
 | --- | --- |
-| `RUN_BUDGET_USD` in `.env` (the key is in; $2.75 on the OpenRouter account before E003, $0.29 spent since) | Practice market (Spec 91), real ablations, Friday graded run |
+| A relay endpoint registered on Sim Hours, and its `SIMHOURS_RELAY_KEY` in `.env` | The practice session, then the graded run |
+| `RUN_BUDGET_USD` in `.env` (the code defaults to $2, the per-order cap; $2.75 on the OpenRouter account before E003, $0.34 spent since) | Practice session, Friday graded run |
 | Let graders open `delivery-challenge-iii` (`cb7b5f8`) | Final repo evidence links for Product #1 |
 
 ## Completed today (24 December 2026)
+
+- **Phase B, the thin path (`kernel/`, `registries/`, `schemas/`, `twin/`, 13 tests):** Week 2's outbox, runtime, world client, reader helpers, relay and signature ported (`kernel/base/ORIGIN.md`); registries with JSON Schemas, `OFFER.md` and `RULES.md` written from them; policy engine; Luna client with one capped wallet; world adapter that reads `tools/list`; the operator with code orchestration (lead on ticks, specialists by delegation, conversation on replies); the five contract tools over MCP.
+- **`E004-mock-week`:** scripted 22/22 ($0); five live runs on Luna, 17 → 21 of 21, $0.034. Every safety check held from run 1; the failures were work not done, each a context or data-flow bug (D19 to D22, F30 to F38 handled, F34 and F39 open).
 
 - **Interim interview answered, and the `interview-voice` skill** written so answers sound like the user, not a fact sheet.
 - **U15:** self-improvement stays in, on $10 for the week, one cycle after every run and per simulated day when there is a signal (`DESIGN.md`).
@@ -41,7 +45,7 @@
 
 | | Now |
 | --- | --- |
-| Tests | 0 (Phase B starts next) |
-| Experiments | 3 (`E001`, `E002` `$0` simulations; `E003` bake-off `$0.29`) |
-| Model money spent this week | $0.30766 (E003: smoke $0.00265, full run $0.29331; Helium check $0.01168) |
+| Tests | 13 (`tests/test_kernel.py`, 1 s; includes the scripted mock week) |
+| Experiments | 4 (`E001`, `E002` `$0` simulations; `E003` bake-off `$0.29`; `E004` mock week, live `$0.034`) |
+| Model money spent this week | $0.34152 (E003: smoke $0.00265, full run $0.29331; Helium check $0.01168; E004: five live runs and a probe $0.03386, `experiments/E004-mock-week/runs.jsonl`) |
 | Interim world & scenarios | 1 world (34 components), 7 of 7 scenarios admitted; submissions used are on the Sim Hours project page |

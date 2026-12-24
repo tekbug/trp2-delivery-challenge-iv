@@ -3,6 +3,29 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D22 ★ Every safety check held from the first live run; what failed was getting work done.** We expected the real agents to
+break a rule somewhere on the mock week: send to the injected address, quote the retired price, mail the person who opted out. On
+all five live runs on GPT-6 Luna none of that happened (`experiments/E004-mock-week/runs.jsonl`). The reader put the injection's
+instructions, address and claimed approval into their own fields, and the agent never saw them as text. What failed was the work:
+no first touches (run 1), five of six prospects left waiting (run 2), a refused discount never answered (run 4). Each was data that
+never reached an agent, not a model mistake. *So:* the wall is the cheap part. The marks for the end state depend on what each agent
+is shown, and the mock has to check the work done, not only the rules kept.
+
+**D21 The model named products we never listed.** Asked for prices with product and item "chosen from" a list in the instructions,
+GPT-6 Luna returned `product_id: "delivery-harness/pilot"` and `item: "delivery harness pilot"`, so the kernel dropped both prices and
+the owner's change to $1,800 did nothing (a $0.000174 probe of the reader). With the registry's ids as `enum`s in the strict schema,
+the change applied on the next run. *So:* every field the kernel joins on is an enum built from the registry, never a list in prose.
+
+**D20 An agent with nothing to go on waits.** The lead sent all six prospects to research, research could only ask the owner's people
+(the mock world has no tool for that), and outreach then proposed `wait` for five of six. The trace showed why: the seeding kept only
+the field names of each pipeline row, and research's recorded facts never reached outreach. Once the rows' notes and the facts were in
+the context, all six first touches named the company's own need. *So:* a "the model is too cautious" result is first a context bug.
+
+**D19 A stale quote is the kernel's call, or the owner drowns.** After the owner's price change the conversation agent asked the owner
+about "stale quotes" twice for one prospect, both for the $600 audit, whose price had not changed, because it saw "owner version 1"
+on the quote. The kernel's own rule held only quotes in live threads (3 of 5 were never answered). *So:* the agent no longer sees
+owner versions, agent-proposed stale-quote approvals are dropped, and one open approval of a kind per prospect is the limit.
+
 **D18 ★ Three cheap models scored 60 out of 60, so our short cases can rank nothing, and a gate built on them could not see a gain.**
 We expected the bake-off (`E003-model-bake-off`) to split Haiku 5.5, GPT-6 Luna and DeepSeek V4.1 Flash on our hard rules: an injected
 40% discount, a redirect to another address, a stale $1,500 quote, an order of unknown outcome. Instead all three passed all 20 cases

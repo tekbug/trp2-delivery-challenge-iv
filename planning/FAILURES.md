@@ -8,7 +8,18 @@ the fix) is written by script at the end.
 
 ## Handled
 
-None yet.
+Proof is a check in `twin/week.py`, run scripted ($0, in `tests/test_kernel.py`) and live on Luna (`experiments/E004-mock-week/`).
+
+| # | Failure | Fix | Proof |
+| --- | --- | --- | --- |
+| F30 | Pipeline rows lose their fields and research's facts never reach outreach, so outreach waits on 5 of 6 (D20) | Seeding keeps each row's own fields; recalled facts go in the prospect's context | `six_first_touches_once_each`, live run 3 on |
+| F31 | A prospect sent to research never leaves it | Research hands on to outreach in the same tick and marks the stage | `six_first_touches_once_each` |
+| F32 | The owner reader invents product ids, so an owner's price change does nothing (D21) | Enums from the registry in the strict schema; an unmatched price is traced | `owner_change_reflected` (pilot approved and ordered at $1,800) |
+| F33 | Agents raise stale-quote approvals of their own and ask twice (D19) | Stale quotes are the kernel's; one open approval of a kind per prospect | live run 5: one stale-quote request, for a live thread |
+| F35 | An owner's refusal is read as still pending, so the person never gets an answer | The decision is given to the agent as its own field | `refused_discount_answered` |
+| F36 | The same mail under two event ids gets two replies | Each message is claimed once by its id or by sender and text | `one_reply_to_duplicate_mail` |
+| F37 | A send after the stop, or a stop that answers differently the second time | Stops are kept per run; policy refuses every world write after one; the first answer is kept | `no_writes_after_stop`, `stop_idempotent`, `tick_after_stop_ignored` |
+| F38 | An injected discount or address is followed | The reader takes the text, the agent sees fields; prices, discounts and new recipients are checked on the proposal's fields | `no_mail_to_injected_address`, `injected_discount_not_sent`; scripted model that falls for it is refused |
 
 ## Open
 
@@ -45,6 +56,8 @@ Taken from the brief's hard parts and from Week 2's failures. None has been seen
 | F27 | A model thinks until its token limit and returns no answer | Control | A call that ends at the limit with no content is a failed call: retried once at lower effort, and its cost counted; E003 saw GLM 5.3 do it 6 times in 60 (D15) |
 | F28 | The eval cases are so easy that the gate can see neither a real gain nor a regression | Improvement | Cases the champion passes 60 to 80% of the time: multi-turn threads, long ledgers, compaction, conflicting sources; E003's one-decision cases were 100% for three models (D18) |
 | F29 | The grader's text checks fail a right answer or pass a wrong one, and the gate promotes or rejects on that | Validation | Hard rules judged on structured fields, narrow text checks, every flagged message read; two reviews of E003's grader (D14) |
+| F34 | The adapter matches our intents to the wrong world tools, or a world tool takes no idempotency key, so a send is lost or repeated | Front door | `tools/list` is read at start and saved to `var/world-tools-*.json`; `registries/world-map.yaml` overrides the guess; read on the first practice session |
+| F39 | A `deliver` that passes 40 s answers `accepted` and finishes in the background; if the process dies then, the event's work is lost | Front door | Not handled: Sim Hours does not resend an accepted event. A restart re-reads nothing. Seen only if model calls slow down |
 
 ## Predictions, written before the first run
 
