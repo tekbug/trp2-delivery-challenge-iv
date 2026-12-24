@@ -1,0 +1,85 @@
+"""Run the operator.
+
+    python -m kernel serve        # over the Sim Hours relay (SIMHOURS_RELAY_KEY) and/or https (SIMHOURS_REGISTRATION_SECRET)
+    python -m kernel registries   # check the registries and write registries/OFFER.md and RULES.md
+
+Keys come from .env and stay there. The model wallet is capped by RUN_BUDGET_USD (default $2, the per-order cap).
+"""
+import argparse
+import asyncio
+import logging
+import os
+import sys
+from pathlib import Path
+
+import uvicorn
+
+from . import registry
+from .door import OperatorDoor
+from .models import OpenRouterModels, Wallet, openrouter_key
+from .operator import Operator
+from .relay import Relay
+from .state import OperatorStore
+
+ROOT = Path(__file__).resolve().parents[1]
+RELAY_URL = "https://simhours.10academy.org/api/mcp/relay"
+
+
+def read_env(path: Path) -> None:
+    if not path.exists():
+        return
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+async def serve() -> None:
+    from .base.world import McpWorld
+    relay_key, secret = os.environ.get("SIMHOURS_RELAY_KEY", ""), os.environ.get("SIMHOURS_REGISTRATION_SECRET", "")
+    if not relay_key and not secret:
+        sys.exit("Set SIMHOURS_RELAY_KEY (relay endpoint) or SIMHOURS_REGISTRATION_SECRET (https endpoint) in .env")
+    key = openrouter_key()
+    if not key:
+        sys.exit("Set OPEN_ROUTER_KEY in .env")
+    var = ROOT / "var"
+    var.mkdir(exist_ok=True)
+    store = OperatorStore(var / "operator.db", trace_path=ROOT / "traces" / "operator-steps.jsonl")
+    store.hide(key, relay_key, secret)
+    wallet = Wallet(float(os.environ.get("RUN_BUDGET_USD") or 2.0), "run")
+    models = OpenRouterModels(key, wallet, on_call=lambda c: store.record_step("model", os.environ.get("RELEASE", "v1"), "model.call", c))
+    op = Operator(store=store, registry=registry.load(), models=models, release=os.environ.get("RELEASE", "v1"),
+                  world_factory=lambda url, token: McpWorld(url, token, timeout_s=20.0))
+    door = OperatorDoor(op, secret=secret or None)
+    ways = []
+    if relay_key:
+        ways.append(Relay(door, os.environ.get("SIMHOURS_RELAY_URL") or RELAY_URL, relay_key, keep=var / "relay-shapes.jsonl").run())
+    if secret:
+        server = uvicorn.Server(uvicorn.Config(door.app, host=os.environ.get("HOST") or "127.0.0.1", port=int(os.environ.get("PORT") or 8765)))
+        ways.append(server.serve())
+    tasks = [asyncio.create_task(w) for w in ways]
+    try:
+        await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+    finally:
+        for t in tasks:
+            t.cancel()
+        store.close()
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(prog="python -m kernel")
+    ap.add_argument("mode", choices=["serve", "registries"])
+    mode = ap.parse_args().mode
+    read_env(ROOT / ".env")
+    if mode == "registries":
+        for path in registry.write_generated(registry.load()):
+            print(path.relative_to(ROOT))
+        return
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
+    asyncio.run(serve())
+
+
+if __name__ == "__main__":
+    main()

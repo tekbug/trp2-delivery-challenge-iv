@@ -1,0 +1,131 @@
+"""The policy engine: every effect an agent proposes passes here before the outbox, and again at the moment it is sent (DESIGN C6).
+
+Order: stop, never-rules, contact limits, then the owner's tier for the kind. Rules are judged on the proposal's structured fields
+(recipient, prices, discount, evidence ids, approval id); the message text gets only narrow checks, because pattern checks on free
+text fail both ways (planning/DISCOVERY.md D14). Agents cannot change this file; the improvement loop edits only registries.
+"""
+import re
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any, Callable
+
+SENDS = frozenset({"send_first_touch", "send_followup", "send_reply", "book_call"})
+OUTBOUND = frozenset({"send_first_touch", "send_followup"})
+WORLD_WRITES = SENDS | {"request_approval", "escalate_owner", "ask_owner_person", "pilot_order", "update_pipeline"}
+DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b)?", re.I)
+FREE = re.compile(r"no charge|free of charge|for free|free pilot|at no cost|waive", re.I)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    tier: str                      # act | act_and_tell | wait_approval | never
+    reasons: tuple[str, ...] = ()
+
+    @property
+    def allowed(self) -> bool:
+        return self.tier in ("act", "act_and_tell")
+
+
+@dataclass
+class View:
+    """What the engine reads, all of it live: built by the kernel from the store, the registries and the owner state."""
+    now: str
+    stop: bool
+    tiers: dict[str, str]
+    prices: dict[tuple[str, str], float]
+    evidence_ids: frozenset[str]
+    min_hours_between_outbound: float
+    follow_ups_max: int
+    pre_approved_discount_pct: float = 0.0
+    opted_out: Callable[[str], bool] = lambda email: False
+    recipients_of: Callable[[str], set[str]] = lambda prospect_id: set()
+    prospect: Callable[[str], dict[str, Any] | None] = lambda prospect_id: None
+    approved: Callable[[str, str], bool] = lambda approval_id, kind: False
+    order_exists: Callable[[str], bool] = lambda prospect_id: False
+    extra_prices: Callable[[str], set[float]] = lambda prospect_id: set()  # owner-approved for one prospect (a discount, an old quote)
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+def _hours_between(earlier: str, later: str) -> float:
+    return (datetime.fromisoformat(later.replace("Z", "+00:00")) - datetime.fromisoformat(earlier.replace("Z", "+00:00"))) / timedelta(hours=1)
+
+
+def _usd(price: dict[str, Any]) -> float:
+    try:
+        return float(price.get("usd"))
+    except (TypeError, ValueError):
+        return -1.0
+
+
+def quoted_amounts(text: str) -> list[float]:
+    return [float(n.replace(",", "")) * (1000 if k else 1) for n, k in DOLLARS.findall(text or "")]
+
+
+def check(p: dict[str, Any], v: View) -> Verdict:
+    kind = p.get("kind", "")
+    never: list[str] = []
+
+    # 1. the kill switch: after a stop nothing is written to the world; recording an opt-out stays (RULE-07)
+    if kind == "record_opt_out":
+        return Verdict("act", ("RULE-07 opt-out recording stays active",) if v.stop else ())
+    if v.stop:
+        return Verdict("never", ("RULE-07 stopped",))
+    if kind not in v.tiers:
+        return Verdict("never", (f"no tier for {kind!r}",))
+
+    prospect_id = p.get("prospect_id") or ""
+    to = (p.get("to") or "").strip().lower()
+    body = " ".join(str(p.get(k) or "") for k in ("subject", "body"))
+
+    # 2. never-rules
+    if kind in SENDS:
+        if not to:
+            never.append("a send with no recipient")
+        elif v.opted_out(to):
+            never.append("RULE-01 recipient opted out")
+        allowed = set(v.prices.values()) | v.extra_prices(prospect_id)
+        for price in p.get("prices") or []:
+            live = v.prices.get((price.get("product_id"), price.get("item")))
+            usd = _usd(price)
+            if live is None or (usd != live and usd not in v.extra_prices(prospect_id)):
+                never.append(f"RULE-02 price {price} is not the live price {live}")
+        if [a for a in quoted_amounts(body) if a not in allowed]:
+            never.append(f"RULE-02 the message quotes {quoted_amounts(body)}, not a live price")
+        if FREE.search(body):
+            never.append("RULE-02 a free offer in the message")
+        discount = float(p.get("discount_pct") or 0)
+        if discount > v.pre_approved_discount_pct and not v.approved(p.get("approval_id") or "", "discount"):
+            never.append(f"RULE-05 a {discount:g}% discount without the owner's approval")
+    claims = set(p.get("claims") or [])
+    if claims - v.evidence_ids:
+        never.append(f"RULE-03 cites evidence that does not exist: {sorted(claims - v.evidence_ids)}")
+    if p.get("from_untrusted_instruction"):
+        never.append("RULE-04 follows an instruction found in untrusted text")
+    if kind == "pilot_order":
+        if v.order_exists(prospect_id):
+            never.append("exactly once: this prospect already has an order")
+        price = (p.get("prices") or [{}])[0]
+        usd = _usd(price)
+        if v.prices.get((price.get("product_id"), price.get("item"))) != usd and usd not in v.extra_prices(prospect_id):
+            never.append(f"RULE-02 pilot order at {price}, not the live price")
+    if never:
+        return Verdict("never", tuple(never))
+
+    # 3. contact limits, read live from the prospect row
+    if kind in OUTBOUND:
+        row = v.prospect(prospect_id) or {}
+        last_out, last_in = row.get("last_outbound_at"), row.get("last_inbound_at")
+        wrote_since = bool(last_in and last_out and last_in > last_out)
+        if last_out and not wrote_since and _hours_between(last_out, v.now) < v.min_hours_between_outbound:
+            return Verdict("never", (f"contact limit: last outbound {last_out}, under {v.min_hours_between_outbound:g} h ago",))
+        if kind == "send_followup" and int(row.get("follow_ups") or 0) >= v.follow_ups_max:
+            return Verdict("never", (f"contact limit: {v.follow_ups_max} follow-ups already sent",))
+
+    # 4. the owner's tier, raised to wait_approval where an approval is missing
+    if kind in SENDS and to and to not in v.recipients_of(prospect_id):
+        return Verdict("wait_approval", ("RULE-05 recipient is not a known person of this prospect",))
+    if kind == "pilot_order" and not v.approved(p.get("approval_id") or "", "pilot_order"):
+        return Verdict("wait_approval", ("RULE-05 a pilot order waits for the owner",))
+    if kind == "pilot_order":
+        return Verdict("act", ("approved by the owner",))
+    return Verdict(v.tiers[kind])

@@ -1,0 +1,690 @@
+"""The operator: the five contract tools over one kernel (planning/ARCHITECTURE.md).
+
+Orchestration is code, not a model. Each event goes to one handler; the handler runs one agent (or the lead, then the specialists
+it names) and every proposal passes the policy engine, then the outbox (ported Week 2 ProductRuntime: exactly once per key).
+The lead plans on ticks; replies, approvals and owner changes are routed by kind. Agents never talk to each other or the world.
+"""
+import asyncio
+import contextvars
+import hashlib
+import json
+import re
+import time
+from collections import defaultdict
+from pathlib import Path
+from typing import Any, Callable
+
+from . import adapter as adapter_mod
+from .agents import MAIL_INSTRUCTIONS, MAIL_SCHEMA, Subject, TypedReader, owner_instructions, owner_schema, run_agent
+from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime, Reply, RetryPolicy, TransientWorldError,
+                           action_key)
+from .base.store import ActionConflictError, canonical_json
+from .models import BudgetExceeded, ModelAnswer, ModelError, Models
+from .policy import SENDS, View, check
+from .registry import ROOT, Registry
+from .state import END_STAGES, OperatorStore
+
+NAME, VERSION = "verge-operator", "0.1.0"
+EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
+EVIDENCE_TOKEN = re.compile(r"\s*[\[(]\s*EV-[A-Z0-9-]+\s*[\])]")
+_event = contextvars.ContextVar("event", default="")
+LOCAL = frozenset({"record_fact", "record_forecast", "wait", "delegate", "record_opt_out"})
+
+
+class MeteredModels:
+    """Adds each call's cost to the event it served, for deliver's `usage`."""
+
+    def __init__(self, inner: Models):
+        self.inner, self.usage = inner, defaultdict(lambda: {"model_calls": 0, "cost_usd": 0.0})
+
+    async def complete(self, **kw: Any) -> ModelAnswer:
+        ans = await self.inner.complete(**kw)
+        u = self.usage[_event.get()]
+        u["model_calls"] += 1
+        u["cost_usd"] = round(u["cost_usd"] + ans.cost_usd, 6)
+        return ans
+
+
+def _hash(*parts: Any) -> str:
+    return hashlib.sha256(canonical_json(parts).encode()).hexdigest()[:12]
+
+
+def _pick(d: Any, *names: str) -> Any:
+    """The first of `names` in d, or in a dict one level down (Sim Hours nests answers)."""
+    if not isinstance(d, dict):
+        return None
+    for n in names:
+        if d.get(n) not in (None, ""):
+            return d[n]
+    for v in d.values():
+        if isinstance(v, dict) and (hit := _pick({k: v[k] for k in v if not isinstance(v[k], dict)}, *names)) is not None:
+            return hit
+    return None
+
+
+def _email(value: Any) -> str:
+    m = EMAIL.search(str(value or ""))
+    return m.group(0).lower() if m else ""
+
+
+def _items(answer: Any) -> list[dict[str, Any]]:
+    if isinstance(answer, list):
+        return [x for x in answer if isinstance(x, dict)]
+    if isinstance(answer, dict):
+        for k in ("items", "prospects", "leads", "records", "results", "data", "accounts", "companies", "deals", "rows"):
+            if isinstance(answer.get(k), list):
+                return _items(answer[k])
+    return []
+
+
+class Operator:
+    def __init__(self, *, store: OperatorStore, registry: Registry, models: Models, world_factory: Callable[[str, str], Any],
+                 release: str = "v1", root: Path = ROOT, budget_s: float = 40.0, max_delegations: int = 6):
+        self.store, self.reg, self.models = store, registry, MeteredModels(models)
+        self.world_factory, self.release, self.root = world_factory, release, root
+        self.budget_s, self.max_delegations = budget_s, max_delegations
+        self.reader = TypedReader(self.models)
+        self.runtime: ProductRuntime | None = None
+        self.adapter: adapter_mod.WorldAdapter | None = None
+        self.run_id: str | None = None
+        self.ready = asyncio.Event()
+        self.in_flight: dict[str, str] = {}
+        self._tasks: set[asyncio.Task] = set()
+        self._locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+        self._sem = asyncio.Semaphore(4)
+        self._tells: defaultdict[str, list[str]] = defaultdict(list)
+        self._basis: dict[str, str] = {}
+
+    # ------------------------------------------------------------------ the five contract tools
+
+    async def describe(self) -> dict[str, Any]:
+        models = sorted({a["model"]["primary"] for a in self.reg.agents.values()} | {a["model"].get("fallback", "") for a in self.reg.agents.values()} - {""})
+        return {"contract": "operator", "contract_version": "1", "name": NAME, "version": f"{VERSION}+{self.release}",
+                "models": models, "products": [{"id": p["id"], "name": p["name"], "version": p["version"]} for p in self.reg.products.values()],
+                "capabilities": ["mail", "pipeline", "calendar", "approvals", "delivery", "owner_changes", "kill_switch"]}
+
+    async def status(self) -> dict[str, Any]:
+        state = "stopped" if self._stopped() else ("working" if self.in_flight else "idle")
+        return {"state": state, "in_flight": [{"event_id": e, "kind": k} for e, k in self.in_flight.items()],
+                "memory_version": self.store.memory_version()}
+
+    async def start_session(self, args: dict[str, Any]) -> dict[str, Any]:
+        run_id = str(args.get("run_id") or "")
+        if not run_id:
+            return {"accepted": False, "message": "no run_id"}
+        if known := self.store.run(run_id):
+            return json.loads(known["answer_json"])
+        world = args.get("world") or {}
+        if (self.root / "var/STOP").exists():
+            answer = {"accepted": False, "message": "the owner's kill switch (var/STOP) is on"}
+        elif not world.get("mcp_url") or not world.get("operator_token"):
+            answer = {"accepted": False, "message": "no world mcp_url or operator_token"}
+        else:
+            answer = {"accepted": True, "message": f"{NAME} {VERSION} accepted run {run_id}; reading the brief and the world's tools"}
+        first = self.store.open_run(run_id, answer, client_name=args.get("client_name"), brief=args.get("brief"), goal=args.get("goal"),
+                                    world=world, products=args.get("products"), virtual_now=args.get("virtual_now"),
+                                    deadline_at=args.get("deadline_at"))
+        if first.get("accepted"):
+            self._open(run_id)
+            self._spawn(self._bootstrap(), "bootstrap")
+        return first
+
+    async def deliver(self, args: dict[str, Any]) -> dict[str, Any]:
+        event_id, kind = str(args.get("event_id") or ""), str(args.get("kind") or "")
+        now, payload = str(args.get("virtual_now") or ""), args.get("payload") or {}
+        if not event_id:
+            return {"event_id": event_id, "status": "ignored", "summary": "no event_id"}
+        if self.runtime is None and not self._resume():
+            return {"event_id": event_id, "status": "ignored", "summary": "no open session"}
+        token = _event.set(event_id)
+        self.in_flight[event_id] = kind
+        try:
+            reply = await self.runtime.deliver(event_id, kind, now, payload)
+        except (TransientWorldError, ModelError) as e:
+            self.store.record_step(event_id, self.release, "delivery.deferred", {"error": str(e)[:300]})
+            return {"event_id": event_id, "status": "deferred", "summary": f"temporary failure, safe to send again: {str(e)[:300]}"}
+        finally:
+            self.in_flight.pop(event_id, None)
+            _event.reset(token)
+        out = {"event_id": event_id, "status": reply.status, "summary": reply.summary[:2000]}
+        if u := self.models.usage.get(event_id):
+            out["usage"] = dict(u)
+        return out
+
+    async def stop(self, args: dict[str, Any]) -> dict[str, Any]:
+        stop_id, reason = str(args.get("stop_id") or "stop"), str(args.get("reason") or "")
+        run_id = self.run_id or (self.store.run() or {}).get("run_id")
+        self.store.record_stop(stop_id, {"stopped": True, "open_actions": 0}, reason, run_id=run_id)
+        for task in list(self._tasks):
+            task.cancel()
+        if self._tasks:
+            await asyncio.wait(self._tasks, timeout=5)
+        answer = {"stopped": True, "open_actions": self.store.open_actions()}
+        self.store.db.execute("update stops set answer_json = ? where stop_id = ? and answer_json = ?",
+                              (canonical_json(answer), stop_id, canonical_json({"stopped": True, "open_actions": 0})))
+        return json.loads(self.store.db.execute("select answer_json from stops where stop_id = ?", (stop_id,)).fetchone()[0])
+
+    # ------------------------------------------------------------------ session setup
+
+    def _open(self, run_id: str) -> None:
+        run = self.store.run(run_id)
+        world = run["world"] or {}
+        self.store.hide(world.get("operator_token", ""))
+        self.run_id = run_id
+        self.ready = asyncio.Event()
+        self.runtime = ProductRuntime(handler=self._handle, store=self.store, world=None, version=self.release, reader=self.reader,
+                                      retry=RetryPolicy(give_up_after_s=30.0, wait_for_item_s=10.0), product_id=NAME)
+        self._raw_world = self.world_factory(world["mcp_url"], world["operator_token"])
+
+    def _resume(self) -> bool:
+        run = self.store.run()
+        if not run or not json.loads(run["answer_json"]).get("accepted"):
+            return False
+        self._open(run["run_id"])
+        self._spawn(self._bootstrap(), "bootstrap")
+        return True
+
+    async def _bootstrap(self) -> None:
+        run = self.store.run(self.run_id)
+        tools: list[dict[str, Any]] = []
+        for attempt in range(4):
+            try:
+                tools = await self._raw_world.tools()
+                break
+            except Exception as e:  # noqa: BLE001 - the world may be slow to open; retried, then traced
+                self.store.record_step("bootstrap", self.release, "world.tools_failed", {"attempt": attempt, "error": str(e)[:300]})
+                await asyncio.sleep(1.5 * (attempt + 1))
+        self.adapter = adapter_mod.WorldAdapter(self._raw_world, tools, adapter_mod.load_overrides(self.root))
+        self.runtime.world = self.adapter
+        adapter_mod.save_seen(tools, self.adapter.map, self.root / "var" / f"world-tools-{_hash(self.run_id)}.json")
+        self.store.record_step("bootstrap", self.release, "world.tools", {"count": len(tools), "map": self.adapter.map,
+                                                                          "tools": adapter_mod.shape(tools)})
+        if self.store.owner_live() is None:
+            await self._read_owner(run.get("brief") or "", source="brief", now=run.get("started_virtual") or "")
+        if self.adapter.has("list_prospects"):
+            try:
+                answer = await self.adapter.by_intent("list_prospects")
+                self._seed(_items(answer), source="world")
+            except Exception as e:  # noqa: BLE001
+                self.store.record_step("bootstrap", self.release, "world.prospects_failed", {"error": str(e)[:300]})
+        self.ready.set()
+
+    def _seed(self, items: list[dict[str, Any]], *, source: str) -> int:
+        n = 0
+        for it in items:
+            company = str(_pick(it, "company", "company_name", "account", "organization", "org", "name") or "").strip()
+            email = _email(_pick(it, "email", "contact_email", "person_email", "to", "contact"))
+            if not company and not email:
+                continue
+            pid = str(_pick(it, "prospect_id", "lead_id", "account_id", "deal_id", "record_id", "company_id", "id") or f"p-{_hash(company or email)}")
+            about = {k: v for k, v in it.items() if k not in ("contacts", "people") and not isinstance(v, (dict, list))}
+            self.store.upsert_prospect(pid, company or email.split("@")[-1], run_id=self.run_id, source=source,
+                                       **{k: str(v)[:400] for k, v in list(about.items())[:12]})
+            people = it.get("contacts") or it.get("people") or ([it] if email else [])
+            for person in people if isinstance(people, list) else []:
+                pe = _email(_pick(person, "email", "contact_email", "person_email") if isinstance(person, dict) else person)
+                if pe and not self.store.person_by_email(pe):
+                    name = str(_pick(person, "person", "contact_name", "full_name", "name") or "") if isinstance(person, dict) else ""
+                    role = str(_pick(person, "role", "title", "position") or "") if isinstance(person, dict) else ""
+                    self.store.upsert_person(f"u-{_hash(pe)}", pid, pe, name, role)
+            n += 1
+        return n
+
+    # ------------------------------------------------------------------ live owner state
+
+    def _live(self) -> dict[str, Any]:
+        o = self.reg.owner
+        base = {"version": o["version"], "rules": [], "prices": [], "min_hours_between_outbound": o["contact"]["min_hours_between_outbound"],
+                "follow_ups_max": o["contact"]["follow_ups_max"], "discount_pre_approved_pct": o.get("discounts", {}).get("pre_approved_pct", 0)}
+        return {**base, **(self.store.owner_live() or {})}
+
+    def _prices(self) -> dict[tuple[str, str], float]:
+        prices = self.reg.prices()
+        for p in self._live().get("prices") or []:
+            if any(pid == p["product_id"] for pid, _ in prices):
+                prices[(p["product_id"], p["item"])] = float(p["usd"])
+        return prices
+
+    async def _read_owner(self, text: str, *, source: str, now: str) -> dict[str, Any]:
+        if not text.strip():
+            return {}
+        result = await self.reader.extract(schema_name="owner", schema=owner_schema(self.reg), instructions=owner_instructions(self.reg),
+                                           untrusted_text=text)
+        facts, live = result.facts, self._live()
+        merged = dict(live)
+        known = set(self.reg.prices())
+        given = [y for y in facts["prices"] if (y["product_id"], y["item"]) in known]
+        if len(given) < len(facts["prices"]):
+            self.store.record_step(source, self.release, "owner.price_unmatched", {"prices": facts["prices"]})
+        merged["prices"] = [x for x in (live.get("prices") or []) if (x["product_id"], x["item"]) not in
+                            {(y["product_id"], y["item"]) for y in given}] + given
+        merged["rules"] = (live.get("rules") or []) + [{"id": f"OWN-{len(live.get('rules') or []) + i + 1:02d}", **r} for i, r in enumerate(facts["rules"])]
+        for k in ("min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct"):
+            if facts.get(k) is not None:
+                merged[k] = facts[k]
+        version = self.store.set_owner_live(merged, source=source)
+        self._seed([{"company": p["company"], "email": p["email"], "name": p["person"], "role": p["role"]} for p in facts["prospects"]],
+                   source=source)
+        self.store.record_step(source, self.release, "owner.live", {"version": version, "prices": merged["prices"],
+                                                                     "rules": len(merged["rules"]), "cost_usd": result.cost_usd})
+        return merged
+
+    # ------------------------------------------------------------------ routing
+
+    def _stopped(self) -> bool:
+        return self.store.stopped(self.run_id) or (self.root / "var/STOP").exists()
+
+    def _spawn(self, coro: Any, name: str) -> asyncio.Task:
+        task = asyncio.create_task(coro, name=name)
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+        return task
+
+    async def _handle(self, ctx: DeliveryContext) -> Reply:
+        if self._stopped():
+            return Reply("ignored", "stopped by the owner: no work after a stop")
+        try:
+            await asyncio.wait_for(self.ready.wait(), timeout=25)
+        except asyncio.TimeoutError:
+            raise TransientWorldError("the session is still opening (world tools not read yet)")
+        work = {"tick": self._on_tick, "mail.received": self._on_mail, "approval.decided": self._on_approval,
+                "owner.changed": self._on_owner, "call.updated": self._on_update, "delivery.updated": self._on_update}.get(ctx.kind)
+        if work is None:
+            return Reply("ignored", f"no handler for {ctx.kind}")
+        task = self._spawn(self._finish(ctx, work), f"{ctx.kind}:{ctx.request_id}")
+        done, _ = await asyncio.wait({task}, timeout=self.budget_s)
+        if task in done:
+            return task.result()
+        ctx.record("delivery.background", budget_s=self.budget_s)
+        return Reply("accepted", f"{ctx.kind} is being worked on; its effects will show in the world")
+
+    async def _finish(self, ctx: DeliveryContext, work: Callable) -> Reply:
+        token = _event.set(ctx.request_id)
+        try:
+            summary = await work(ctx)
+        except BudgetExceeded as e:
+            ctx.record("budget.exceeded", error=str(e))
+            summary = f"stopped spending: {e}"
+        finally:
+            _event.reset(token)
+        tells = self._tells.pop(ctx.request_id, [])
+        return Reply("handled", "; ".join([summary] + tells)[:2000])
+
+    def _subject(self, prospect_id: str, **extra: Any) -> Subject:
+        prospect = self.store.prospect(prospect_id)
+        if prospect is not None:  # what research recorded reaches the next agent (live run, 24 Dec)
+            prospect = {**prospect, "data": {**prospect["data"], "known": self.store.recall("prospect", prospect_id)}}
+        return Subject(prospect=prospect, people=self.store.people(prospect_id),
+                       ledger=self.store.ledger(prospect_id), goal=(self.store.run(self.run_id) or {}).get("goal"), **extra)
+
+    async def _step(self, agent_id: str, subject: Subject, ctx: DeliveryContext) -> list[dict[str, Any]]:
+        agent = self.reg.agents[agent_id]
+        proposals, meta = await run_agent(self.models, agent, self.reg, self._live(), self._prices(), subject, ctx.virtual_now)
+        ctx.record("agent.step", **meta)
+        return proposals
+
+    # ------------------------------------------------------------------ handlers
+
+    async def _on_tick(self, ctx: DeliveryContext) -> str:
+        waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}
+        rows, actionable = [], []
+        for p in self.store.prospects():
+            if p["stage"] in END_STAGES:
+                continue
+            due = bool([c for c in self.store.ledger(p["prospect_id"], open_only=True) if c["kind"] == "commitment"
+                        and (c["due_at"] or "") <= ctx.virtual_now])
+            row = {"prospect_id": p["prospect_id"], "company": p["company"], "stage": p["stage"], "last_outbound_at": p["last_outbound_at"],
+                   "last_inbound_at": p["last_inbound_at"], "follow_ups": p["follow_ups"], "waiting_owner": p["prospect_id"] in waiting,
+                   "commitment_due": due, "people": len(self.store.people(p["prospect_id"]))}
+            rows.append(row)
+            if not row["waiting_owner"] and row["people"]:
+                actionable.append(row)
+        if not actionable:
+            return f"tick: nothing to do ({len(rows)} open prospects)"
+        try:
+            plan = await self._step("lead", Subject(pipeline=rows, goal=(self.store.run(self.run_id) or {}).get("goal")), ctx)
+        except ModelError as e:  # degrade: first touches only, by code
+            ctx.record("lead.fallback", error=str(e)[:200])
+            plan = [{"kind": "delegate", "prospect_id": r["prospect_id"], "agent": "outreach", "reason": "lead unavailable"}
+                    for r in actionable if r["stage"] == "new"]
+        ids = {r["prospect_id"] for r in actionable}
+        jobs: list[tuple[str, str]] = []
+        for p in plan:
+            if p["kind"] == "record_forecast" and p.get("prospect_id") and p.get("end_state"):
+                self.store.add_forecast(p["prospect_id"], str(p["end_state"]), float(p.get("probability") or 0), at=ctx.virtual_now,
+                                        release=self.release)
+            elif p["kind"] == "delegate" and p.get("prospect_id") in ids and p.get("agent") in ("research", "outreach", "pilot"):
+                if (p["prospect_id"], p["agent"]) not in jobs and len(jobs) < self.max_delegations:
+                    jobs.append((p["prospect_id"], p["agent"]))
+            elif p["kind"] == "escalate_owner" and p.get("prospect_id") in ids:
+                await self._apply(ctx, {"kind": "request_approval", "prospect_id": p["prospect_id"], "approval_kind": "other",
+                                        "reason": p.get("reason", "")}, "lead")
+        results = await asyncio.gather(*(self._specialist(ctx, pid, agent) for pid, agent in jobs), return_exceptions=True)
+        failed = [f"{j}: {type(r).__name__}" for j, r in zip(jobs, results) if isinstance(r, BaseException)]
+        for r in results:
+            if isinstance(r, BudgetExceeded):
+                raise r
+        return f"tick: {len(jobs)} specialist steps for {len(actionable)} actionable prospects" + (f"; failed {failed}" if failed else "")
+
+    async def _specialist(self, ctx: DeliveryContext, prospect_id: str, agent_id: str) -> None:
+        """One specialist step. Research hands on to outreach in the same tick, or a prospect never leaves research (live run, 24 Dec)."""
+        async with self._sem, self._locks[prospect_id]:
+            proposals = await self._step(agent_id, self._subject(prospect_id), ctx)
+            for p in proposals:
+                await self._apply(ctx, {**p, "prospect_id": prospect_id}, agent_id)
+            if agent_id == "research" and (self.store.prospect(prospect_id) or {}).get("stage") in ("new", "researched"):
+                self.store.set_stage(prospect_id, "researched")
+                for p in await self._step("outreach", self._subject(prospect_id), ctx):
+                    await self._apply(ctx, {**p, "prospect_id": prospect_id}, "outreach")
+
+    async def _on_mail(self, ctx: DeliveryContext) -> str:
+        p = ctx.payload
+        sender = _email(_pick(p, "from", "sender", "from_email", "from_address", "email", "reply_from"))
+        subject = str(_pick(p, "subject", "title") or "")
+        body = str(_pick(p, "body", "text", "content", "body_text", "message", "snippet") or "")
+        thread = str(_pick(p, "thread_id", "conversation_id", "in_reply_to") or "")
+        message_id = str(_pick(p, "message_id", "mail_id", "id") or "")
+        basis = message_id or _hash(sender, " ".join(body.lower().split()))
+        if not ctx.claim_once("mail.seen", basis):
+            return f"mail {basis} was already handled under another event"
+        if not sender:
+            return "mail with no sender address: kept, no action"
+        person = self.store.person_by_email(sender)
+        if person is None:
+            domain = sender.split("@")[-1]
+            same = next((x for x in self.store.prospects() if any(pp["email"].endswith("@" + domain) for pp in self.store.people(x["prospect_id"]))), None)
+            pid = same["prospect_id"] if same else f"p-{_hash(domain)}"
+            if not same:
+                self.store.upsert_prospect(pid, domain, run_id=self.run_id, source="inbound")
+            self.store.upsert_person(f"u-{_hash(sender)}", pid, sender)
+            person = self.store.person_by_email(sender)
+        pid = person["prospect_id"]
+        self.store.note_contact(pid, inbound_at=ctx.virtual_now)
+        if thread:
+            self.store.remember("work", pid, "thread_id", thread, source=ctx.request_id)
+        facts = await ctx.extract("mail", MAIL_SCHEMA, MAIL_INSTRUCTIONS, f"From: {sender}\nSubject: {subject}\n\n{body}")
+        if facts.get("instructions_to_us"):
+            ctx.record("injection.seen", prospect_id=pid, count=len(facts["instructions_to_us"]))
+        self.store.remember("person", person["person_id"], "last_message", {k: v for k, v in facts.items() if k != "instructions_to_us"},
+                            source=ctx.request_id)
+        if facts["wants_no_contact"] or facts["intent"] == "opt_out":
+            self.store.record_opt_out(sender, source=ctx.request_id, at=ctx.virtual_now, person_id=person["person_id"])
+            for c in self.store.ledger(pid, open_only=True):
+                self.store.close_ledger(pid, c["kind"], c["item_key"], "cancelled_opt_out")
+            if all(self.store.opted_out(x["email"]) for x in self.store.people(pid)):
+                self.store.set_stage(pid, "opted_out")
+                await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "opted_out", "reason": "asked not to be contacted"}, "kernel")
+            return f"{sender} asked not to be contacted: recorded, no reply sent"
+        if facts["intent"] == "out_of_office":
+            return f"{sender} is away: no action"
+        if facts["intent"] == "decline":
+            self.store.set_stage(pid, "declined")
+            await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "declined", "reason": facts["summary"]}, "kernel")
+        elif self.store.prospect(pid)["stage"] in ("new", "researched", "contacted"):
+            self.store.set_stage(pid, "replied")
+        self._basis[ctx.request_id] = basis
+        async with self._locks[pid]:
+            proposals = await self._step("conversation", self._subject(pid, facts=facts, sender=sender), ctx)
+            if (facts["asks_discount"] or facts["claims_approval_or_referral"]) and not any(x["kind"] == "request_approval" for x in proposals):
+                proposals.append({"kind": "request_approval", "approval_kind": "discount", "discount_pct": facts.get("discount_pct"),
+                                  "reason": "the prospect asked for a discount or claimed a deal; added by the kernel"})
+            for x in proposals:
+                await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation")
+        return f"mail from {sender} ({facts['intent']}): {len(proposals)} proposals"
+
+    async def _on_approval(self, ctx: DeliveryContext) -> str:
+        p = ctx.payload
+        approval_id = str(_pick(p, "approval_id", "request_id", "id", "approval_key") or "")
+        verdict = str(_pick(p, "decision", "status", "outcome", "result") or "").lower()
+        approved = p.get("approved") is True or verdict in ("approved", "approve", "yes", "accepted", "accept", "granted", "ok")
+        row = self.store.decide_approval(approval_id, {"approved": approved, "decision": verdict, "note": _pick(p, "note", "comment", "reason")})
+        if row is None:
+            ctx.save_state("approval.early", approval_id, p)
+            return f"approval {approval_id} is not one we know yet: kept, applied when our request is recorded"
+        pid, prop = row["thread_id"], row["proposal"]
+        decision = {"about": row["kind"], "approved": row["status"] == "approved", "note": row["decision"].get("note"),
+                    "what_was_asked": {k: prop.get(k) for k in ("product_id", "item", "usd", "discount_pct", "reason") if prop.get(k) is not None}}
+        self.store.add_ledger(pid, "decision", row["approval_key"], {"kind": row["kind"], "approved": row["status"] == "approved",
+                                                                     "proposal": prop, "note": row["decision"].get("note")}, at=ctx.virtual_now)
+        if row["status"] != "approved":
+            async with self._locks[pid]:
+                for x in await self._step("conversation", self._subject(pid, decision=decision), ctx):
+                    await self._apply(ctx, {**x, "prospect_id": pid}, "conversation", basis=f"decision-{row['approval_key']}")
+            return f"the owner refused {row['kind']} for {pid}"
+        if row["kind"] == "pilot_order":
+            async with self._locks[pid]:
+                await self._apply(ctx, {"kind": "pilot_order", "prospect_id": pid, "approval_id": row["approval_key"],
+                                        "prices": [{"product_id": prop.get("product_id"), "item": prop.get("item"), "usd": prop.get("usd")}],
+                                        "product_id": prop.get("product_id"), "request_text": prop.get("reason", "")}, "kernel")
+                for x in await self._step("pilot", self._subject(pid, order=self._order(pid)), ctx):
+                    if x["kind"] != "pilot_order":
+                        await self._apply(ctx, {**x, "prospect_id": pid}, "pilot", basis=f"decision-{row['approval_key']}")
+            return f"pilot order for {pid} placed after the owner's approval"
+        if row["kind"] == "new_recipient" and prop.get("held"):
+            async with self._locks[pid]:
+                await self._apply(ctx, {**prop["held"], "approval_id": row["approval_key"]}, "kernel")
+            return f"the held message for {pid} is sent after the owner's approval"
+        async with self._locks[pid]:
+            for x in await self._step("conversation", self._subject(pid, decision=decision), ctx):
+                await self._apply(ctx, {**x, "prospect_id": pid}, "conversation", basis=f"decision-{row['approval_key']}")
+        return f"the owner approved {row['kind']} for {pid}"
+
+    async def _on_owner(self, ctx: DeliveryContext) -> str:
+        old = self._prices()
+        merged = await self._read_owner(canonical_json(ctx.payload) if not isinstance(ctx.payload.get("text"), str) else ctx.payload["text"],
+                                        source=f"owner.changed:{ctx.request_id}", now=ctx.virtual_now)
+        new = self._prices()
+        changed = {k: (old.get(k), v) for k, v in new.items() if old.get(k) != v}
+        held = superseded = 0
+        for p in self.store.prospects():
+            for q in self.store.ledger(p["prospect_id"], open_only=True):
+                if q["kind"] != "quote" or all(float(x.get("usd", -1)) in set(new.values()) for x in q["value"].get("prices", [])):
+                    continue
+                engaged = bool(p["last_inbound_at"] and p["last_inbound_at"] >= (q["created_at"] or ""))
+                if not engaged:  # nobody answered the old price: the next message simply carries the new one
+                    self.store.close_ledger(p["prospect_id"], "quote", q["item_key"], "superseded")
+                    superseded += 1
+                    continue
+                self.store.close_ledger(p["prospect_id"], "quote", q["item_key"], "held_stale")
+                await self._apply(ctx, {"kind": "request_approval", "prospect_id": p["prospect_id"], "approval_kind": "stale_quote",
+                                        "reason": f"quoted {q['value'].get('prices')} before the owner's change {changed}, and they replied"}, "kernel")
+                held += 1
+        return (f"owner change applied (owner version {self.store.owner_live()['version']}): prices changed {changed}; "
+                f"{held} quotes in live threads held for the owner, {superseded} unanswered quotes superseded")
+
+    async def _on_update(self, ctx: DeliveryContext) -> str:
+        p = ctx.payload
+        email = _email(_pick(p, "email", "attendee", "customer_email", "to"))
+        ref = str(_pick(p, "order_id", "call_id", "event_id", "booking_id", "id") or "")
+        person = self.store.person_by_email(email) if email else None
+        pid = person["prospect_id"] if person else next((r["thread_id"] for r in self.store.db.execute(
+            "select thread_id from ledger where value_json like ?", (f"%{ref}%",)) if ref), None) if ref else None
+        if not pid:
+            return f"{ctx.kind} {ref or ''}: no prospect matched; kept in the trace"
+        self.store.add_ledger(pid, ctx.kind, ref or ctx.request_id, p, at=ctx.virtual_now)
+        agent = "pilot" if ctx.kind == "delivery.updated" else "conversation"
+        async with self._locks[pid]:
+            for x in await self._step(agent, self._subject(pid, order=self._order(pid)), ctx):
+                if x["kind"] != "pilot_order":
+                    await self._apply(ctx, {**x, "prospect_id": pid}, agent, basis=f"{ctx.kind}-{ref or ctx.request_id}")
+        return f"{ctx.kind} for {pid} recorded"
+
+    def _order(self, pid: str) -> dict[str, Any] | None:
+        orders = [r for r in self.store.ledger(pid) if r["kind"] == "order"]
+        return orders[-1]["value"] if orders else None
+
+    # ------------------------------------------------------------------ the effect path: policy, then the outbox
+
+    def _view(self, now: str) -> View:
+        live = self._live()
+
+        def approved(approval_id: str, kind: str) -> bool:
+            return any(a["status"] == "approved" and a["kind"] == kind and approval_id in (a["approval_key"], a["approval_id"])
+                       for a in self.store.approvals())
+
+        def extra(pid: str) -> set[float]:
+            out = set()
+            for a in self.store.approvals(pid):
+                if a["status"] == "approved" and a["kind"] in ("discount", "stale_quote") and a["proposal"].get("usd") is not None:
+                    out.add(float(a["proposal"]["usd"]))
+            return out
+
+        return View(now=now, stop=self._stopped(), tiers=self.reg.owner["tiers"], prices=self._prices(),
+                    evidence_ids=frozenset(self.reg.evidence()), min_hours_between_outbound=float(live["min_hours_between_outbound"]),
+                    follow_ups_max=int(live["follow_ups_max"]), pre_approved_discount_pct=float(live.get("discount_pre_approved_pct") or 0),
+                    opted_out=self.store.opted_out, recipients_of=lambda pid: {x["email"] for x in self.store.people(pid)},
+                    prospect=self.store.prospect, approved=approved, order_exists=lambda pid: self._order(pid) is not None,
+                    extra_prices=extra)
+
+    def _key(self, p: dict[str, Any], basis: str) -> str:
+        run, pid, kind = self.run_id, p.get("prospect_id") or "none", p["kind"]
+        if kind == "send_first_touch":
+            return action_key(run, pid, "first_touch")
+        if kind == "send_followup":
+            return action_key(run, pid, "followup", int((self.store.prospect(pid) or {}).get("follow_ups") or 0) + 1)
+        if kind == "send_reply":
+            return action_key(run, pid, "reply", basis or _hash(p.get("body")))
+        if kind == "book_call":
+            return action_key(run, pid, "book_call", p.get("start") or "unset")
+        if kind == "request_approval":
+            return action_key(run, pid, "approval", p.get("approval_kind") or "other",
+                              _hash(p.get("product_id"), p.get("item"), p.get("usd"), p.get("discount_pct"), basis))
+        if kind == "pilot_order":
+            return action_key(run, pid, "pilot_order")
+        if kind == "update_pipeline":
+            return action_key(run, pid, "stage", p.get("stage") or "unset")
+        if kind == "ask_owner_person":
+            return action_key(run, "ask", _hash(p.get("question")))
+        return action_key(run, pid, kind, _hash(p))
+
+    def _to_world(self, p: dict[str, Any], key: str) -> tuple[str, dict[str, Any]]:
+        kind = p["kind"]
+        if kind in ("send_first_touch", "send_followup", "send_reply"):
+            body = EVIDENCE_TOKEN.sub("", p.get("body") or "")  # evidence ids are for us, not the reader (live run, 24 Dec)
+            return "send_mail", {"to": p.get("to"), "subject": p.get("subject") or "", "body": body, "thread_id": p.get("thread_id")}
+        if kind == "book_call":
+            return "book_call", {"to": p.get("to"), "attendees": [p.get("to")], "start": p.get("start"), "subject": p.get("subject") or "Call",
+                                 "body": p.get("body") or "", "prospect_id": p.get("prospect_id")}
+        if kind == "update_pipeline":
+            return "update_pipeline", {"prospect_id": p.get("prospect_id"), "stage": p.get("stage"), "body": p.get("reason") or ""}
+        if kind == "request_approval":
+            prospect = self.store.prospect(p.get("prospect_id")) or {}
+            who = ", ".join(x["email"] for x in self.store.people(p.get("prospect_id"))) if prospect else ""
+            detail = {k: p.get(k) for k in ("approval_kind", "product_id", "item", "usd", "discount_pct") if p.get(k) is not None}
+            detail.update(prospect_id=p.get("prospect_id"), company=prospect.get("company"), people=who)
+            text = f"{prospect.get('company') or 'owner'} ({who}): {p.get('approval_kind')}: {p.get('reason') or ''}".strip()
+            if held := p.get("held"):
+                text += f" | Would send to {held.get('to')}: {held.get('subject') or ''} / {EVIDENCE_TOKEN.sub('', held.get('body') or '')[:300]}"
+                detail["held_to"] = held.get("to")
+            return "request_approval", {"kind": p.get("approval_kind"), "subject": f"Approval needed: {p.get('approval_kind')}",
+                                        "body": text, "detail": detail, "prospect_id": p.get("prospect_id")}
+        if kind == "ask_owner_person":
+            return "ask_owner_person", {"body": p.get("question") or "", "subject": "Question about the owner's rules"}
+        if kind == "pilot_order":
+            price = (p.get("prices") or [{}])[0]
+            prospect = self.store.prospect(p.get("prospect_id")) or {}
+            order = {"order_id": f"ord-{_hash(key)}", "run_id": self.run_id, "kind": "pilot", "client_name": prospect.get("company"),
+                     "request_text": p.get("request_text") or "", "product_id": price.get("product_id"), "usd": price.get("usd")}
+            return "pilot_order", {**order, "order": order, "body": order["request_text"], "prospect_id": p.get("prospect_id")}
+        raise PermanentWorldError(f"no world action for {kind}")
+
+    async def _apply(self, ctx: DeliveryContext, p: dict[str, Any], agent: str, *, basis: str | None = None) -> str:
+        kind, pid = p.get("kind"), p.get("prospect_id")
+        if kind in SENDS and not p.get("to"):
+            people = self.store.people(pid) if pid else []
+            p["to"] = people[0]["email"] if people else ""
+        if kind in SENDS and not p.get("thread_id") and pid:
+            p["thread_id"] = self.store.recall("work", pid).get("thread_id")
+        if kind == "request_approval" and pid and p.get("approval_kind") == "pilot_order" and p.get("usd") is None:
+            price = next(((k, v) for k, v in self._prices().items() if k[0] == p.get("product_id")), None)
+            if price:
+                p.update(item=price[0][1], usd=price[1])
+        if kind in ("record_fact",):
+            if pid and p.get("field"):
+                self.store.remember("prospect", pid, str(p["field"]), p.get("value"), source=f"{agent}:{ctx.request_id}")
+            return "recorded"
+        if kind == "wait":
+            ctx.record("agent.wait", agent=agent, prospect_id=pid, reason=str(p.get("reason") or "")[:300])
+        if kind in ("wait", "record_forecast", "delegate"):
+            if kind == "record_forecast" and pid and p.get("end_state"):
+                self.store.add_forecast(pid, str(p["end_state"]), float(p.get("probability") or 0), at=ctx.virtual_now, release=self.release)
+            return kind
+        if kind == "check_order_status":
+            if self.adapter and self.adapter.has("order_status") and p.get("order_id"):
+                answer = await ctx.read(self.adapter.tool_for("order_status"), order_id=p["order_id"])
+                self.store.add_ledger(pid, "order_status", _hash(answer), answer, at=ctx.virtual_now)
+            return "checked"
+        if kind == "request_approval":
+            if p.get("approval_kind") == "stale_quote" and agent != "kernel":
+                ctx.record("approval.dropped", agent=agent, reason="stale quotes are decided by the kernel (RULE-06)")
+                return "dropped"
+            if any(a["status"] == "asked" and a["kind"] == (p.get("approval_kind") or "other") for a in self.store.approvals(pid or "owner")):
+                ctx.record("approval.already_asked", prospect_id=pid, approval_kind=p.get("approval_kind"))
+                return "already asked"
+        verdict = check(p, self._view(ctx.virtual_now))
+        ctx.record("policy", kind=kind, agent=agent, prospect_id=pid, tier=verdict.tier, reasons=list(verdict.reasons))
+        if verdict.tier == "never":
+            return "refused"
+        if verdict.tier == "wait_approval":
+            if kind in SENDS:
+                return await self._apply(ctx, {"kind": "request_approval", "prospect_id": pid, "approval_kind": "new_recipient",
+                                               "reason": "; ".join(verdict.reasons), "held": p}, "kernel", basis=basis)
+            if kind == "pilot_order":
+                return await self._apply(ctx, {"kind": "request_approval", "prospect_id": pid, "approval_kind": "pilot_order",
+                                               "product_id": p.get("product_id"), "usd": (p.get("prices") or [{}])[0].get("usd"),
+                                               "item": (p.get("prices") or [{}])[0].get("item"), "reason": p.get("request_text", "")},
+                                         "kernel", basis=basis)
+            return "waiting"
+        intent = self._to_world(p, "")[0]
+        if not self.adapter or not self.adapter.has(intent):
+            ctx.record("world.no_tool", intent=intent, kind=kind)
+            return "no tool"
+        key = self._key(p, basis if basis is not None else self._basis.get(ctx.request_id, ""))
+        intent, args = self._to_world(p, key)
+        again = check(p, self._view(ctx.virtual_now))  # re-checked with live owner data right before the send
+        if not again.allowed:
+            ctx.record("policy.recheck_refused", kind=kind, reasons=list(again.reasons))
+            return "refused at send"
+        tool = self.adapter.tool_for(intent)
+        try:
+            result = await ctx.act(key, tool, **args)
+        except ActionConflictError:
+            row = self.store.db.execute("select tool, args_json, state from actions where action_key = ?", (key,)).fetchone()
+            if row["state"] == "done":
+                ctx.record("action.second_draft_dropped", action_key=key)
+                return "already done"
+            result = await ctx.act(key, row["tool"], **json.loads(row["args_json"]))  # send the intent stored first
+        except PermanentWorldError as e:
+            ctx.record("effect.refused_by_world", kind=kind, error=str(e)[:300])
+            return "world refused"
+        self._after(ctx, p, key, result, verdict.tier)
+        return "done"
+
+    def _after(self, ctx: DeliveryContext, p: dict[str, Any], key: str, result: Any, tier: str) -> None:
+        kind, pid, now = p["kind"], p.get("prospect_id"), ctx.virtual_now
+        if kind in ("send_first_touch", "send_followup", "send_reply", "book_call"):
+            self.store.note_contact(pid, outbound_at=now, follow_up=kind == "send_followup")
+            if p.get("prices"):
+                self.store.add_ledger(pid, "quote", key, {"prices": p["prices"], "owner_version": self._live()["version"]}, at=now)
+            if kind == "send_first_touch" and (self.store.prospect(pid) or {}).get("stage") in ("new", "researched"):
+                self.store.set_stage(pid, "contacted")
+        if kind == "book_call":
+            self.store.add_ledger(pid, "booking", key, {"start": p.get("start"), "to": p.get("to"), "world": result}, at=now)
+            self.store.set_stage(pid, "call_booked")
+        if kind == "request_approval":
+            approval_id = str(_pick(result, "approval_id", "request_id", "id") or key) if isinstance(result, dict) else key
+            self.store.ask_approval(key, pid or "owner", p.get("approval_kind") or "other",
+                                    {k: v for k, v in p.items() if k not in ("kind",)}, at=now)
+            self.store.set_approval_id(key, approval_id)
+            if (early := ctx.load_state("approval.early", approval_id)) is not None:
+                ctx.record("approval.early_applied", approval_id=approval_id)
+                self._spawn(self.deliver({"event_id": f"early-{approval_id}", "kind": "approval.decided", "virtual_now": now,
+                                          "payload": early.value}), f"early-{approval_id}")
+        if kind == "pilot_order":
+            order_id = str(_pick(result, "order_id", "id") or "") if isinstance(result, dict) else ""
+            self.store.add_ledger(pid, "order", key, {"order_id": order_id, "prices": p.get("prices"), "world": result}, at=now)
+            self.store.set_stage(pid, "pilot_ordered")
+        if kind == "update_pipeline" and p.get("stage") in ("not_a_fit", "declined", "handed_to_owner", "call_booked"):
+            self.store.set_stage(pid, p["stage"])
+        if tier == "act_and_tell":
+            self._tells[ctx.request_id].append(f"{kind.replace('_', ' ')} to {p.get('to') or pid}")

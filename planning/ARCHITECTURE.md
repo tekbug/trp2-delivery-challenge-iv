@@ -81,3 +81,34 @@ Every proposed effect passes the Kernel Policy Engine in strict order, and the O
 - **New product:** Add `registries/products/<slug>.yaml` (validated against `schemas/product.schema.json`) naming its `owner_id`, offer, prices, `evidence` file paths, limits, and `delivery_channel`. `OFFER.md` regenerates from product entries so the two never disagree. Our repo registers **two products**: `delivery-harness` (Week 2, citing `delivery-challenge-iii@cb7b5f8`) and `repo-audit-service` (a lightweight second product) running through the exact same executor and agents.
 - **Changed rule / price:** Update `registries/owner.yaml` (or receive an owner-channel change event during the market week); `RULES.md` and Policy Engine predicates reload immediately on the next check.
 - **New/evolved agent:** Add or version `registries/agents/<id>.yaml` (validated against `schemas/agent.schema.json`) and promote through the E002 Gate (zero-tolerance hard-rule veto + paired permutation at `α=0.0125` + `n=30` futility stop + Examiner hidden variants).
+
+## 6. As built (24 December 2026)
+
+The thin path runs end to end on our mock market (`E004-mock-week`). What is built, file by file:
+
+| Part | File | From Week 2 |
+| --- | --- | --- |
+| Front door: the five contract tools over MCP, signed over https, unsigned over the relay | `kernel/door.py`, `kernel/relay.py`, `kernel/signature.py` | `harness/door.py` (new tools), `relay.py` and `signature.py` as they were |
+| Orchestration: one handler per event kind, the lead on ticks, specialists by delegation | `kernel/operator.py` | new |
+| Effect path: policy, re-check with live owner data, then the outbox (exactly once per business key) | `kernel/operator.py` `_apply`, `kernel/policy.py` | outbox and runtime: `harness/base/store.py`, `runtime.py` |
+| State: runs, stops, prospects, people, opt-outs, ledger, three-scope memory, owner versions, approvals, forecasts | `kernel/state.py` | extends `ProductStore` |
+| Registries checked against JSON Schema; `OFFER.md` and `RULES.md` written from them | `kernel/registry.py`, `schemas/`, `registries/` | new |
+| Context compile per recipe, the typed reader, one agent step | `kernel/agents.py` | reader prompt and helpers: `harness/base/reader.py` |
+| Model client: Luna, Haiku fallback, one capped wallet, host recorded, cut-off answers count as failures | `kernel/models.py` | wallet from E003 |
+| World adapter: our intents matched to the world's tool names from `tools/list`; what it saw saved to `var/` | `kernel/adapter.py` | envelopes: `harness/base/world.py` |
+| Mock market world, scripted model, mock week with 22 checks | `twin/` | the untidiness Week 2's real run had |
+
+**Not master and slaves, not free agents.** Code orchestrates. An event goes to one handler. On a `tick` the lead reads one row per
+prospect and names which specialist acts on which prospect; the kernel runs those steps, at most four at once and one at a time per
+prospect. A reply goes to the conversation agent, which sees only the reader's fields. An approval goes back to the thread that
+asked for it. An owner change reloads prices and rules at once. Agents never call each other and hold no credentials; each returns
+proposals, and only the kernel writes to the world.
+
+**The event flow.** `deliver` → the inbox keeps it once per `event_id` (a repeat gets the first answer) → the handler → an agent step
+→ each proposal: stop, never-rules, contact limits, the owner's tier → `wait_approval` becomes an approval request, `act` goes to
+the outbox under a business key (first touch, follow-up n, reply to message m, the pilot order) → after the write, the kernel moves
+the stage, notes the contact, and writes quotes, bookings and orders to the ledger. Work that passes 40 seconds answers `accepted`
+and finishes in the background, under the 60-second limit.
+
+**Gaps.** The world's tool names are a guess until a practice session's `tools/list` is read (F34). The improvement loop
+(dreaming, proposer, examiner, gate) is not built. Weekly memory export and `forget` from an event are not wired.
