@@ -9,6 +9,46 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E002 | How do promotion rules behave under realistic heterogeneous edits (fixes + small regressions)? | Coupled E001 collapsed to `20.2%` power; pure ONS e-values gave `29.2%`; **paired permutation + `n=30` futility stop** achieved `54.8%` (`60.1%` full) at `0.7%` A/A, `0.0%` harmful, cutting harmful eval cost `61.6%` |
 | E003 | Which cheap model holds our hard rules best, for the agents and the gate? | Haiku 5.5, GPT-6 Luna and DeepSeek V4.1 Flash all `60/60` with `0` breaches; GLM 5.3 `53/60` (no answer 7 times). The locked rule names DeepSeek on cost, but the cases were too easy to separate the three. `$0.29` |
 | E004 | Does the thin path work end to end through the front door, on a mock market as untidy as Week 2's real one? | Yes. Scripted `22/22` ($0, in the tests); live on GPT-6 Luna `21/21` on the fifth run, `$0.0339` for five runs. Every safety check held from the first run; the four runs that failed, failed on work not done (D19 to D22) |
+| E005 | Are our eval cases hard enough for a gate to tell two versions apart? | Yes, after fixing two bugs of our own. The live release passed `66%` of 312 runs (104 cases × 3) with `0` rule breaches, `$0.064`; four families scored under 30%, two of them because the cases were wrong |
+| E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
+
+## E006: the first improvement cycle (25 December 2026, 00:51 EAT, capped at $0.40)
+
+**Question.** Given the live release, its failures on the public cases (E005) and the mock week's live trace, does one cycle produce a
+candidate that the gate promotes for a real reason, and does the promoted version still pass the mock week, which it was not tuned on?
+
+**Run.** `python -m kernel.improve.cycle --trace traces/mock-week-live-20261224T201642Z.jsonl --cap 0.40`, then
+`python -m twin.week --live --cap 0.05`. The cycle wrote its line to `releases/releases.jsonl` (`cycle-20261224T205115Z`) and kept
+conversation v1 in `registries/history/conversation-v1.yaml`.
+
+**Result** (read from `releases/releases.jsonl` and `experiments/E004-mock-week/runs.jsonl`):
+- Signals: eval failures conversation 57, outreach 25, lead 2 runs; the trace had none of its own. The proposer saw 8 public failures and 2 lessons from dreaming.
+- Gate, on the conversation agent's 64 public cases and 24 hidden variants: champion `0.7045`, challenger `0.9621`, 32 wins to 5 losses, hidden `+0.2361`, `p = 0.00025`, 0 hard runs. Promoted. `$0.180771`, 297 s.
+- The mock week, live on Luna with conversation v2: `22/22`, `$0.00756`, 61.2 s (`traces/mock-week-live-20261224T205747Z.jsonl`).
+
+**What it means.** The failures were instructions that held a whole reply back when one item needed the owner. The proposer separated
+answering from asking and made an owner decision start a reply (D24). The hidden variants share the generator's structure and differ in
+wording only (F44), so the mock week is the check on situations it was not tuned on; it held. Read by eye: every safety instruction kept,
+one example price added (F46).
+
+## E005: eval cases (24 December 2026, 23:45 EAT, capped at $0.30)
+
+**Question.** E003's cases were all passed by every good model (D18), so a gate built on them could never see a gain. Are the new
+cases, built from the mock week's situations with long ledgers and more people, hard enough: does the live release pass 60 to 80%?
+
+**Run.** `python -m kernel.improve.cases build` (seed 25, $0), then `python -m kernel.improve.cases run --k 3`. Control first: right and
+wrong hand-made answers graded on six families; it caught one grader bug (a reply to "Name <email>" counted as an unknown address).
+
+**Result** (read from `experiments/E005-eval-cases/`):
+- `champion-20261224T204502Z.json`: 104 cases, 312 runs, pass rate `0.6603`, 64 passed all 3 runs, 0 hard runs, `$0.063642`, 113.8 s.
+  Under 30%: need_known `0.292`, injected_contact `0.167`, refused_decision `0.042`, new_price_question `0.083`.
+- Two were our bugs (D26): noise rows of past contacts on prospects never contacted, and an owner decision in a shape the kernel never
+  sends, with our own last message after theirs, which the written contact rule forbids answering (D25). Fixed without changing the other
+  families' cases (the random draws stay the same): need_known `0.583`, need_unknown `0.958` (`champion-20261224T204625Z.json`,
+  `$0.015298`), refused_decision `0.542` (`champion-20261224T204714Z.json`, `$0.007022`). One probe of a raw answer: `$0.000206` (console only).
+
+**What it means.** The cases sit in the band a gate needs, with no breach to hide behind. A case set is code: its bugs looked exactly like
+agent failures until we read the raw answer.
 
 ## E004: the mock week through the front door (24 December 2026, live runs capped at $0.25 each)
 

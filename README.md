@@ -3,7 +3,7 @@
 TRP2 Delivery Challenge IV (Week 3). A persistent, multi-agent system that runs part of a business for its owner, starting with sales for the
 products the owner registers. The first product is our Week 2 delivery harness (`../delivery-challenge-iii`).
 
-**State on 24 December 2026:** the thin path runs end to end on our mock market: the kernel, five agents and the operator contract's front door (`E004`). Where we are and what comes next: [planning/TRACKER.md](planning/TRACKER.md). What the course asks and what we understood: [planning/UNDERSTANDING.md](planning/UNDERSTANDING.md). How it fits together: [planning/ARCHITECTURE.md](planning/ARCHITECTURE.md) section 6.
+**State on 25 December 2026:** the operator is registered with Sim Hours and passes its contract check, runs end to end on our mock market (`E004`), and improves itself behind a gate (`E006`). Where we are and what comes next: [planning/TRACKER.md](planning/TRACKER.md). How it fits together: [planning/ARCHITECTURE.md](planning/ARCHITECTURE.md) section 6.
 
 | Where | What |
 | --- | --- |
@@ -11,6 +11,8 @@ products the owner registers. The first product is our Week 2 delivery harness (
 | [kernel/](kernel/) | The operator: front door, orchestration, policy, outbox, memory, model client, world adapter |
 | [registries/](registries/) | The owner, the products and the five agents, as files; `OFFER.md` and `RULES.md` are written from them |
 | [schemas/](schemas/) | JSON Schemas every registry file must pass before it loads |
+| [evals/](evals/) | The public eval cases, written by `python -m kernel.improve.cases build` |
+| [releases/](releases/) | One line per improvement cycle, promoted or not |
 | [research/](research/) | Notes from primary sources, each with its links |
 | [experiments/](experiments/) | Small runs that settle a question, with the results their scripts wrote |
 | [traces/](traces/) | One line per event of each run, with secrets hidden |
@@ -43,7 +45,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m kernel serve
 ```
 
-`twin.week --live` runs the real agents on OpenRouter (capped at $0.25). `kernel serve` needs `SIMHOURS_RELAY_KEY` (or
+`twin.week --live` runs the real agents on OpenRouter (capped at $0.25). `python -m kernel.improve.cases run` measures the live release on the eval cases; `python -m kernel.improve.cycle --trace <trace>` runs one improvement cycle (its own $10 wallet, `releases/releases.jsonl`). `kernel serve` needs `SIMHOURS_RELAY_KEY` (or
 `SIMHOURS_REGISTRATION_SECRET`) and `OPEN_ROUTER_KEY` in `.env`. `python -m kernel registries` checks the registries and rewrites
 `OFFER.md` and `RULES.md`.
 

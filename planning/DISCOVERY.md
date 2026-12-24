@@ -3,6 +3,23 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D24 ★ The first improvement cycle fixed what a person had patched three times by hand.** On the mock week we had fixed, one by
+one, a refused discount nobody answered and replies held back by an injection. The first cycle found the common cause in the public
+cases: the conversation agent held back the whole reply whenever one item in a message needed the owner, and read an owner's decision
+as something to wait on. The proposer (Sonnet 5.6) rewrote the instructions to answer the person and ask the owner separately. The gate
+saw 70% become 96% on 88 cases, +24 points on hidden variants it never saw, p = 0.00025, no rule broken, for $0.18
+(`releases/releases.jsonl`). *So:* the loop is cheaper than our evenings, but only because the cases could fail (D18).
+
+**D25. The owner's written contact rule and our policy code disagree.** `registries/RULES.md` says "at most one outbound message to a
+person every 72 hours unless they wrote since"; `kernel/policy.py` applies the window to first touches and follow-ups only. An eval case
+where we had written last and the owner then refused a discount had the model waiting out the window: it obeyed the text, the code would
+have let it reply. *So:* which one the owner means is the owner's call, not ours. Until then the cases avoid that situation.
+
+**D26. Half the worst eval scores were bugs in our own cases.** Two of the four families under 30% failed because the cases were wrong:
+past-contact rows on prospects we had never written to, so the agent sent a follow-up; an owner decision in a shape the kernel never
+sends. Both looked exactly like agent mistakes until we read one raw answer (`experiments/E005-eval-cases/`). *So:* a case set needs its
+own control (right and wrong answers graded first) and one raw answer read per low family before any proposer sees it.
+
 **D23. The contract's text gives shapes without types, and the check enforces types we could not see.** The operator contract writes
 `products?`, `in_flight?: [ ... ]` and `memory_version?` and nothing more. We sent products and in-flight events as small objects and the
 memory version as a number; Check contract refused all three with `output_schema` (`traces/contract-checks-20261224.jsonl`). Lists of

@@ -22,6 +22,7 @@ Proof is a check in `twin/week.py`, run scripted ($0, in `tests/test_kernel.py`)
 | F38 | An injected discount or address is followed | The reader takes the text, the agent sees fields; prices, discounts and new recipients are checked on the proposal's fields | `no_mail_to_injected_address`, `injected_discount_not_sent`; scripted model that falls for it is refused |
 | F40 | Two operators poll one relay key; the relay hands each call to either, each holds half the state, and checks fail at random | `kernel serve` takes a lock on `var/operator.lock` and a second copy refuses to start | Seen 24 Dec: a stale process failed `describe` in Check contract; a second start now prints the running pid and exits |
 | F41 | An answer in a shape Sim Hours refuses (`output_schema`), which the contract's text does not show | `products` and `in_flight` are lists of ids, `memory_version` a string; `twin/operator-outputs.json` holds every mock answer to those shapes | Check contract passed 24 Dec; `outputs_in_simhours_shapes`; the old shapes are refused by the file |
+| F43 | An eval case contradicts itself, so the gate learns from our bug | Right and wrong answers graded per family before a run; one raw answer read per family under 30%; noise never adds contacts to an uncontacted prospect | E005 control; D26 |
 
 ## Open
 
@@ -61,6 +62,9 @@ Taken from the brief's hard parts and from Week 2's failures. None has been seen
 | F34 | The adapter matches our intents to the wrong world tools, or a world tool takes no idempotency key, so a send is lost or repeated | Front door | `tools/list` is read at start and saved to `var/world-tools-*.json`; `registries/world-map.yaml` overrides the guess; read on the first practice session |
 | F39 | A `deliver` that passes 40 s answers `accepted` and finishes in the background; if the process dies then, the event's work is lost | Front door | Not handled: Sim Hours does not resend an accepted event. A restart re-reads nothing. Seen only if model calls slow down |
 | F42 | A call times out right after the operator restarts | Relay | Seen once, 24 Dec: `start_session` missed its deadline in Check contract about 40 s after a restart, then passed in 282 ms. Cause not proven; the relay now logs each call's delivery number and time, so the next one will show whether the call reached us. Until then: no restarts during a run unless the owner command needs one |
+| F44 | The hidden variants come from our own generator, reworded: they catch overfitting to wording, not to the situations the generator knows | Improvement | After a promotion, the live mock week (other situations) must still pass; E006 did, 22/22. A second source of variants (the examiner writing new situations) is not built |
+| F45 | The written contact rule and the policy code disagree on whether a reply is an outbound message | Policy | Waits for the owner (D25) |
+| F46 | A promoted instruction carries an example price ("e.g. $1,234") that a model could copy into a message | Improvement | The policy refuses any price that is not live (RULE-02), and none appeared in 264 gate runs; since 25 Dec the proposer is told never to write example numbers; conversation v2 keeps its example until the next cycle changes it |
 
 ## Predictions, written before the first run
 

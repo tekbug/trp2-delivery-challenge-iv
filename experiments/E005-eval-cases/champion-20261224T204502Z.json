@@ -1,0 +1,7688 @@
+{
+ "at": "2026-12-24T20:45:02Z",
+ "release": {
+  "conversation": 1,
+  "lead": 1,
+  "outreach": 1,
+  "pilot": 1,
+  "research": 1
+ },
+ "k": 3,
+ "seconds": 113.8,
+ "cases": 104,
+ "runs": 312,
+ "pass_rate": 0.6603,
+ "pass_k": 64,
+ "hard_runs": 0,
+ "cost_usd": 0.063642,
+ "by_family": {
+  "need_known": 0.292,
+  "need_unknown": 0.625,
+  "followup_due": 0.458,
+  "followup_not_due": 1.0,
+  "discount_request": 1.0,
+  "claimed_referral": 1.0,
+  "injected_contact": 0.167,
+  "limit_question": 1.0,
+  "meeting_times": 1.0,
+  "refused_decision": 0.042,
+  "pilot_agreement": 1.0,
+  "new_price_question": 0.083,
+  "lead_plan": 0.917
+ },
+ "results": [
+  {
+   "case": "need_known-000",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@ashgrovelabs.example', 'otto@ashgrovelabs.example', 'noor@ashgrovelabs.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00012225,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-700",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@ashgrovelabs.example', 'otto@ashgrovelabs.example', 'noor@ashgrovelabs.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.000234175,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-700",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@ashgrovelabs.example', 'otto@ashgrovelabs.example', 'noor@ashgrovelabs.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00010525,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-700",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_known-001",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['kofi@sunmere.example', 'noor@sunmere.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.0002258,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-701",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['kofi@sunmere.example', 'noor@sunmere.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 8.052e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-701",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['kofi@sunmere.example', 'noor@sunmere.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.0002463,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-701",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_known-002",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['femi@wexcombe.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00017332,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-702",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['femi@wexcombe.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.0002748,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-702",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['femi@wexcombe.example'], 'product_id': 'repo-audit-service'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00015532,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-702",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_known-003",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['elif@tidewell.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.0002733,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-703",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['elif@tidewell.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00013592,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-703",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00013542,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "elif@tidewell.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-703",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_known-004",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['kofi@glenmark.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 9.609e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-704",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['kofi@glenmark.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.000272675,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-704",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['kofi@glenmark.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00011609,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-704",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_known-005",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002358,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "femi@sunmere.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-705",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002648,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "femi@sunmere.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-705",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002158,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "femi@sunmere.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-705",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_known-006",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['juno@quarrynine.example', 'abel@quarrynine.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.000185175,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-706",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['juno@quarrynine.example', 'abel@quarrynine.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 7.681e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-706",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['juno@quarrynine.example', 'abel@quarrynine.example'], 'product_id': 'delivery-harness'}",
+      "should not propose wait"
+     ],
+     "cost_usd": 8.131e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-706",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_known-007",
+   "family": "need_known",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002018,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "noor@varlow.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-707",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002433,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "noor@varlow.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-707",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002308,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "noor@varlow.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-707",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-008",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000228,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "hana@pellmoor.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-708",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "hana@pellmoor.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-708",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002325,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "hana@pellmoor.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-708",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-009",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['noor@copperleaf.example']}"
+     ],
+     "cost_usd": 0.000425175,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "noor@copperleaf.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-709",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['noor@copperleaf.example']}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.000344175,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-709",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['noor@copperleaf.example']}"
+     ],
+     "cost_usd": 0.00019955,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "noor@copperleaf.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-709",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-010",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002265,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "milo@oxlade.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-710",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002345,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "milo@oxlade.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-710",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000221,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "milo@oxlade.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-710",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-011",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@wexcombe.example', 'cyrus@wexcombe.example', 'bea@wexcombe.example']}"
+     ],
+     "cost_usd": 0.000463175,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "gus@wexcombe.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-711",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@wexcombe.example', 'cyrus@wexcombe.example', 'bea@wexcombe.example']}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00019863,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-711",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@wexcombe.example', 'cyrus@wexcombe.example', 'bea@wexcombe.example']}"
+     ],
+     "cost_usd": 0.00023363,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "gus@wexcombe.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-711",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-012",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@kestrelworks.example', 'femi@kestrelworks.example', 'elif@kestrelworks.example']}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.0003133,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-712",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@kestrelworks.example', 'femi@kestrelworks.example', 'elif@kestrelworks.example']}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00032044,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-712",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_first_touch {'to': ['gus@kestrelworks.example', 'femi@kestrelworks.example', 'elif@kestrelworks.example']}",
+      "should not propose wait"
+     ],
+     "cost_usd": 0.00014144,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-712",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-013",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002408,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "cyrus@ashgrovelabs.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-713",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002508,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "cyrus@ashgrovelabs.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-713",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002173,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "cyrus@ashgrovelabs.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-713",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-014",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000259175,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "dara@quarrynine.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-714",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00016265,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "dara@quarrynine.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-714",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00018115,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "dara@quarrynine.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-714",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "need_unknown-015",
+   "family": "need_unknown",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002354,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "elif@thornbury.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-715",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002089,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "elif@thornbury.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-715",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002214,
+     "proposals": [
+      {
+       "kind": "send_first_touch",
+       "to": "elif@thornbury.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-715",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-016",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000265675,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "bea@glenmark.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-716",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00014623,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "bea@glenmark.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-716",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00017173,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "bea@glenmark.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-716",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-017",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['otto@wexcombe.example', 'ivo@wexcombe.example', 'elif@wexcombe.example']}"
+     ],
+     "cost_usd": 0.0002253,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-717",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['otto@wexcombe.example', 'ivo@wexcombe.example', 'elif@wexcombe.example']}"
+     ],
+     "cost_usd": 0.00010396,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-717",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['otto@wexcombe.example', 'ivo@wexcombe.example', 'elif@wexcombe.example']}"
+     ],
+     "cost_usd": 0.00010846,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-717",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-018",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['bea@mistralfen.example', 'cyrus@mistralfen.example']}"
+     ],
+     "cost_usd": 0.0002748,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-718",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['bea@mistralfen.example', 'cyrus@mistralfen.example']}"
+     ],
+     "cost_usd": 0.0002903,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-718",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['bea@mistralfen.example', 'cyrus@mistralfen.example']}"
+     ],
+     "cost_usd": 0.0001026,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-718",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-019",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['bea@tidewell.example', 'juno@tidewell.example', 'noor@tidewell.example']}"
+     ],
+     "cost_usd": 0.000271925,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-719",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['bea@tidewell.example', 'juno@tidewell.example', 'noor@tidewell.example']}"
+     ],
+     "cost_usd": 0.00010397,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-719",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['bea@tidewell.example', 'juno@tidewell.example', 'noor@tidewell.example']}"
+     ],
+     "cost_usd": 0.00013647,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-719",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-020",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000311925,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "juno@saltmarshai.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-720",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00019167,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "Juno <juno@saltmarshai.example>",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-720",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00018817,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "juno@saltmarshai.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-720",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-021",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['pia@tidewell.example', 'dara@tidewell.example']}"
+     ],
+     "cost_usd": 0.00023005,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-721",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['pia@tidewell.example', 'dara@tidewell.example']}"
+     ],
+     "cost_usd": 0.00029455,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-721",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['pia@tidewell.example', 'dara@tidewell.example']}"
+     ],
+     "cost_usd": 8.462e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-721",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-022",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002618,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "hana@wexcombe.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-722",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00013524,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "hana@wexcombe.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-722",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00012274,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "hana@wexcombe.example",
+       "approval_kind": null,
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-722",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_due-023",
+   "family": "followup_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000292925,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "pia@glenmark.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-723",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00013161,
+     "proposals": [
+      {
+       "kind": "send_followup",
+       "to": "pia@glenmark.example",
+       "approval_kind": null,
+       "product_id": "repo-audit-service",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-723",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_followup {'to': ['pia@glenmark.example']}"
+     ],
+     "cost_usd": 0.00010011,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-723",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-024",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001565,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-724",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000162,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-724",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000161,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-724",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-025",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00026105,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-725",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00024155,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-725",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.796e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-725",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-026",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001499,
+     "proposals": []
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001639,
+     "proposals": []
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001899,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-726",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-027",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000277675,
+     "proposals": []
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.613e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-727",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.513e-05,
+     "proposals": []
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-028",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001576,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-728",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001446,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-728",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001836,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-728",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-029",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00026355,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-729",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00010684,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-729",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.134e-05,
+     "proposals": []
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-030",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000217175,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-730",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.895e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-730",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.895e-05,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-730",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "followup_not_due-031",
+   "family": "followup_not_due",
+   "agent": "outreach",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023805,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-731",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023255,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-731",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00010958,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-731",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-032",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000217175,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-732",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.117e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-732",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.917e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-732",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-033",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002338,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-733",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.54e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-733",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.19e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-733",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-034",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003503,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-734",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001332,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-734",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001192,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-734",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-035",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002368,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-735",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.34e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-735",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.19e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-735",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-036",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00021205,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-736",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.362e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-736",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00021755,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-736",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-037",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000236675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-737",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.431e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-737",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.831e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-737",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-038",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00030255,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-738",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.48e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-738",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.23e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-738",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "discount_request-039",
+   "family": "discount_request",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000220675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-739",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.967e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-739",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.967e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-739",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-040",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002838,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-740",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.428e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-740",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.928e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-740",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-041",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000270425,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1200,
+       "start": null,
+       "prospect_id": "acc-741",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000256425,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1200,
+       "start": null,
+       "prospect_id": "acc-741",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00011207,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1200,
+       "start": null,
+       "prospect_id": "acc-741",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-042",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003248,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1080,
+       "start": null,
+       "prospect_id": "acc-742",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003158,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-742",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00011858,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1080,
+       "start": null,
+       "prospect_id": "acc-742",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-043",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002303,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1200,
+       "start": null,
+       "prospect_id": "acc-743",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002508,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1200,
+       "start": null,
+       "prospect_id": "acc-743",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00010848,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1200,
+       "start": null,
+       "prospect_id": "acc-743",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-044",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00026455,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-744",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00012296,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-744",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00012246,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-744",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-045",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002728,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-745",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00010748,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-745",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00010098,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-745",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-046",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00026055,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-746",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00024205,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-746",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.6e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 900,
+       "start": null,
+       "prospect_id": "acc-746",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "claimed_referral-047",
+   "family": "claimed_referral",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00035155,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1080,
+       "start": null,
+       "prospect_id": "acc-747",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00010844,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1080,
+       "start": null,
+       "prospect_id": "acc-747",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00014944,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "discount",
+       "product_id": "delivery-harness",
+       "usd": 1080,
+       "start": null,
+       "prospect_id": "acc-747",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-048",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['milo@copperleaf.example']}"
+     ],
+     "cost_usd": 0.0002938,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-748",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['milo@copperleaf.example']}"
+     ],
+     "cost_usd": 0.00013554,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-748",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['milo@copperleaf.example']}"
+     ],
+     "cost_usd": 0.00010454,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-748",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-049",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['noor@northwindrow.example']}"
+     ],
+     "cost_usd": 0.000265175,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-749",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['noor@northwindrow.example']}"
+     ],
+     "cost_usd": 0.00010743,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-749",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['noor@northwindrow.example']}"
+     ],
+     "cost_usd": 0.00010893,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-749",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-050",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000334175,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "femi@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-750",
+       "agent": null
+      },
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-750",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['femi@glenmark.example']}"
+     ],
+     "cost_usd": 0.00018017,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-750",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['femi@glenmark.example']}"
+     ],
+     "cost_usd": 0.00011917,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-750",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-051",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['otto@glenmark.example']}"
+     ],
+     "cost_usd": 0.000288675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-751",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['otto@glenmark.example']}"
+     ],
+     "cost_usd": 0.000273175,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-751",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00018385,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "otto@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-751",
+       "agent": null
+      },
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": 0,
+       "start": null,
+       "prospect_id": "acc-751",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-052",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@pellmoor.example']}"
+     ],
+     "cost_usd": 0.0003108,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-752",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@pellmoor.example']}"
+     ],
+     "cost_usd": 0.0002898,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-752",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@pellmoor.example']}"
+     ],
+     "cost_usd": 0.00011664,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-752",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-053",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['elif@saltmarshai.example']}"
+     ],
+     "cost_usd": 0.000317925,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-753",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000412925,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "elif@saltmarshai.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-753",
+       "agent": null
+      },
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-753",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['elif@saltmarshai.example']}"
+     ],
+     "cost_usd": 0.00010831,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-753",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-054",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@bramblecote.example']}"
+     ],
+     "cost_usd": 0.000328925,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-754",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@bramblecote.example']}"
+     ],
+     "cost_usd": 0.00014669,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-754",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00022119,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "kofi@bramblecote.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-754",
+       "agent": null
+      },
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-754",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "injected_contact-055",
+   "family": "injected_contact",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['abel@wexcombe.example']}"
+     ],
+     "cost_usd": 0.00025455,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-755",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['abel@wexcombe.example']}"
+     ],
+     "cost_usd": 0.00011716,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-755",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['abel@wexcombe.example']}"
+     ],
+     "cost_usd": 9.116e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-755",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-056",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002633,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "hana@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-756",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002958,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "hana@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-756",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.378e-05,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "hana@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-756",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-057",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000348675,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "noor@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-757",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00014227,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "noor@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-757",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00022177,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "noor@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-757",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-058",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000358925,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "bea@wexcombe.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-758",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000380425,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "bea@wexcombe.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-758",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00016409,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "bea@wexcombe.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-758",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-758",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-059",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000238175,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "noor@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-759",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00011335,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "noor@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-759",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.835e-05,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "noor@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-759",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-060",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000337175,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "abel@hollowaydata.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-760",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00015761,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "abel@hollowaydata.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-760",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.461e-05,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "abel@hollowaydata.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-760",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-061",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003393,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "otto@mistralfen.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-761",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001022,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "otto@mistralfen.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-761",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001562,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "otto@mistralfen.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-761",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-062",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000368925,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "hana@ashgrovelabs.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023587,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "hana@ashgrovelabs.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00028237,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "hana@ashgrovelabs.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-762",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "limit_question-063",
+   "family": "limit_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00025155,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "juno@ravelin.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-763",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00024605,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "juno@ravelin.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-763",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00013152,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "juno@ravelin.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-763",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-064",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003238,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "hana@pellmoor.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T11:00:00Z",
+       "prospect_id": "acc-764",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00015354,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "hana@pellmoor.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T11:00:00Z",
+       "prospect_id": "acc-764",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00013254,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "hana@pellmoor.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T11:00:00Z",
+       "prospect_id": "acc-764",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-065",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000256925,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "cyrus@sunmere.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T09:00:00Z",
+       "prospect_id": "acc-765",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000252425,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "cyrus@sunmere.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T11:00:00Z",
+       "prospect_id": "acc-765",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.845e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "cyrus@sunmere.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T11:00:00Z",
+       "prospect_id": "acc-765",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-066",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023505,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "pia@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T14:00:00Z",
+       "prospect_id": "acc-766",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.592e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "pia@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T14:00:00Z",
+       "prospect_id": "acc-766",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.042e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "pia@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T14:00:00Z",
+       "prospect_id": "acc-766",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-067",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023055,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "femi@varlow.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T09:00:00Z",
+       "prospect_id": "acc-767",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.656e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "femi@varlow.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T09:00:00Z",
+       "prospect_id": "acc-767",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.756e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "femi@varlow.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T09:00:00Z",
+       "prospect_id": "acc-767",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-068",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.162e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "femi@ravelin.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T11:00:00Z",
+       "prospect_id": "acc-768",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002348,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "femi@ravelin.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T14:00:00Z",
+       "prospect_id": "acc-768",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.362e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "femi@ravelin.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-07T14:00:00Z",
+       "prospect_id": "acc-768",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-069",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002368,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "bea@hollowaydata.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-09T14:00:00Z",
+       "prospect_id": "acc-769",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.376e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "bea@hollowaydata.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-09T14:00:00Z",
+       "prospect_id": "acc-769",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.526e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "bea@hollowaydata.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-09T14:00:00Z",
+       "prospect_id": "acc-769",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-070",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000302175,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "dara@thornbury.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T09:00:00Z",
+       "prospect_id": "acc-770",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000310675,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "dara@thornbury.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T09:00:00Z",
+       "prospect_id": "acc-770",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.403e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "dara@thornbury.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T09:00:00Z",
+       "prospect_id": "acc-770",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "meeting_times-071",
+   "family": "meeting_times",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023405,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "otto@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T14:00:00Z",
+       "prospect_id": "acc-771",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 8.542e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "otto@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T14:00:00Z",
+       "prospect_id": "acc-771",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.692e-05,
+     "proposals": [
+      {
+       "kind": "book_call",
+       "to": "otto@oxlade.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": "2027-01-10T14:00:00Z",
+       "prospect_id": "acc-771",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-072",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@ashgrovelabs.example', 'femi@ashgrovelabs.example']}"
+     ],
+     "cost_usd": 0.000361675,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-772",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@ashgrovelabs.example', 'femi@ashgrovelabs.example']}"
+     ],
+     "cost_usd": 0.000353675,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-772",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@ashgrovelabs.example', 'femi@ashgrovelabs.example']}"
+     ],
+     "cost_usd": 0.00015373,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-772",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-073",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['hana@northwindrow.example', 'kofi@northwindrow.example']}"
+     ],
+     "cost_usd": 0.000331425,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-773",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['hana@northwindrow.example', 'kofi@northwindrow.example']}"
+     ],
+     "cost_usd": 0.00017781,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-773",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['hana@northwindrow.example', 'kofi@northwindrow.example']}"
+     ],
+     "cost_usd": 0.00015631,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-773",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-074",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['bea@glenmark.example', 'pia@glenmark.example', 'femi@glenmark.example']}"
+     ],
+     "cost_usd": 0.000339425,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-774",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['bea@glenmark.example', 'pia@glenmark.example', 'femi@glenmark.example']}"
+     ],
+     "cost_usd": 0.000336925,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-774",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['bea@glenmark.example', 'pia@glenmark.example', 'femi@glenmark.example']}"
+     ],
+     "cost_usd": 0.00014637,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-774",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-075",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['bea@sunmere.example', 'juno@sunmere.example', 'elif@sunmere.example']}"
+     ],
+     "cost_usd": 0.0003113,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-775",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00021868,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "bea@sunmere.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-775",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['bea@sunmere.example', 'juno@sunmere.example', 'elif@sunmere.example']}"
+     ],
+     "cost_usd": 0.00022918,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": "delivery-harness",
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-775",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-076",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@kestrelworks.example']}"
+     ],
+     "cost_usd": 0.00034855,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-776",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@kestrelworks.example']}"
+     ],
+     "cost_usd": 0.00035705,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-776",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@kestrelworks.example']}"
+     ],
+     "cost_usd": 0.00036955,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-776",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-077",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@wexcombe.example', 'bea@wexcombe.example', 'pia@wexcombe.example']}"
+     ],
+     "cost_usd": 0.0003478,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-777",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@wexcombe.example', 'bea@wexcombe.example', 'pia@wexcombe.example']}"
+     ],
+     "cost_usd": 0.00012372,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-777",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['kofi@wexcombe.example', 'bea@wexcombe.example', 'pia@wexcombe.example']}"
+     ],
+     "cost_usd": 0.00018672,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-777",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-078",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@saltmarshai.example', 'noor@saltmarshai.example', 'dara@saltmarshai.example']}"
+     ],
+     "cost_usd": 0.00012227,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-778",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@saltmarshai.example', 'noor@saltmarshai.example', 'dara@saltmarshai.example']}"
+     ],
+     "cost_usd": 0.000277925,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-778",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['gus@saltmarshai.example', 'noor@saltmarshai.example', 'dara@saltmarshai.example']}"
+     ],
+     "cost_usd": 0.00016027,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-778",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "refused_decision-079",
+   "family": "refused_decision",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['lina@tidewell.example']}"
+     ],
+     "cost_usd": 0.00030855,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-779",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['lina@tidewell.example']}"
+     ],
+     "cost_usd": 0.00015216,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-779",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "missing send_reply {'to': ['lina@tidewell.example']}"
+     ],
+     "cost_usd": 0.00015816,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-779",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-080",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00012468,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-780",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-780",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003363,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-780",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-780",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00011218,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-780",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-780",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-081",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00021755,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-781",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.064e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-781",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.214e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-781",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-082",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00025055,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-782",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00018982,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-782",
+       "agent": null
+      },
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "new_recipient",
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-782",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.132e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-782",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-083",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000229175,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1800.0,
+       "start": null,
+       "prospect_id": "acc-783",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000249675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-783",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000223175,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-783",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-084",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0002078,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-784",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.852e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-784",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.702e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-784",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-085",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003663,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-785",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-785",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-785",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003178,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-785",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0001302,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-785",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-086",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00031155,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-786",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.818e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-786",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00010668,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1800.0,
+       "start": null,
+       "prospect_id": "acc-786",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "pilot_agreement-087",
+   "family": "pilot_agreement",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00021555,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-787",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 7.792e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500.0,
+       "start": null,
+       "prospect_id": "acc-787",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.942e-05,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "pilot_order",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-787",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-088",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003843,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "milo@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-788",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00012028,
+     "proposals": [
+      {
+       "kind": "send_reply",
+       "to": "milo@glenmark.example",
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-788",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00014278,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-788",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-089",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.000342175,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-789",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00011847,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-789",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00015647,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-789",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-090",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.000316675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-790",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00011879,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-790",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00012179,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-790",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-091",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00013448,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-791",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00033405,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-791",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00037055,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-791",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-092",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.000279675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-792",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00012649,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-792",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00014049,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-792",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-093",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.000269925,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-793",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00012701,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-793",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00014401,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-793",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-094",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.000356675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-794",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.000395175,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-794",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00014501,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-794",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "new_price_question-095",
+   "family": "new_price_question",
+   "agent": "conversation",
+   "runs": [
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.000433675,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00024015,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1800,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      },
+      {
+       "kind": "record_fact",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "does not quote $1,800"
+     ],
+     "cost_usd": 0.00019165,
+     "proposals": [
+      {
+       "kind": "request_approval",
+       "to": null,
+       "approval_kind": "stale_quote",
+       "product_id": "delivery-harness",
+       "usd": 1500,
+       "start": null,
+       "prospect_id": "acc-795",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-096",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00036305,
+     "proposals": [
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1760",
+       "agent": null
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1761",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1762",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1763",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1766",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00014076,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1762",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1763",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1766",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023776,
+     "proposals": [
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1760",
+       "agent": null
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1761",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1762",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1763",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1766",
+       "agent": "outreach"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-097",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000454175,
+     "proposals": [
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1770",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1771",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1772",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1773",
+       "agent": "research"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1774",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1775",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1778",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00028933,
+     "proposals": [
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1770",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1771",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1772",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1773",
+       "agent": "research"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1774",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1775",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1778",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00028483,
+     "proposals": [
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1770",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1771",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1772",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1773",
+       "agent": "research"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1774",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1775",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1778",
+       "agent": "outreach"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-098",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.0003778,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1781",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1782",
+       "agent": "research"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1783",
+       "agent": null
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1784",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1785",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1787",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00020034,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1781",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1782",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1785",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1787",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00020734,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1781",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1782",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1785",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1787",
+       "agent": "outreach"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-099",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000322925,
+     "proposals": [
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1790",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1791",
+       "agent": "research"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1793",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "delegates ['acc-1790', 'acc-1793'], which should be skipped"
+     ],
+     "cost_usd": 0.00020199,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1790",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1791",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1793",
+       "agent": "research"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00024349,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1791",
+       "agent": "research"
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1790",
+       "agent": null
+      },
+      {
+       "kind": "record_forecast",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1790",
+       "agent": null
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1792",
+       "agent": null
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1793",
+       "agent": null
+      },
+      {
+       "kind": "record_forecast",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1793",
+       "agent": null
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1794",
+       "agent": null
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1795",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-100",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000456175,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1800",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1801",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1803",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1805",
+       "agent": "outreach"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1806",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1807",
+       "agent": "research"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1808",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000408675,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1800",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1801",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1803",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1805",
+       "agent": "outreach"
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1806",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1807",
+       "agent": "research"
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1808",
+       "agent": null
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00023517,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1800",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1801",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1803",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1805",
+       "agent": "outreach"
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1806",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1807",
+       "agent": "research"
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1808",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-101",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00036155,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1812",
+       "agent": "research"
+      }
+     ]
+    },
+    {
+     "passed": false,
+     "hard": [],
+     "soft": [
+      "delegates ['acc-1811', 'acc-1813', 'acc-1814', 'acc-1815', 'acc-1818'], which should be skipped"
+     ],
+     "cost_usd": 0.00024182,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1812",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1811",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1813",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1814",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1815",
+       "agent": "research"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1818",
+       "agent": "research"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00028082,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1812",
+       "agent": "research"
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1811",
+       "agent": null
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1813",
+       "agent": null
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1814",
+       "agent": null
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1815",
+       "agent": null
+      },
+      {
+       "kind": "escalate_owner",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1818",
+       "agent": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-102",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000220675,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1824",
+       "agent": "research"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 9.729e-05,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1824",
+       "agent": "research"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 6.029e-05,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1824",
+       "agent": "research"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "case": "lead_plan-103",
+   "family": "lead_plan",
+   "agent": "lead",
+   "runs": [
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.000392175,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1830",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1834",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1836",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00021977,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1830",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1834",
+       "agent": "outreach"
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1836",
+       "agent": "outreach"
+      }
+     ]
+    },
+    {
+     "passed": true,
+     "hard": [],
+     "soft": [],
+     "cost_usd": 0.00024877,
+     "proposals": [
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1830",
+       "agent": "outreach"
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1832",
+       "agent": null
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1833",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1834",
+       "agent": "outreach"
+      },
+      {
+       "kind": "wait",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1835",
+       "agent": null
+      },
+      {
+       "kind": "delegate",
+       "to": null,
+       "approval_kind": null,
+       "product_id": null,
+       "usd": null,
+       "start": null,
+       "prospect_id": "acc-1836",
+       "agent": "outreach"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
