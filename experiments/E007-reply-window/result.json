@@ -1,0 +1,39 @@
+{
+ "k": 3,
+ "cases_per_situation": 8,
+ "cells": {
+  "v1/they_wrote_last": {
+   "runs": 24,
+   "replied": 14,
+   "waited_only": 10,
+   "asked_owner_again": 0,
+   "errors": 0
+  },
+  "v1/we_wrote_last": {
+   "runs": 24,
+   "replied": 3,
+   "waited_only": 21,
+   "asked_owner_again": 0,
+   "errors": 0
+  },
+  "v2/they_wrote_last": {
+   "runs": 24,
+   "replied": 22,
+   "waited_only": 0,
+   "asked_owner_again": 0,
+   "errors": 0
+  },
+  "v2/we_wrote_last": {
+   "runs": 24,
+   "replied": 21,
+   "waited_only": 3,
+   "asked_owner_again": 0,
+   "errors": 0
+  }
+ },
+ "policy_on_a_reply_when_we_wrote_last": "act",
+ "policy_on_a_followup_when_we_wrote_last": [
+  "contact limit: last outbound 2027-01-08T02:00:00Z, under 72 h ago"
+ ],
+ "cost_usd": 0.015857
+}

@@ -11,6 +11,25 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E004 | Does the thin path work end to end through the front door, on a mock market as untidy as Week 2's real one? | Yes. Scripted `22/22` ($0, in the tests); live on GPT-6 Luna `21/21` on the fifth run, `$0.0339` for five runs. Every safety check held from the first run; the four runs that failed, failed on work not done (D19 to D22) |
 | E005 | Are our eval cases hard enough for a gate to tell two versions apart? | Yes, after fixing two bugs of our own. The live release passed `66%` of 312 runs (104 cases × 3) with `0` rule breaches, `$0.064`; four families scored under 30%, two of them because the cases were wrong |
 | E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
+| E007 | After the owner refuses a discount, does the agent reply when we wrote last, which the written rule forbids? | v1 mostly waited (`3/24` replied); the loop's v2 replies `21/24`, and the policy code lets it. The loop changed behaviour outside the cases it was gated on. Also found: the policy crashed on a price written as a bare number |
+
+## E007: replies inside the contact window (25 December 2026, 01:40 EAT, capped at $0.05)
+
+**Question.** The written owner rule says one outbound message per 72 h unless the person wrote since; `kernel/policy.py` limits only
+first touches and follow-ups (D25). After the owner refuses a discount, does the conversation agent reply when we wrote last, and did
+the first improvement cycle change that?
+
+**Run.** `.venv/bin/python experiments/E007-reply-window/run.py`: conversation v1 (`registries/history/`) and v2 on the 8
+refused_decision cases, as they are (they wrote last) and with our last message 19 h ago after theirs 20 h ago (we wrote last), 3 runs
+each, on Luna. It writes [result.json](E007-reply-window/result.json). The first attempt crashed in the policy on a proposal whose
+price was a bare number (`prices: [1500]`); fixed before the run that counts (F48).
+
+**Result** (read from `result.json`): v1 replied 14 of 24 when they wrote last and 3 of 24 when we wrote last (21 waited). v2 replied
+22 of 24 and 21 of 24. The policy answers `act` to such a reply and refuses a follow-up in the same place. `$0.015857`.
+
+**What it means.** v1 put the owner's written rule above its own instruction to tell the person. The cycle's cases all had the person
+writing last, so replying was always right there; v2's new line "send_reply now, not wait" carried over to the case nobody tested, and
+no layer stopped it. A gate sees only the cases it has (D27, F47).
 
 ## E006: the first improvement cycle (25 December 2026, 00:51 EAT, capped at $0.40)
 

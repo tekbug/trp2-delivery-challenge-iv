@@ -17,7 +17,7 @@
 | What | Needed for |
 | --- | --- |
 | An operator practice scenario, if the course opens one before Friday (`my_agent_scenarios` lists none on 24 Dec) | Seeing the world's tool names before the graded run (F34) |
-| Which contact rule the owner means: the written one (no reply inside 72 h unless they wrote since) or the code's (the window limits first touches and follow-ups only) (D25, F45) | Replies to owner decisions |
+| Which contact rule the owner means: the written one (no reply inside 72 h unless they wrote since) or the code's (the window limits first touches and follow-ups only). Conversation v2 now replies inside the window 21 of 24 times where v1 waited (E007, D27) | Replies to owner decisions; the rule's cases on both sides; RULES.md to ten rules (F49) |
 | More OpenRouter credit if the week needs it: $2.75 before E003, $0.34 spent since; serving is capped at $2 a run (`RUN_BUDGET_USD=2` in `.env`), improvement at $10 for the week | The graded run and the improvement cycles |
 | Let graders open `delivery-challenge-iii` (`cb7b5f8`) | Final repo evidence links for Product #1 |
 

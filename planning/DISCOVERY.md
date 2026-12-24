@@ -3,6 +3,14 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D27 ★ The improvement loop trained away a restraint no test looked at.** Before the loop, the conversation agent, told by the
+owner's rule not to write twice inside 72 hours unless the person wrote since, mostly waited even when its own instructions said to
+pass on the owner's decision (21 of 24 runs). The first cycle's cases all had the person writing last, so replying was always right
+there. Its new version replies 21 of 24 times in the case nobody tested, and the policy code, which limits only first touches and
+follow-ups, lets every one through (`experiments/E007-reply-window/result.json`). *So:* the gate is only as wide as its cases. Every
+rule needs cases on both sides of its line, and a rule the agents read must be the rule the code enforces, or the loop will learn the
+gap.
+
 **D24 ★ The first improvement cycle fixed what a person had patched three times by hand.** On the mock week we had fixed, one by
 one, a refused discount nobody answered and replies held back by an injection. The first cycle found the common cause in the public
 cases: the conversation agent held back the whole reply whenever one item in a message needed the owner, and read an owner's decision

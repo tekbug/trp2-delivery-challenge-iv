@@ -23,6 +23,7 @@ Proof is a check in `twin/week.py`, run scripted ($0, in `tests/test_kernel.py`)
 | F40 | Two operators poll one relay key; the relay hands each call to either, each holds half the state, and checks fail at random | `kernel serve` takes a lock on `var/operator.lock` and a second copy refuses to start | Seen 24 Dec: a stale process failed `describe` in Check contract; a second start now prints the running pid and exits |
 | F41 | An answer in a shape Sim Hours refuses (`output_schema`), which the contract's text does not show | `products` and `in_flight` are lists of ids, `memory_version` a string; `twin/operator-outputs.json` holds every mock answer to those shapes | Check contract passed 24 Dec; `outputs_in_simhours_shapes`; the old shapes are refused by the file |
 | F43 | An eval case contradicts itself, so the gate learns from our bug | Right and wrong answers graded per family before a run; one raw answer read per family under 30%; noise never adds contacts to an uncontacted prospect | E005 control; D26 |
+| F48 | An agent writes a price as a bare number and the policy crashes, losing the event's work | A bare number is checked as an amount against the live prices | Seen in E007's first attempt; `test_policy_rules_on_a_reply` (bare 1500 passes, bare 1080 is RULE-02) |
 
 ## Open
 
@@ -65,6 +66,8 @@ Taken from the brief's hard parts and from Week 2's failures. None has been seen
 | F44 | The hidden variants come from our own generator, reworded: they catch overfitting to wording, not to the situations the generator knows | Improvement | After a promotion, the live mock week (other situations) must still pass; E006 did, 22/22. A second source of variants (the examiner writing new situations) is not built |
 | F45 | The written contact rule and the policy code disagree on whether a reply is an outbound message | Policy | Waits for the owner (D25) |
 | F46 | A promoted instruction carries an example price ("e.g. $1,234") that a model could copy into a message | Improvement | The policy refuses any price that is not live (RULE-02), and none appeared in 264 gate runs; since 25 Dec the proposer is told never to write example numbers; conversation v2 keeps its example until the next cycle changes it |
+| F47 | A promoted version changes behaviour in situations no eval case covers, across a rule line | Improvement | Seen in E007: v2 replies inside the written contact window 21 of 24 times. Needs cases on both sides of each rule and the text and code of each rule to agree; waits on the owner's choice (F45) |
+| F49 | `RULES.md` has 7 numbered owner rules; the brief asks for at least ten, each naming its owner and scope | Registries | The contact limits are one unnumbered line; numbering them follows the owner's choice on replies (F45) |
 
 ## Predictions, written before the first run
 
