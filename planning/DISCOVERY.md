@@ -3,6 +3,15 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D28 ★ The loop's one lesson cites evidence that does not prove it.** Lesson L-1 in conversation v2 says to request approval only for
+a distinct decision, "never as a repeat or a substitute for an answer you can give now". It cites trace events 68, 69, 73, 105, 106,
+114 and 115 of the live mock week. Those are three approvals, and all three were right: a claimed 40% discount with a new address
+(e03), a 20% discount (e07), and a pilot agreement (e08). Dreaming reads typed events only, never message text, so it saw "the
+agent asked the owner four times" and could not tell whether it should have. The lesson is still true, but its real evidence is the
+eval cases: version 1 asked the owner instead of answering in 20 of 24 runs of `injected_contact` and 22 of 24 of
+`new_price_question` (`experiments/E005-eval-cases/champion-20261224T204502Z.json`). *So:* traces say what happened, not whether
+it was right. Dreaming needs outcomes (the owner's decisions, scored forecasts, replies) before its lessons can mean anything.
+
 **D27 ★ The improvement loop trained away a restraint no test looked at.** Before the loop, the conversation agent, told by the
 owner's rule not to write twice inside 72 hours unless the person wrote since, mostly waited even when its own instructions said to
 pass on the owner's decision (21 of 24 runs). The first cycle's cases all had the person writing last, so replying was always right

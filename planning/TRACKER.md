@@ -7,7 +7,7 @@
 
 | Next | Where |
 | --- | --- |
-| **1. Before 09:00 EAT:** restart `kernel serve` on the committed code (one copy, F40), Check health once. It runs conversation v2 and starts one cycle per simulated day with a signal (`IMPROVE_PER_DAY=0` turns that off) | `kernel/__main__.py` |
+| **1. The operator is stopped until the user says the graded run is open** (the user, 25 Dec: no waiting on the relay). Then: `python -m kernel serve` once (F40), Check health once. It starts one cycle per simulated day with a signal (`IMPROVE_PER_DAY=0` turns that off) | `kernel/__main__.py` |
 | **2. First real contact (Friday 06:00 UTC):** read `var/world-tools-*.json`, fix `registries/world-map.yaml` if the guess is wrong, teach the mock the real shapes first (habit). No restart mid-run without the owner command (F42). After the run: `python -m kernel.improve.cycle --trace traces/operator-steps.jsonl` | `kernel/adapter.py`, F34 |
 | **3. Graded market week:** Fri 25 Dec 06:00 UTC to Sat 26 Dec 20:00 UTC | Brief "Final" |
 | **4. Reports by script:** `scripts/make_records.py` for RESULTS, CLAIMS, AUTONOMY, memory export | Brief "Final" |
