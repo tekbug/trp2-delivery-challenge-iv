@@ -126,6 +126,30 @@
    "cache_read": 0.0,
    "context": 1048576,
    "tools": true
+  },
+  "google/gemini-helium": {
+   "input": 1.5,
+   "output": 7.5,
+   "cache_read": 0.075,
+   "context": 1048576,
+   "tools": true,
+   "read": "2026-12-24 ~20:00 UTC, second read of the same list"
+  },
+  "google/gemini-4-carbon": {
+   "input": 4.0,
+   "output": 20.0,
+   "cache_read": 0.2,
+   "context": 1048576,
+   "tools": true,
+   "read": "2026-12-24 ~20:00 UTC, second read of the same list"
+  },
+  "google/gemini-4-argon": {
+   "input": 4.0,
+   "output": 20.0,
+   "cache_read": 0.2,
+   "context": 1048576,
+   "tools": true,
+   "read": "2026-12-24 ~20:00 UTC, second read of the same list"
   }
  }
 }

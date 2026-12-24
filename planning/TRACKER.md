@@ -7,7 +7,7 @@
 
 | Next | Where |
 | --- | --- |
-| **1. Model client:** GPT-6 Luna for the agents, reader and gate runs, Haiku 5.5 as fallback, Sonnet 5.6 and GPT-6.2 Sol for the improvement loop (U16); records the host on every call, sends a cache marker for Claude models (D17), treats an answer cut off at the token limit as a failed call (F27). Built inside Phase B | `planning/DESIGN.md` U16, `experiments/E003-model-bake-off/run.py` (a working OpenRouter call and wallet to port) |
+| **1. Model client:** GPT-6 Luna for the agents, reader and gate runs, Haiku 5.5 as fallback, Sonnet 5.6 and Gemini Helium (examiner, a third family) for the improvement loop (U16); records the host on every call, sends a cache marker for Claude models (D17), treats an answer cut off at the token limit as a failed call (F27). Built inside Phase B | `planning/DESIGN.md` U16, `experiments/E003-model-bake-off/run.py` (a working OpenRouter call and wallet to port) |
 | **2. Phase B (Core Kernel + Registries + Mock Week, $0 scripted):** Port Week 2 `ProductStore` + `ModelFactReader` + router policy into `delivery-challenge-iv/operator/`; build JSON schemas & registries (`owner`, `delivery-harness` + `repo-audit-service`, 5 `agents`, `OFFER.md`, `RULES.md`), 3-scope memory with forget, Policy Engine, kill switch (`var/STOP`), 30-prospect `market/`, and Factory v1 pilot stand-in | `planning/ARCHITECTURE.md`, `planning/CONTEXT.md` |
 | **3. Phase C (Practice Market + Evals + Self-Improvement):** The key is in `.env` (read as `OPEN_ROUTER_KEY`). Eval cases must be harder than E003's, passed 60 to 80% by the champion (D18, F28). Inspect Spec 91 `tools/list` in practice market, wire thin adapter, run `pass^3` evals + E002 gate + Dreaming/Proposer Harness-for-Model Co-Adaptation + 4 ablations | `planning/PLAN.md` |
 | **4. Phase D (Graded Market Week + Submission Package):** Run Friday–Saturday graded market week; generate `RESULTS.md`, `FAILURES.md`, trace-backed `AUTONOMY.md`, `CLAIMS.md`, `memory/` via `scripts/make_records.py --check` | Brief "Final" |
@@ -43,5 +43,5 @@
 | --- | --- |
 | Tests | 0 (Phase B starts next) |
 | Experiments | 3 (`E001`, `E002` `$0` simulations; `E003` bake-off `$0.29`) |
-| Model money spent this week | $0.29598 (E003: smoke $0.00265, full run $0.29331) |
+| Model money spent this week | $0.30766 (E003: smoke $0.00265, full run $0.29331; Helium check $0.01168) |
 | Interim world & scenarios | 1 world (34 components), 7 of 7 scenarios admitted; submissions used are on the Sim Hours project page |

@@ -16,7 +16,8 @@ shortlist with its prices is kept in [model-prices-2026-12-24.json](model-prices
 | GPT-6 Luna | 0.10 | 0.50 | 0.01 | specialists, a second family |
 | DeepSeek V4.1 Flash 1214 | 0.02 | 0.10 | 0.018 | the typed reader (high volume) |
 | Claude Sonnet 5.6 | 2.00 | 10.00 | 0.10 | lead, proposer, dreaming (batch $1 / $5) |
-| GPT-6.2 Sol | 2.00 | 10.00 | 0.10 | examiner (must differ from the proposer, Week 2's rule R8) |
+| GPT-6.2 Sol | 2.00 | 10.00 | 0.10 | was the examiner; dropped because the agents run on Luna, its own family |
+| Gemini Helium (read ~20:00 UTC) | 1.50 | 7.50 | 0.075 | examiner: a third family, Sol's tier ("successor to Gemini Hydrogen") |
 | GLM 5.3 `:free`, Intellect 4 `:free` | 0 | 0 | 0 | smoke tests only (rate-limited) |
 
 The same GLM 5.3 is now also listed at $0.077 / $1.554 through another provider. Its Week 2 price was Z.AI's own.
@@ -78,6 +79,8 @@ Read from `experiments/E003-model-bake-off/result.json` (240 calls, every one in
   host changes from call to call measures the hosts as well (`planning/FAILURES.md` F26).
 
 **Decision (the user, 24 December 2026): GPT-6 Luna** for the agents, the reader and the gate's test runs, for its single host; Haiku 5.5 as the fallback (`planning/DESIGN.md` U16).
+
+**Decision (the user, 24 December 2026): the examiner is Gemini Helium**, not GPT-6.2 Sol, so that it shares a family with neither the agents (OpenAI) nor the proposer (Anthropic). Google's line on OpenRouter: Helium and Gemini 4 Hydrogen at $1.50 / $7.50, Gemini 4 Neon at $3 / $15, Gemini 4 Carbon ("frontier") and Gemini 4 Argon ("flagship reasoning") at $4 / $20. Helium matches Sol's tier and is the newest (18 December). One live check: C04 passed, served by Google, 1,192 thinking tokens, $0.0117, 8.3 s (`traces/E003-examiner-check-gemini-helium.jsonl`). If its hidden variants prove weak, Carbon is the step up.
 
 ## Open
 
