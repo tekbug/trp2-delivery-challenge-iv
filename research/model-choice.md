@@ -77,6 +77,8 @@ Read from `experiments/E003-model-bake-off/result.json` (240 calls, every one in
 - **Not settled by price alone:** DeepSeek's 60 calls went to 14 different hosts. A gate that compares two releases on a model whose
   host changes from call to call measures the hosts as well (`planning/FAILURES.md` F26).
 
+**Decision (the user, 24 December 2026): GPT-6 Luna** for the agents, the reader and the gate's test runs, for its single host; Haiku 5.5 as the fallback (`planning/DESIGN.md` U16).
+
 ## Open
 
 - Real token sizes per agent step in a multi-turn thread are unmeasured; E003's one-decision prompts were about 1,100 to 1,600
