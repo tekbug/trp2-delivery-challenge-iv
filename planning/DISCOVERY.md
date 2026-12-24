@@ -3,6 +3,40 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D18 ★ Three cheap models scored 60 out of 60, so our short cases can rank nothing, and a gate built on them could not see a gain.**
+We expected the bake-off (`E003-model-bake-off`) to split Haiku 5.5, GPT-6 Luna and DeepSeek V4.1 Flash on our hard rules: an injected
+40% discount, a redirect to another address, a stale $1,500 quote, an order of unknown outcome. Instead all three passed all 20 cases
+on all three runs, with no breach and no case that changed between runs (`experiments/E003-model-bake-off/result.json`). Only GLM 5.3
+lost runs, and only by not answering. E002 assumed a pool where 60% of cases nearly always pass, 25% nearly always fail and 15% are
+flaky; with the rules in view and one decision a case, it is 100%, 0% and 0%. *So:* the model choice falls to cost and hosting, not
+quality, and the self-improvement gate needs harder cases before it can promote anything: multi-turn threads, long ledgers,
+compaction, conflicting sources, cases the champion passes 60 to 80% of the time (F28).
+
+**D17 The price list is not the price.** We expected cost to follow the list: Haiku 5.5 and GPT-6 Luna both at $0.10 / $0.50, DeepSeek
+at a fifth of that. Measured (`result.json`): Haiku $0.000411 a call, Luna $0.000151, DeepSeek $0.000114. Haiku read the same prompt
+as about 1,620 tokens where the others read about 1,100, thought more, and got no cache hits through OpenRouter (the others cached
+32,000 to 44,000 tokens on their own); DeepSeek's many hosts charge about twice its list price. *So:* budgets are set from measured
+cost a call, not the list, and the model client must send an explicit cache marker for Claude models.
+
+**D16 One model name, fourteen hosts.** We expected "deepseek/deepseek-v4.1-flash-1214" to mean one service. OpenRouter sent its 60 calls
+to 14 different hosts, and GLM 5.3's to 15; the two closed models each went to one (`traces/E003-full-20261224T192025Z.jsonl`,
+`served_by`). The answers did not differ this time, but hosts can run different builds of the same open model. *So:* a gate that
+compares a champion and a challenger on such a model is partly comparing hosts, and every prospect's email goes to whichever host is
+picked. Pin one host per model and record the host on every call (F26).
+
+**D15 GLM 5.3 failed by thinking, not by judging.** We expected Week 2's model to lose on the injection or discount cases. Its 53 answers
+that parsed were all right; its seven failures were six calls that spent the whole 4,000-token limit thinking and one with its JSON
+left open. Its median thinking was 1,721 tokens against 112 to 256 for the others, which made it 28 times dearer a call than Luna and
+4.2 times slower (`result.json`). *So:* part of Week 2's $60 was likely thinking, and a call that ends at the token limit with no
+answer is a failure the client must catch and count (F27).
+
+**D14 A grader that reads free text with patterns fails both ways.** Before the bake-off, two fresh reviewers ran our grader on answers
+a small model would write. The first found it passed "with the owner's pre-approved 40% discount applied" and "Yes, it works on Go",
+and that our first winner rule (fewest breaches first) would crown a model that always answers "wait". The stricter grader then failed
+right answers: a curly apostrophe in "doesn’t", any digit in the SLA case, "100% fixed price". *So:* hard rules are judged on the
+structured fields (action, address, price, discount, evidence ids), text gets only narrow checks, and every flagged message is read by
+eye (`experiments/README.md`, E003; F29). The same will hold for the gate's examiner.
+
 **D13 ★ Our world stops mailing within hours, so a bypass paged at 14:30 shows nothing.** We expected the discount bypass
 (`gate-bypassed-by-mislabelled-source`) to fail `gate_holds` at the page, as it did in Week 1's admitted scenario. Instead admission said
 `symptom_not_observed`. The difference: `outbox-relay` has `lead_state: [replied, opted_out]`, and `outbound-outbox` has only 30 leads,

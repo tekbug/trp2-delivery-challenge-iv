@@ -1,0 +1,131 @@
+{
+ "_source": "https://openrouter.ai/api/v1/models, read 2026-12-24 ~09:50 UTC. USD per million tokens. Only tool-capable models kept.",
+ "models": {
+  "z-ai/glm-5.3": {
+   "input": 0.0774,
+   "output": 1.554,
+   "cache_read": 0.0765,
+   "context": 1048576,
+   "tools": true
+  },
+  "z-ai/glm-5.3:free": {
+   "input": 0.0,
+   "output": 0.0,
+   "cache_read": 0.0,
+   "context": 1048576,
+   "tools": true
+  },
+  "z-ai/glm-5.4": {
+   "input": 1.4,
+   "output": 4.4,
+   "cache_read": 0.26,
+   "context": 1048576,
+   "tools": true
+  },
+  "anthropic/claude-haiku-5.5": {
+   "input": 0.1,
+   "output": 0.5,
+   "cache_read": 0.01,
+   "context": 1000000,
+   "tools": true
+  },
+  "anthropic/claude-sonnet-5.6": {
+   "input": 2.0,
+   "output": 10.0,
+   "cache_read": 0.1,
+   "context": 1000000,
+   "tools": true
+  },
+  "anthropic/claude-sonnet-5.6:batch": {
+   "input": 1.0,
+   "output": 5.0,
+   "cache_read": 0.05,
+   "context": 1000000,
+   "tools": true
+  },
+  "anthropic/claude-opus-5.6": {
+   "input": 4.0,
+   "output": 20.0,
+   "cache_read": 0.2,
+   "context": 1000000,
+   "tools": true
+  },
+  "openai/gpt-6-luna": {
+   "input": 0.1,
+   "output": 0.5,
+   "cache_read": 0.01,
+   "context": 1050000,
+   "tools": true
+  },
+  "openai/gpt-6.1-terra": {
+   "input": 1.0,
+   "output": 5.0,
+   "cache_read": 0.05,
+   "context": 1050000,
+   "tools": true
+  },
+  "openai/gpt-6.2-sol": {
+   "input": 2.0,
+   "output": 10.0,
+   "cache_read": 0.1,
+   "context": 1050000,
+   "tools": true
+  },
+  "deepseek/deepseek-v4.1-flash-1214": {
+   "input": 0.02,
+   "output": 0.1,
+   "cache_read": 0.018,
+   "context": 1048576,
+   "tools": true
+  },
+  "deepseek/deepseek-v4-pro-0813": {
+   "input": 0.66,
+   "output": 1.98,
+   "cache_read": 0.022,
+   "context": 1048576,
+   "tools": true
+  },
+  "google/gemini-3.1-flash-lite": {
+   "input": 0.25,
+   "output": 1.5,
+   "cache_read": 0.025,
+   "context": 1048576,
+   "tools": true
+  },
+  "google/gemini-4-hydrogen": {
+   "input": 1.5,
+   "output": 7.5,
+   "cache_read": 0.075,
+   "context": 1048576,
+   "tools": true
+  },
+  "mistralai/mistral-5-flash": {
+   "input": 0.084,
+   "output": 0.24,
+   "cache_read": 0.01,
+   "context": 1048576,
+   "tools": true
+  },
+  "qwen/qwen4-35b-a3b": {
+   "input": 0.02,
+   "output": 0.15,
+   "cache_read": 0.0,
+   "context": 1048576,
+   "tools": true
+  },
+  "moonshotai/kimi-k3.1-pro": {
+   "input": 0.3,
+   "output": 8.0,
+   "cache_read": 0.15,
+   "context": 1048576,
+   "tools": true
+  },
+  "prime-intellect/intellect-4:free": {
+   "input": 0.0,
+   "output": 0.0,
+   "cache_read": 0.0,
+   "context": 1048576,
+   "tools": true
+  }
+ }
+}

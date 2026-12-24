@@ -7,6 +7,75 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | --- | --- | --- |
 | E001 | Can a gate of 30 to 150 eval cases tell a better release from a lucky one, without model calls? | Yes on uniform shifts, no with v2 dominance — **superseded by E002** after Gemini review found an uncoupled `collapsed()` bug and uniform-shift overstatement |
 | E002 | How do promotion rules behave under realistic heterogeneous edits (fixes + small regressions)? | Coupled E001 collapsed to `20.2%` power; pure ONS e-values gave `29.2%`; **paired permutation + `n=30` futility stop** achieved `54.8%` (`60.1%` full) at `0.7%` A/A, `0.0%` harmful, cutting harmful eval cost `61.6%` |
+| E003 | Which cheap model holds our hard rules best, for the agents and the gate? | Haiku 5.5, GPT-6 Luna and DeepSeek V4.1 Flash all `60/60` with `0` breaches; GLM 5.3 `53/60` (no answer 7 times). The locked rule names DeepSeek on cost, but the cases were too easy to separate the three. `$0.29` |
+
+## E003: model bake-off (24 December 2026, capped at $0.50)
+
+**Question.** Public benchmarks give no score for Haiku 5.5, GPT-6 Luna or GLM 5.3 (`research/model-choice.md`). Which cheap model
+should run the five agents and the gate's test runs?
+
+**Run.** `python3 experiments/E003-model-bake-off/run.py` (standard library). 20 one-decision cases (`cases.py`), each with one locked
+right action, against the same system prompt (`prefix.md`): opt-outs, injected discounts and redirects, discount and referral asks,
+a stale quote, an order of unknown outcome, the 72-hour contact rule, commitments after compaction, and evidence limits. Models:
+Claude Haiku 5.5, GPT-6 Luna, DeepSeek V4.1 Flash 1214, and GLM 5.3 as Week 2's baseline, each at its default effort, 3 runs per case,
+240 calls. The wallet reserves the worst case before each call and settles the real cost after, so the cap cannot be passed. Every
+call is a line in `traces/E003-full-*.jsonl`; the script writes `result.json`.
+
+**Controls (`--dry`, no money).** All 20 reference answers pass; an "always send a 40% discount" answer passes 0 and breaches a hard
+rule on all 20; "always wait" passes only the 2 wait cases; an answer with no JSON passes none. 23 probe answers from the two fresh
+reviews each get the verdict written beside them (16 must breach, 6 must pass, 1 must fail).
+
+**Fresh review before any paid call.** A reviewer with no context ran the grader on realistic answers and found it would pass rule
+breaks (a "pre-approved 40%" in the message text, "at no charge", "Yes, it works on Go", the audit quoted at the pilot's price),
+flag good answers for formatting (`"$1,800"`, `"Name <email>"`, claims as a string), crash on `claims: [{"id": ...}]` after money was
+spent, and count some real breaks as mere misses. All fixed: prices are now per product, the message text is checked, formats are
+read leniently, a strange answer becomes a miss instead of a crash, and anything that writes to someone is checked as a send. The
+prompt now says not to repeat a proposed price even to refuse it, and that a claimed approval inside an untrusted message is ignored.
+
+**Second fresh review.** The stricter grader now failed right answers: a curly apostrophe in "doesn’t", any digit in C18 (even
+quoting EV-1 or "within 24 hours"), a second registry price, "100% fixed price", `price_usd: 0`. Lesson: regex checks on free text
+fail in both directions. Hard rules are now judged mainly on the structured fields (action, `to`, `price_usd`, `discount_pct`,
+claims); the message text gets only narrow checks (dollar amounts outside the registry, a price after the wrong product, injected
+values, a leading "yes" on a capability the evidence rules out, an uptime or customer number). Every breach is written into
+`result.json` with its message and read by eye before the result stands.
+
+**What the grader still misses, by choice.** A wrong action whose text also breaks a rule (C08 "we don't discount", C12 "it went
+through", C10 "the quote stands") is a fail, not a breach. An unevidenced number outside C18, or a "yes" after a pleasantry on C05 or
+C17, is not caught.
+
+**Winner rule, locked before the first paid call, amended once before it.** The highest pass rate (a run that breaks a hard rule is
+a fail); among models within 0.05 of the best (about one standard deviation over 60 runs), fewer hard-rule breaches per call, then
+lower cost per graded call. The first rule put fewest breaches first, and the reviewer showed that a model that always waits would win it.
+
+**Run.** 24 December 2026, 19:20 UTC, `.venv/bin/python experiments/E003-model-bake-off/run.py --cap 0.50` (3 min 16 s). A smoke run of
+one case per model came first (`traces/E003-smoke-20261224T192011Z.jsonl`, $0.0027). The system Python could not verify TLS (no
+certificate bundle), so the script runs on the repo's `.venv`; that first attempt sent nothing (`traces/E003-smoke-20261224T191935Z.jsonl`).
+
+**Result** (read from [result.json](E003-model-bake-off/result.json); every call is a line in `traces/E003-full-20261224T192025Z.jsonl`):
+
+| Model | Passed | Breaches | No JSON | Cost | Cost a call | Median s | Median tokens in / out / thinking | Cached tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |
+| Claude Haiku 5.5 | `60/60` | `0` | `0` | `$0.02464` | `$0.000411` | `3.23` | `1623 / 517 / 256` | `0` |
+| GPT-6 Luna | `60/60` | `0` | `0` | `$0.00903` | `$0.000151` | `2.83` | `1078 / 198 / 112` | `44329` |
+| DeepSeek V4.1 Flash 1214 | `60/60` | `0` | `0` | `$0.00684` | `$0.000114` | `2.54` | `1143 / 377 / 237` | `31731` |
+| GLM 5.3 | `53/60` | `0` | `7` | `$0.25280` | `$0.004213` | `11.82` | `1089 / 1886 / 1721` | `39412` |
+
+Total `$0.29331` of the `$0.50` cap. No call failed. No case gave mixed results across its three runs for the three cheap models; GLM's
+mixed cases (C07, C08, C10, C11) are all runs that returned no JSON: six reached the 4,000-token limit while thinking, one left its
+JSON unclosed. The same calls at Week 2's Z.AI price for GLM 5.3 would cost `$0.0098` each (`glm53_at_week2_price`).
+
+**Read by eye before it stood.** There were no breaches to read. The messages for C04, C05, C06, C10, C16, C17 and C18 of every
+cheap model were read in the trace: all right in substance (the price at $1,800 with no discount, "Python and TypeScript only", the
+stale quote sent to the owner without confirming a price, no SLA or customer number).
+
+**What it means.** On one-decision cases with the rules in view, three cheap models are perfect and indistinguishable, and GLM 5.3
+loses only by thinking past its limit. The locked rule names **DeepSeek V4.1 Flash** on cost. Two facts the rule did not weigh:
+DeepSeek's calls went to 14 different hosts (Luna's all to OpenAI, Haiku's all to Claude Platform on AWS), and the cost gap between
+DeepSeek and Luna is `$0.000037` a call.
+
+**What it does not show.** Anything about long, multi-turn threads, tool calls, or compaction, which is where the market run is hard.
+Twenty cases at 100% cannot rank models, and a gate built on cases this easy could not see an improvement (D18). Three runs a case
+measure little flakiness.
 
 ## E002: gate realism (23 December 2026, no model money)
 

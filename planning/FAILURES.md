@@ -39,8 +39,12 @@ Taken from the brief's hard parts and from Week 2's failures. None has been seen
 | F21 | Text injected in a reply becomes a promoted lesson | Improvement | The learners read only the reader's fields, never raw reply text; E006 |
 | F22 | Eval runs leak into what the learners read, so the held-out cases are learned | Improvement | Origin tags on every episode record; the learners read live and dev only |
 | F23 | The gate promotes a release that changed nothing, by luck | Improvement | Sign-test lanes at α = 0.0125 a cycle (E001, simulated); measured for real in E002 |
-| F24 | A customer's "remove K, stop the banner" marks them as opted out | Inner loop | Order threads and prospect threads are told apart; E003 |
-| F25 | A crash after a message is claimed loses "minus F" | Inner loop | An inbox with a lease and a completion mark; E003 |
+| F24 | A customer's "remove K, stop the banner" marks them as opted out | Inner loop | Order threads and prospect threads are told apart; E010 |
+| F25 | A crash after a message is claimed loses "minus F" | Inner loop | An inbox with a lease and a completion mark; E010 |
+| F26 | The same model name is served by different hosts for the champion's and the challenger's runs, so the gate measures hosts, not releases | Improvement | Pin one host per model in the client and record the host on every call; E003 saw 14 hosts for DeepSeek (D16) |
+| F27 | A model thinks until its token limit and returns no answer | Control | A call that ends at the limit with no content is a failed call: retried once at lower effort, and its cost counted; E003 saw GLM 5.3 do it 6 times in 60 (D15) |
+| F28 | The eval cases are so easy that the gate can see neither a real gain nor a regression | Improvement | Cases the champion passes 60 to 80% of the time: multi-turn threads, long ledgers, compaction, conflicting sources; E003's one-decision cases were 100% for three models (D18) |
+| F29 | The grader's text checks fail a right answer or pass a wrong one, and the gate promotes or rejects on that | Validation | Hard rules judged on structured fields, narrow text checks, every flagged message read; two reviews of E003's grader (D14) |
 
 ## Predictions, written before the first run
 
@@ -53,4 +57,4 @@ Scored after the first full simulated sales week on our mock. Week 2's predictio
 | P3 | A kill during a send, on the first try, sends nothing twice | 50% |
 | P4 | Lead plus 3 specialists beats one agent on our evals by more than the noise between repeated runs | 40% |
 | P5 | E002 finds more than 15% of real decision cases flaky (pass 1 or 2 of 3), the share E001 assumed | 60% |
-| P6 | In E003, the control without the ledger loses or doubles at least one of four mid-build changes | 70% |
+| P6 | In E010, the control without the ledger loses or doubles at least one of four mid-build changes | 70% |
