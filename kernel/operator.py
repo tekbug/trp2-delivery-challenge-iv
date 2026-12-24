@@ -29,6 +29,7 @@ NAME, VERSION = "verge-operator", "0.1.0"
 EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
 EVIDENCE_TOKEN = re.compile(r"\s*[\[(]\s*EV-[A-Z0-9-]+\s*[\])]")
 _event = contextvars.ContextVar("event", default="")
+_registry: contextvars.ContextVar[Registry | None] = contextvars.ContextVar("registry", default=None)
 LOCAL = frozenset({"record_fact", "record_forecast", "wait", "delegate", "record_opt_out"})
 
 
@@ -313,8 +314,18 @@ class Operator:
         ctx.record("delivery.background", budget_s=self.budget_s)
         return Reply("accepted", f"{ctx.kind} is being worked on; its effects will show in the world")
 
+    @property
+    def reg(self) -> Registry:
+        """The registry this event started with. A promotion during an event takes effect at the next one, never between two
+        agent steps of the same event; tasks an event starts inherit its registry (contextvars copy on create_task)."""
+        return _registry.get() or self._reg
+
+    @reg.setter
+    def reg(self, value: Registry) -> None:
+        self._reg = value
+
     async def _finish(self, ctx: DeliveryContext, work: Callable) -> Reply:
-        token = _event.set(ctx.request_id)
+        token, snapshot = _event.set(ctx.request_id), _registry.set(self._reg)
         try:
             summary = await work(ctx)
         except BudgetExceeded as e:
@@ -322,6 +333,7 @@ class Operator:
             summary = f"stopped spending: {e}"
         finally:
             _event.reset(token)
+            _registry.reset(snapshot)
         tells = self._tells.pop(ctx.request_id, [])
         return Reply("handled", "; ".join([summary] + tells)[:2000])
 
@@ -362,8 +374,8 @@ class Operator:
         line = await self.improver(steps, self._stopped)
         self.store.record_step("improve", self.release, "improve.cycle", {"day": day, **{k: line.get(k) for k in ("cycle", "outcome", "agent", "cost_usd", "why")}})
         if line.get("outcome") == "promoted" and not self._stopped():
-            self.reg = load_registry(self.reg.root)  # the next event runs the new version (RULE-07: never after a stop)
-            self.release = "+".join(f"{a[0]}{v['version']}" for a, v in sorted(self.reg.agents.items()))
+            new = load_registry(self._reg.root)  # the next event runs the new version (RULE-07: never after a stop)
+            self.reg, self.release = new, "+".join(f"{a[0]}{v['version']}" for a, v in sorted(new.agents.items()))
 
     async def _on_tick(self, ctx: DeliveryContext) -> str:
         self._maybe_improve(ctx.virtual_now)

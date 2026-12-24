@@ -120,7 +120,7 @@ and finishes in the background, under the 60-second limit.
 | Eval cases | `kernel/improve/cases.py`, `evals/cases.jsonl` | 104 single decisions in 13 families, one right answer each, graded on fields; the kernel's own fill-ins (`fill_defaults`) are applied first, as live |
 | Gate | `kernel/improve/gate.py` | Zero-tolerance veto on RULE-01 to RULE-05, futility at 30 cases, paired permutation at α 0.0125 (E002), no harm on hidden variants |
 | Cycle | `kernel/improve/cycle.py` | Signals → dreaming (Sonnet 5.6) → proposer (Sonnet 5.6) → hidden variants (Gemini Helium) → gate (Luna) → promote or refuse, recorded in `releases/releases.jsonl` |
-| Per-day trigger | `kernel/operator.py` `_maybe_improve` | On a tick that starts a new simulated day, one background cycle if the day's trace has a signal; reloads the registry after a promotion; never after a stop |
+| Per-day trigger | `kernel/operator.py` `_maybe_improve` | On a tick that starts a new simulated day, one background cycle if the day's trace has a signal; reloads the registry after a promotion, which takes effect at the next event (an event keeps the registry it started with); never after a stop |
 
 The proposer never sees `var/holdout/` or the grader; the examiner never sees the proposer's candidate. Three families: Anthropic writes
 releases, OpenAI runs the agents, Google examines.

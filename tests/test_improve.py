@@ -87,3 +87,27 @@ def test_the_operator_starts_one_cycle_when_the_simulated_day_changes():
     # ticks fall on 4 and 8 January (and once more on the 8th, after the stop): one change of day, with the injection's refusal as signal
     assert days == ["2027-01-08T09:00:00Z"]
     assert [s["detail"]["outcome"] for s in r["steps"] if s["step"] == "improve.cycle"] == ["refused by the gate"]
+
+
+def test_a_promotion_during_an_event_takes_effect_at_the_next_event(monkeypatch):
+    import dataclasses
+
+    import kernel.operator as operator_mod
+    from twin.script import answer
+    from twin.week import run
+    loaded = []
+
+    def promoted(root):  # stands in for reading the promoted agent file: outreach becomes version 99
+        reg = registry.load(root)
+        loaded.append(root)
+        return dataclasses.replace(reg, agents={**reg.agents, "outreach": {**reg.agents["outreach"], "version": 99}})
+
+    async def improver(steps, stopped):
+        return {"cycle": "stub", "outcome": "promoted"}
+
+    monkeypatch.setattr(operator_mod, "load_registry", promoted)
+    r = asyncio.run(run(ScriptedModels(answer), Path(tempfile.mkdtemp()), improver=improver))
+    # the promotion lands during the day-change tick (e10), between its lead step and its outreach step
+    assert loaded
+    tick = [(s["detail"]["agent"], s["detail"]["agent_version"]) for s in r["steps"] if s["request_id"] == "e10" and s["step"] == "agent.step"]
+    assert tick == [("lead", 1), ("outreach", 1)]

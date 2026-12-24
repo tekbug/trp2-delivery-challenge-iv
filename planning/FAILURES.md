@@ -24,6 +24,7 @@ Proof is a check in `twin/week.py`, run scripted ($0, in `tests/test_kernel.py`)
 | F41 | An answer in a shape Sim Hours refuses (`output_schema`), which the contract's text does not show | `products` and `in_flight` are lists of ids, `memory_version` a string; `twin/operator-outputs.json` holds every mock answer to those shapes | Check contract passed 24 Dec; `outputs_in_simhours_shapes`; the old shapes are refused by the file |
 | F43 | An eval case contradicts itself, so the gate learns from our bug | Right and wrong answers graded per family before a run; one raw answer read per family under 30%; noise never adds contacts to an uncontacted prospect | E005 control; D26 |
 | F48 | An agent writes a price as a bare number and the policy crashes, losing the event's work | A bare number is checked as an amount against the live prices | Seen in E007's first attempt; `test_policy_rules_on_a_reply` (bare 1500 passes, bare 1080 is RULE-02) |
+| F50 | A promotion lands mid-event, so one event runs its lead step on the old agents and its next step on the new ones | Each event keeps the registry it started with (`Operator.reg`, a context variable set in `_finish`); a promotion takes effect at the next event | `test_a_promotion_during_an_event_takes_effect_at_the_next_event` failed before the fix (outreach ran version 99 after the lead ran 1) |
 
 ## Open
 
