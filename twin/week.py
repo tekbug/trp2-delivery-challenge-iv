@@ -58,11 +58,11 @@ def script() -> list[tuple[str, str, str, dict[str, Any]]]:
     ]
 
 
-async def run(models: Any, work: Path) -> dict[str, Any]:
+async def run(models: Any, work: Path, improver: Any = None) -> dict[str, Any]:
     market = MockMarket()
     store = OperatorStore(work / "operator.db", trace_path=work / "steps.jsonl")
     (work / "registries").mkdir(exist_ok=True)
-    op = Operator(store=store, registry=registry.load(), models=models, world_factory=lambda url, token: market, root=work)
+    op = Operator(store=store, registry=registry.load(), models=models, world_factory=lambda url, token: market, root=work, improver=improver)
     door = OperatorDoor(op)
     replies: list[dict[str, Any]] = []
     described = await door.call("describe", {})

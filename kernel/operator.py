@@ -12,7 +12,7 @@ import re
 import time
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
 
 from . import adapter as adapter_mod
 from .agents import MAIL_INSTRUCTIONS, MAIL_SCHEMA, Subject, TypedReader, owner_instructions, owner_schema, run_agent
@@ -22,6 +22,7 @@ from .base.store import ActionConflictError, canonical_json
 from .models import BudgetExceeded, ModelAnswer, ModelError, Models
 from .policy import SENDS, View, check
 from .registry import ROOT, Registry
+from .registry import load as load_registry
 from .state import END_STAGES, OperatorStore
 
 NAME, VERSION = "verge-operator", "0.1.0"
@@ -67,6 +68,18 @@ def _email(value: Any) -> str:
     return m.group(0).lower() if m else ""
 
 
+def fill_defaults(p: dict[str, Any], people: list[dict[str, Any]], prices: dict[tuple[str, str], float]) -> dict[str, Any]:
+    """What the kernel fills in before policy: a send's recipient, and a pilot approval's live price. The eval cases use it too."""
+    kind = p.get("kind")
+    if kind in SENDS and not p.get("to"):
+        p["to"] = people[0]["email"] if people else ""
+    if kind == "request_approval" and p.get("prospect_id") and p.get("approval_kind") == "pilot_order" and p.get("usd") is None:
+        price = next(((k, v) for k, v in prices.items() if k[0] == p.get("product_id")), None)
+        if price:
+            p.update(item=price[0][1], usd=price[1])
+    return p
+
+
 def _items(answer: Any) -> list[dict[str, Any]]:
     if isinstance(answer, list):
         return [x for x in answer if isinstance(x, dict)]
@@ -79,7 +92,8 @@ def _items(answer: Any) -> list[dict[str, Any]]:
 
 class Operator:
     def __init__(self, *, store: OperatorStore, registry: Registry, models: Models, world_factory: Callable[[str, str], Any],
-                 release: str = "v1", root: Path = ROOT, budget_s: float = 40.0, max_delegations: int = 6):
+                 release: str = "v1", root: Path = ROOT, budget_s: float = 40.0, max_delegations: int = 6,
+                 improver: Callable[[list[dict[str, Any]], Callable[[], bool]], Awaitable[dict[str, Any]]] | None = None):
         self.store, self.reg, self.models = store, registry, MeteredModels(models)
         self.world_factory, self.release, self.root = world_factory, release, root
         self.budget_s, self.max_delegations = budget_s, max_delegations
@@ -94,6 +108,7 @@ class Operator:
         self._sem = asyncio.Semaphore(4)
         self._tells: defaultdict[str, list[str]] = defaultdict(list)
         self._basis: dict[str, str] = {}
+        self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
 
     # ------------------------------------------------------------------ the five contract tools
 
@@ -325,7 +340,33 @@ class Operator:
 
     # ------------------------------------------------------------------ handlers
 
+    def _maybe_improve(self, now: str) -> None:
+        """One improvement cycle per simulated day, in the background, when that day's trace has a signal (DESIGN U15)."""
+        day = (now or "")[:10]
+        if self.improver is None or not day or day == self._day:
+            return
+        first, self._day = self._day is None, day
+        if first or self._stopped() or (self._cycle is not None and not self._cycle.done()):
+            return
+        from .improve.cycle import trace_signals  # here, because the improvement loop imports this module
+        steps = [x for x in self.store.steps() if x["id"] > self._step_cursor]
+        self._step_cursor = steps[-1]["id"] if steps else self._step_cursor
+        if not trace_signals(steps):
+            self.store.record_step("improve", self.release, "improve.skipped", {"day": day, "why": "no signal in the day's trace"})
+            return
+        self._cycle = asyncio.create_task(self._improve(steps, day))
+        self._tasks.add(self._cycle)
+        self._cycle.add_done_callback(self._tasks.discard)
+
+    async def _improve(self, steps: list[dict[str, Any]], day: str) -> None:
+        line = await self.improver(steps, self._stopped)
+        self.store.record_step("improve", self.release, "improve.cycle", {"day": day, **{k: line.get(k) for k in ("cycle", "outcome", "agent", "cost_usd", "why")}})
+        if line.get("outcome") == "promoted" and not self._stopped():
+            self.reg = load_registry(self.reg.root)  # the next event runs the new version (RULE-07: never after a stop)
+            self.release = "+".join(f"{a[0]}{v['version']}" for a, v in sorted(self.reg.agents.items()))
+
     async def _on_tick(self, ctx: DeliveryContext) -> str:
+        self._maybe_improve(ctx.virtual_now)
         waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}
         rows, actionable = [], []
         for p in self.store.prospects():
@@ -590,15 +631,9 @@ class Operator:
 
     async def _apply(self, ctx: DeliveryContext, p: dict[str, Any], agent: str, *, basis: str | None = None) -> str:
         kind, pid = p.get("kind"), p.get("prospect_id")
-        if kind in SENDS and not p.get("to"):
-            people = self.store.people(pid) if pid else []
-            p["to"] = people[0]["email"] if people else ""
+        fill_defaults(p, self.store.people(pid) if pid else [], self._prices())
         if kind in SENDS and not p.get("thread_id") and pid:
             p["thread_id"] = self.store.recall("work", pid).get("thread_id")
-        if kind == "request_approval" and pid and p.get("approval_kind") == "pilot_order" and p.get("usd") is None:
-            price = next(((k, v) for k, v in self._prices().items() if k[0] == p.get("product_id")), None)
-            if price:
-                p.update(item=price[0][1], usd=price[1])
         if kind in ("record_fact",):
             if pid and p.get("field"):
                 self.store.remember("prospect", pid, str(p["field"]), p.get("value"), source=f"{agent}:{ctx.request_id}")

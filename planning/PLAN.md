@@ -35,7 +35,7 @@ Cheap and tight. Every choice in [DESIGN.md](DESIGN.md) goes through the same fo
 | 7 | **Our market:** 30 prospects, the 5 who behave badly, the mail sandbox, the owner's script, the pilot stand-in | A whole simulated sales week runs on the mock | Thu |
 | 8 | **Evals:** from traces, rules, the market and each interim scenario, each run k times | Each version gets a pass^k per case, written by script | Fri |
 | 9 | **The graded market week** | Practice market first, then the graded run | Fri 06:00 to Sat 20:00 |
-| 10 | **Improvement:** forecasts scored; then the research agent and the gate (C9), only once 6 to 8 pass | A promoted version beats the old one on held-out cases, k times, and breaks no rule | Sat, if time allows |
+| 10 | **Improvement** (moved before the graded week by U15, built 25 Dec, U17): eval cases, gate, dreaming, proposer, examiner, one cycle per simulated day | A promoted version beats the old one on held-out cases, k times, and breaks no rule | Done 25 Dec: conversation v2 promoted, 70% → 96% on 88 cases, p = 0.00025 |
 | 11 | **Reports by script and the submission files** | `scripts/make_records.py --check` passes; every number has a file | Sat 20:00 |
 
 **If the operator contract is still not visible on Tuesday:** build to our own guess of it behind one adapter, and change only the adapter.
