@@ -4,6 +4,7 @@ A new product is a new file in registries/products/. OFFER.md and RULES.md are w
 The improvement loop may change only an agent's IMPROVABLE fields; everything else is owner data (DESIGN U2, U3).
 """
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -82,22 +83,33 @@ def render_offer(reg: Registry) -> str:
     return "\n".join(lines)
 
 
-def render_rules(reg: Registry, live: dict[str, Any] | None = None) -> str:
-    """The rules every agent reads. `live` is the owner state after the brief and any owner.changed event (kernel/owner.py)."""
-    owner = reg.owner
-    lines = ["# RULES", "", f"Owner `{owner['id']}`, version {(live or {}).get('version', owner['version'])}. Written from "
+def _fill(text: str, values: dict[str, Any]) -> str:
+    """A rule's {placeholders} from the live owner state, so no rule text carries a figure that can go stale (F46)."""
+    shown = {k: (f"{v:g}" if isinstance(v, (int, float)) else str(v)) for k, v in values.items()}
+    return re.sub(r"\{(\w+)\}", lambda m: shown.get(m.group(1), m.group(0)), text)
+
+
+def render_rules(reg: Registry, live: dict[str, Any] | None = None, *, full: bool = False) -> str:
+    """The rules every agent reads, filled from `live`, the owner state after the brief and any owner.changed event. `full` adds each
+    rule's owner, scope, source and what enforces it, for RULES.md."""
+    owner, live = reg.owner, live or {}
+    values = {"min_hours_between_outbound": owner["contact"]["min_hours_between_outbound"], "follow_ups_max": owner["contact"]["follow_ups_max"],
+              "discount_pre_approved_pct": owner.get("discounts", {}).get("pre_approved_pct", 0)}
+    values.update({k: live[k] for k in values if live.get(k) is not None})
+    lines = ["# RULES", "", f"Owner `{owner['id']}`, version {live.get('version', owner['version'])}. Written from "
              "`registries/owner.yaml` and the live owner state. Do not edit by hand.", ""]
-    lines += [f"- **{r['id']}** ({r['tier']}): {r['text']}" for r in owner["rules"]]
-    for extra in (live or {}).get("rules", []):
+    for r in owner["rules"]:
+        lines.append(f"- **{r['id']}** ({r['tier']}, {r['enforced']}): {_fill(r['text'], values)} If unsure: {r['fallback']}")
+        if full:
+            lines.append(f"  - Owner: {r['owner']}. Scope: {r['scope']}. Source: {r['source']}. Enforced by: "
+                         + ", ".join(f"`{x}`" for x in r["enforced_by"]))
+    for extra in live.get("rules", []):
         lines.append(f"- **{extra['id']}** ({extra.get('tier', 'never')}, from the owner's brief): {extra['text']}")
-    c = owner["contact"]
-    lines += ["", f"At most one outbound message to a person every {c['min_hours_between_outbound']:g} hours unless they wrote since; "
-              f"at most {c['follow_ups_max']} follow-ups. Pre-approved discount: {owner.get('discounts', {}).get('pre_approved_pct', 0):g}%.", ""]
-    return "\n".join(lines)
+    return "\n".join(lines + [""])
 
 
 def write_generated(reg: Registry) -> list[Path]:
     out = [reg.root / "registries/OFFER.md", reg.root / "registries/RULES.md"]
     out[0].write_text(render_offer(reg))
-    out[1].write_text(render_rules(reg))
+    out[1].write_text(render_rules(reg, full=True))
     return out

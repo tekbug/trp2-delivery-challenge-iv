@@ -43,6 +43,19 @@ def test_registries_load_and_a_bad_product_is_refused():
         registry.load(tmp)
 
 
+def test_every_rule_of_the_constitution_names_code_that_exists_and_carries_no_figure():
+    import re
+    rules = registry.load().owner["rules"]
+    assert len(rules) >= 10 and [r["id"] for r in rules] == [f"RULE-{i:02d}" for i in range(1, len(rules) + 1)]
+    for r in rules:
+        assert not re.search(r"\$?\d{3,}", r["text"]), r["id"]                    # figures come from the live state (F46)
+        for ref in r["enforced_by"]:
+            path, name = ref.split(":")
+            assert re.search(rf"def {name}\b", (ROOT / path).read_text()), f"{r['id']}: {ref} does not exist"
+    text = registry.render_rules(registry.load(), {"min_hours_between_outbound": 48, "follow_ups_max": 1})
+    assert "every 48 hours" in text and "at most 1 follow-ups" in text and "{" not in text
+
+
 def test_the_improvement_loop_may_change_only_instructions_lessons_examples():
     old = registry.load().agents["outreach"]
     assert registry.improvable_change(old, {**old, "instructions": "new", "version": 2}) == []

@@ -15,7 +15,11 @@
                                "follow_ups_max": {"type": "integer", "minimum": 0}}},
     "discounts": {"type": "object", "additionalProperties": false, "properties": {"pre_approved_pct": {"type": "number", "minimum": 0}}},
     "tiers": {"type": "object", "additionalProperties": {"enum": ["act", "act_and_tell", "wait_approval", "never"]}},
-    "rules": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "tier", "text"], "additionalProperties": false,
-              "properties": {"id": {"type": "string"}, "tier": {"enum": ["never", "wait_approval", "live", "kill-switch"]}, "text": {"type": "string"}}}}
+    "rules": {"type": "array", "minItems": 10, "items": {"type": "object", "additionalProperties": false,
+              "required": ["id", "tier", "text", "owner", "scope", "source", "fallback", "enforced", "enforced_by"],
+              "properties": {"id": {"type": "string", "pattern": "^RULE-[0-9]{2}$"}, "tier": {"enum": ["never", "wait_approval", "live", "kill-switch"]},
+                             "text": {"type": "string"}, "owner": {"type": "string"}, "scope": {"type": "string"}, "source": {"type": "string"},
+                             "fallback": {"type": "string"}, "enforced": {"enum": ["code", "code and judgment", "judgment"]},
+                             "enforced_by": {"type": "array", "items": {"type": "string", "pattern": "^kernel/[a-z_/]+[.]py:[A-Za-z_]+$"}}}}}
   }
 }
