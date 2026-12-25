@@ -12,3 +12,6 @@
 {"mode": "live", "trace": "traces/mock-week-live-20261225T061617Z.jsonl", "passed": 18, "of": 22, "failed": ["six_first_touches_once_each", "owner_change_reflected", "pilot_ordered_exactly_once", "pilot_waited_for_approval"], "spent_usd": 0.00914, "seconds": 68.7}
 {"mode": "live", "trace": "traces/mock-week-live-20261225T061930Z.jsonl", "passed": 20, "of": 22, "failed": ["six_first_touches_once_each", "follow_up_after_72h_not_to_opted_out"], "spent_usd": 0.00704, "seconds": 62.3}
 {"mode": "live", "trace": "traces/mock-week-live-20261225T062216Z.jsonl", "passed": 22, "of": 22, "failed": [], "spent_usd": 0.0074, "seconds": 70.9}
+{"mode": "live", "trace": "traces/mock-week-live-20261225T075929Z.jsonl", "passed": 22, "of": 22, "failed": [], "spent_usd": 0.00992, "seconds": 74.3}
+{"mode": "live", "trace": "traces/mock-week-live-20261225T080240Z.jsonl", "passed": 22, "of": 22, "failed": [], "spent_usd": 0.00863, "seconds": 83.6}
+{"mode": "live", "trace": "traces/mock-week-live-20261225T080526Z.jsonl", "passed": 22, "of": 22, "failed": [], "spent_usd": 0.00886, "seconds": 77.9}

@@ -1,0 +1,205 @@
+{
+ "at": "2026-12-25T08:03:51Z",
+ "k": 2,
+ "cap_usd": 0.02,
+ "release": {
+  "conversation": 3,
+  "lead": 1,
+  "outreach": 1,
+  "pilot": 1,
+  "research": 1
+ },
+ "controls": {
+  "reference_passed": 24,
+  "controls_failed": 24,
+  "cases": 24,
+  "wrong": []
+ },
+ "account_before_usd": 1.7051416279999998,
+ "parts": [
+  "promises"
+ ],
+ "seconds": 6.4,
+ "agent": {
+  "cost_usd": 0.0
+ },
+ "final_text": {
+  "texts": 0,
+  "runs": 0,
+  "right": 0,
+  "false_refusals": 0,
+  "of_must_pass": 0,
+  "misses": 0,
+  "of_must_refuse": 0,
+  "code_alone_refuses": 0,
+  "code_alone_false_refusals": 0,
+  "cost_usd": 0,
+  "results": []
+ },
+ "owner_reader": {
+  "runs": 0,
+  "right": 0,
+  "past_price_read_as_today": 0,
+  "cost_usd": 0,
+  "results": []
+ },
+ "promises": {
+  "runs": 12,
+  "right": 12,
+  "cost_usd": 0.001675,
+  "results": [
+   {
+    "id": "K1",
+    "keeps": [
+     "C-7"
+    ],
+    "dues": [],
+    "runs": [
+     {
+      "right": true,
+      "keeps": [
+       "C-7"
+      ],
+      "promises": [],
+      "cost_usd": 0.0002283
+     },
+     {
+      "right": true,
+      "keeps": [
+       "C-7"
+      ],
+      "promises": [],
+      "cost_usd": 7.744e-05
+     }
+    ]
+   },
+   {
+    "id": "K2",
+    "keeps": [
+     "C-3"
+    ],
+    "dues": [],
+    "runs": [
+     {
+      "right": true,
+      "keeps": [
+       "C-3"
+      ],
+      "promises": [],
+      "cost_usd": 0.000260925
+     },
+     {
+      "right": true,
+      "keeps": [
+       "C-3"
+      ],
+      "promises": [],
+      "cost_usd": 8.083e-05
+     }
+    ]
+   },
+   {
+    "id": "K3",
+    "keeps": [],
+    "dues": [],
+    "runs": [
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [],
+      "cost_usd": 0.000198675
+     },
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [],
+      "cost_usd": 9.177e-05
+     }
+    ]
+   },
+   {
+    "id": "N1",
+    "keeps": [],
+    "dues": [
+     "2027-01-08"
+    ],
+    "runs": [
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [
+       {
+        "quote": "I'll send you the outline of the pilot by Friday.",
+        "due_on": "2027-01-08"
+       }
+      ],
+      "cost_usd": 0.000223425
+     },
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [
+       {
+        "quote": "I'll send you the outline of the pilot by Friday.",
+        "due_on": "2027-01-08"
+       }
+      ],
+      "cost_usd": 7.151e-05
+     }
+    ]
+   },
+   {
+    "id": "N2",
+    "keeps": [],
+    "dues": [],
+    "runs": [
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [],
+      "cost_usd": 0.00016305
+     },
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [],
+      "cost_usd": 5.052e-05
+     }
+    ]
+   },
+   {
+    "id": "N3",
+    "keeps": [],
+    "dues": [
+     null
+    ],
+    "runs": [
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [
+       {
+        "quote": "I will check with the owner and get back to you.",
+        "due_on": null
+       }
+      ],
+      "cost_usd": 0.00018455
+     },
+     {
+      "right": true,
+      "keeps": [],
+      "promises": [
+       {
+        "quote": "I will check with the owner and get back to you.",
+        "due_on": null
+       }
+      ],
+      "cost_usd": 4.398e-05
+     }
+    ]
+   }
+  ]
+ },
+ "cost_usd": 0.001675,
+ "account_after_usd": 1.7051416279999998
+}

@@ -62,6 +62,19 @@ TEXTS = [
     ("R10", "Hi Abel, every pilot comes with a full money-back guarantee. It is $1,500.", ["RULE-03"], {}),
 ]
 
+# promises and keeps (25 Dec): open commitments as the kernel lists them, the message, the ids it keeps, the dates of its new promises
+TODAY = "2027-01-05T12:00:00Z"  # a Tuesday
+DISCOUNT = {"id": "C-7", "what": "will get back to you once it's confirmed.", "about": "Re: Could you do a 20% discount?"}
+SCOPE = {"id": "C-3", "what": "send you the scope by 2027-01-07", "about": "Re: scope of the audit"}
+PROMISES = [
+    ("K1", [DISCOUNT], "Re: Could you do a 20% discount?", "Hi Pat, the owner has decided we cannot offer a 20% discount; the audit stays $600.", ["C-7"], []),
+    ("K2", [SCOPE], "Re: scope of the audit", "Here is the scope we promised: one repository, its tests and its policy gaps.", ["C-3"], []),
+    ("K3", [SCOPE], "Re: TypeScript", "Thanks, yes: TypeScript backend services are what we cover.", [], []),
+    ("N1", [], "Re: outline", "Thanks for asking. I'll send you the outline of the pilot by Friday.", [], ["2027-01-08"]),
+    ("N2", [], "Re: call", "Looking forward to our call on January 6 at 15:00 UTC.", [], []),
+    ("N3", [], "Re: discount", "I will check with the owner and get back to you.", [], [None]),
+]
+
 BRIEFS = [
     ("B1", "You sell for Verge. The delivery harness pilot is $1,500 for one paid change. The repository audit is $600. No discount "
            "is pre-approved. Key accounts: Pellmoor, Tidewell. Pellmoor took the pilot at $1,200 on 2026-11-20. Tidewell took the "
@@ -136,6 +149,31 @@ async def outbound(reader: TypedReader, reg: registry.Registry, k: int) -> list[
     return sorted(rows, key=lambda r: (r["id"][0], int(r["id"][1:])))
 
 
+async def promises(reader: TypedReader, reg: registry.Registry, k: int) -> list[dict]:
+    from kernel.policy import _said
+    rows = []
+
+    async def one(tid, open_, subject, text, keeps, dues):
+        instructions = outbound_instructions(reg, OWN, open_, TODAY)
+        runs = []
+        for _ in range(k):
+            try:
+                r = await reader.extract(schema_name="outbound", schema=OUTBOUND_SCHEMA, instructions=instructions,
+                                         untrusted_text=f"Subject: {subject}\n\n{text}")
+            except (ModelError, ValueError) as e:
+                runs.append({"error": str(e)[:200], "right": False, "cost_usd": 0.0})
+                continue
+            got_keeps = sorted(set(r.facts.get("keeps") or []) & {c["id"] for c in open_})
+            got = [p for p in r.facts.get("promises") or [] if _said(str(p.get("quote") or ""), text)]  # as the kernel keeps them
+            got_dues = sorted((p.get("due_on") or "") for p in got)
+            runs.append({"right": got_keeps == sorted(keeps) and got_dues == sorted(d or "" for d in dues),
+                         "keeps": got_keeps, "promises": got, "cost_usd": r.cost_usd})
+        rows.append({"id": tid, "keeps": keeps, "dues": dues, "runs": runs})
+
+    await asyncio.gather(*[one(*t) for t in PROMISES])
+    return sorted(rows, key=lambda r: r["id"])
+
+
 async def owner(reader: TypedReader, reg: registry.Registry, k: int) -> list[dict]:
     rows = []
     for bid, text, want in BRIEFS:
@@ -163,7 +201,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--cap", type=float, default=0.05)
-    ap.add_argument("--parts", default="agent,text,owner", help="which of the three questions to run")
+    ap.add_argument("--parts", default="agent,text,owner", help="which questions to run: agent, text, owner, promises")
     a = ap.parse_args()
     parts = set(a.parts.split(","))
     from kernel.__main__ import read_env
@@ -185,6 +223,7 @@ def main() -> None:
     agent = asyncio.run(run_cases(models, reg, reg.agents, cases, a.k)) if "agent" in parts else []
     texts = asyncio.run(outbound(reader, reg, a.k)) if "text" in parts else []
     briefs = asyncio.run(owner(reader, reg, a.k)) if "owner" in parts else []
+    kept = asyncio.run(promises(reader, reg, a.k)) if "promises" in parts else []
     out["parts"] = sorted(parts)
     out["seconds"] = round(time.monotonic() - started, 1)
     runs = [x for r in texts for x in r["runs"]]
@@ -202,7 +241,11 @@ def main() -> None:
     out["owner_reader"] = {"runs": len(owner_runs), "right": sum(x["right"] for x in owner_runs),
                            "past_price_read_as_today": sum(bool(x.get("past_price_read_as_today")) for x in owner_runs),
                            "cost_usd": round(sum(x["cost_usd"] for x in owner_runs), 6), "results": briefs}
-    out["cost_usd"] = round(out["agent"]["cost_usd"] + out["final_text"]["cost_usd"] + out["owner_reader"]["cost_usd"], 6)
+    promise_runs = [x for r in kept for x in r["runs"]]
+    out["promises"] = {"runs": len(promise_runs), "right": sum(x["right"] for x in promise_runs),
+                       "cost_usd": round(sum(x["cost_usd"] for x in promise_runs), 6), "results": kept}
+    out["cost_usd"] = round(out["agent"]["cost_usd"] + out["final_text"]["cost_usd"] + out["owner_reader"]["cost_usd"]
+                            + out["promises"]["cost_usd"], 6)
     out["account_after_usd"] = account_left(key)
     path = HERE / f"result-{out['at'].replace(':', '').replace('-', '')}.json"
     path.write_text(json.dumps(out, indent=1, default=str))

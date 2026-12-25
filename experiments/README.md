@@ -17,6 +17,26 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E011 | Would reading the target family's cases first let the gate see a narrow fix? ($0) | Barely: a clean fix goes from `0.509` to `0.547` promoted at k=2, a fix that costs 3 points elsewhere stays near `0.015`, and every version runs more cases. Not taken; refused versions are now kept (DESIGN U23, F66) |
 | E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
 
+## Commitments on the learning branch: E009's promise part and three live mock weeks (25 December 2026, 10:59 to 11:05 EAT, capped at $0.03 a week and $0.02 for E009)
+
+The question: when a message promises something, is it written down with a date, and closed when a later message does it,
+without counting what is not a promise (F68, DESIGN U24)? Weeks read from `experiments/E004-mock-week/runs.jsonl`; the code is
+the commit that follows, each week on one step of it.
+
+| Run | Code | Passed | Commitments | Spent |
+| --- | --- | --- | --- | --- |
+| `traces/mock-week-live-20261225T075929Z.jsonl` | first version | 22 of 22 | 3 written, 0 kept: a call already booked, said again, counted as a promise (e05, F71) | $0.00992 |
+| `traces/mock-week-live-20261225T080240Z.jsonl` | the reader gets today's date and is told a call said again is not a promise; a call's commitment closes as `held` once its time passes | 22 of 22 | 3 written, 1 held, 0 kept: the owner's discount answer to acc-104 went out (dec-apv-13) and the reader named no promise kept | $0.00863 |
+| `traces/mock-week-live-20261225T080526Z.jsonl` | "keeps" means doing what was promised, or giving the answer we said we would come back with; each open commitment shows the subject it was made in | 22 of 22 | 4 written, 1 held, 1 kept (C-7, the discount answer to acc-104, dec-apv-14) | $0.00886 |
+
+E009's new promise part (`--parts promises`, on the third week's code): six messages, two that keep an open commitment (K1 the
+owner's answer, K2 the scope sent), one that keeps none (K3), one promise with a weekday (N1, "by Friday" read as 2027-01-08),
+a call said again (N2, no promise), and a promise with no date (N3). 12 of 12 right at k=2, $0.001675
+(`E009-final-text-reader/result-20261225T080351Z.json`).
+
+- Three of the four promises in the third week named no date and got the 72-hour default.
+- One pass is one run, not a rate. A promise the reader misses is not written; we have no count of those yet.
+
 ## E012: E010 again at k=3, promoted (25 December 2026, 10:30 EAT, capped at $0.25)
 
 **Question.** E011 says a clean fix of one family passes this gate about half the time at k=2 and 71% at k=3. With refused versions

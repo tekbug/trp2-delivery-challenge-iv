@@ -3,6 +3,16 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D35 ★ Checking an interview answer against the code found a memory that was read and never written.** We would have said
+the ledger remembers our promises: the lead agent's pipeline rows have had a `commitment_due` field since the kernel was written,
+and `due_commitments` reads them. Nothing ever wrote a commitment row, so that field was false on every row of every run (F68). We
+found it only because the question "how does your agent remember a call it promised on Tuesday?" made us follow one promise from
+the message to the tick. The test written for the fix then found a second gap: the tick skipped every prospect with a booked call,
+so even a written promise to that prospect could never show as due (F70). After the fix, the live mock week wrote four promises,
+kept one (the owner's answer on a discount, the promise "I'll check and get back to you") and closed the call's own as held, 22 of
+22 (`traces/mock-week-live-20261225T080526Z.jsonl`). *So:* for every field an agent reads, check that something writes it. A field
+read and never written looks like a feature in every review.
+
 **D34 ★ Three runs a case, and the same lesson got through; so did the side effect.** At k=2 the gate refused the cycle aimed at the price history line (E010); at k=3 the next cycle was promoted: 0.9063 to 0.9972 on all 121 cases, 14 wins to 1 loss, `p = 0.00075`, and `history_rose` went from 3 of 24 runs to 24 of 24 with every other public family unchanged. The mock week passed 22 of 22. And again the loop moved what no case checks: the new version answers an owner decision inside the 72-hour window 24 of 24 times, where v1 waited 21 of 24 (E007, E012). *So:* power is bought with runs per case, not with clever ordering (E011); and every promotion needs the side-effect checks we already have, run on the new version, before it can serve.
 
 **D33 ★ We blamed the gate; our own cheapest check said it was not the gate.** The cycle's proposer wrote the instruction we would have, and the gate refused it at its early stop, where only 2 of the 30 cases were the family the fix was for (E010). We said the gate could not see a narrow fix and built a change to read those cases first. A $0 simulation through the gate's own code said no; a fresh reviewer broke that simulation in 12 places, including our own record read wrong (11 failing runs, not cases); rebuilt and paired, reading the target first moves a clean fix from 0.509 to 0.547 promoted, changes nothing for a fix that costs 3 points elsewhere, and runs up to 60% more cases (E011). E010's 2 losses outside the target fit that second kind, and we could not tell, because the loop threw the refused version away. *So:* before changing a gate, run the cheapest check that can fail on your own diagnosis; and keep the losers, or a refusal teaches nothing.

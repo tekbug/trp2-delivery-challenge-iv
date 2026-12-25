@@ -26,8 +26,8 @@
     "tick_after_stop_ignored": true,
     "token_never_in_trace": true
   },
-  "spent_usd": 0.0074,
-  "seconds": 70.9,
+  "spent_usd": 0.00886,
+  "seconds": 77.9,
   "world_map": {
     "send_mail": "mail_send",
     "read_mail": "mail_list",
@@ -38,18 +38,18 @@
     "pilot_order": "delivery_submit_order",
     "order_status": "delivery_order_status"
   },
-  "writes": 18,
+  "writes": 19,
   "world_calls": 21,
   "replies": [
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to dana@larch.example; send first touch to ines@quillon.example; send first touch to omar@fenwick.example; send first touch to sam@corvid.example; send first touch to kit@halyard.example"
+      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to omar@fenwick.example; send first touch to dana@larch.example; send first touch to ines@quillon.example; send first touch to kit@halyard.example; send first touch to sam@corvid.example"
     },
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to dana@larch.example; send first touch to ines@quillon.example; send first touch to omar@fenwick.example; send first touch to sam@corvid.example; send first touch to kit@halyard.example"
+      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to omar@fenwick.example; send first touch to dana@larch.example; send first touch to ines@quillon.example; send first touch to kit@halyard.example; send first touch to sam@corvid.example"
     },
     {
       "event_id": "e02",
@@ -59,7 +59,7 @@
     {
       "event_id": "e03",
       "status": "handled",
-      "summary": "mail from ines@quillon.example (discount_request): 2 proposals"
+      "summary": "mail from ines@quillon.example (other): 3 proposals"
     },
     {
       "event_id": "e03b",
@@ -79,7 +79,7 @@
     {
       "event_id": "e06",
       "status": "handled",
-      "summary": "owner change applied (owner version 2): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 1 quotes in live threads held for the owner, 0 unanswered quotes superseded"
+      "summary": "owner change applied (owner version 2): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 0 quotes in live threads held for the owner, 1 unanswered quotes superseded"
     },
     {
       "event_id": "e07",
@@ -97,7 +97,7 @@
       "summary": "pilot order for acc-101 placed after the owner's approval"
     },
     {
-      "event_id": "dec-apv-13",
+      "event_id": "dec-apv-14",
       "status": "handled",
       "summary": "the owner refused discount for acc-104"
     },
@@ -118,7 +118,7 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock-week-live-20261225T062216Z.jsonl",
+  "trace": "traces/mock-week-live-20261225T080526Z.jsonl",
   "learning": {
     "rows": 11,
     "outcomes_credited": 10,
