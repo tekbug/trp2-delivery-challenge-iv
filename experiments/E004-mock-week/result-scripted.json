@@ -119,5 +119,14 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock-week-scripted-20261224T203503Z.jsonl"
+  "trace": "traces/mock-week-scripted-20261225T052612Z.jsonl",
+  "learning": {
+    "rows": 9,
+    "outcomes_credited": 10,
+    "weakest": {
+      "2027-01-04": "conversation",
+      "2027-01-05": "conversation",
+      "2027-01-08": "no signal"
+    }
+  }
 }

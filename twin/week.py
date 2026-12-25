@@ -191,6 +191,8 @@ def main() -> None:
     trace.parent.mkdir(exist_ok=True)
     trace.write_text("\n".join(json.dumps(s, default=str) for s in r["steps"]) + "\n")
     out["trace"] = str(trace.relative_to(ROOT))
+    from kernel import learning  # the daily learning record of this run, beside its result (proposal v3, Part B step 1)
+    out["learning"] = learning.write(r["store"].db, ROOT / "experiments" / "E004-mock-week" / f"learning-{out['mode']}")
     result = ROOT / "experiments" / "E004-mock-week" / f"result-{out['mode']}.json"
     result.parent.mkdir(parents=True, exist_ok=True)
     result.write_text(json.dumps(out, indent=2) + "\n")

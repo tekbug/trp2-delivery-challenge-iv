@@ -23,6 +23,10 @@ Money: $2.09 on the account before Part A (DESIGN U19); Part A spent $0.01501 on
 | More OpenRouter credit if the week needs it: $2.75 before E003, $0.34 spent since; serving is capped at $2 a run (`RUN_BUDGET_USD=2` in `.env`), improvement at $10 for the week | The graded run and the improvement cycles |
 | Let graders open `delivery-challenge-iii` (`cb7b5f8`) | Final repo evidence links for Product #1 |
 
+## Part B on branch `learning` (worktree `var/learning`, 25 December 2026)
+
+- **Step 1 done:** outcomes kept as changes of state, credited to the work before them, forecasts scored, a daily record per agent (`kernel/learning.py`, DESIGN U20, D29); 31 tests; $0. Next: step 2, rules as a constitution with the price rule, claims read on the final text, cases on both sides (about $0.03).
+
 ## Completed (25 December 2026, Part A)
 
 - **A1** one store per run (F55); **A2** the owner's yes to an old quote carries product, item and price (F56); **A3** opt-outs recorded by plain words when no model can be called (F57); **A4** the owner withdraws or replaces own rules by id, coded rules stay (F58); **A5** prices caught as $, USD or dollars, and the send-time check reads what is sent (F59); **A6** improvement cycles off unless `IMPROVE_PER_DAY=1`, the start logs wallet and agent versions; **A7** serving frozen at a tag.

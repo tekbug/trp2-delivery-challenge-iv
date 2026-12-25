@@ -3,6 +3,8 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D29 The agent that earns the most is also the one to fix first.** We expected the learning record to split the agents into earners and laggards. On the scripted mock week, the conversation agent earns the most credit (a booked call, the pilot order and the owner's yes, 10 of the 16.5 points) and is still the weakest link on both busy days: it is the only agent the policy refused (the injected $1,080 reply) and the only one blamed by the owner (a refused discount ask) (`experiments/E004-mock-week/learning-scripted/daily.md`). A first version also credited the pilot order to nobody: the owner's yes and the order arrive in one event, and the yes had already taken the chain of work. *So:* credit and blame must be read together, per agent, and the next cycle's target is the agent whose mistakes repeat, not the one that earns least.
+
 **D28 ★ The loop's one lesson cites evidence that does not prove it.** Lesson L-1 in conversation v2 says to request approval only for
 a distinct decision, "never as a repeat or a substitute for an answer you can give now". It cites trace events 68, 69, 73, 105, 106,
 114 and 115 of the live mock week. Those are three approvals, and all three were right: a claimed 40% discount with a new address

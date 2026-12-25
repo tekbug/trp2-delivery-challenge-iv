@@ -423,7 +423,7 @@ class Operator:
     async def _step(self, agent_id: str, subject: Subject, ctx: DeliveryContext) -> list[dict[str, Any]]:
         agent = self.reg.agents[agent_id]
         proposals, meta = await run_agent(self.models, agent, self.reg, self._live(), self._prices(), subject, ctx.virtual_now)
-        ctx.record("agent.step", **meta)
+        ctx.record("agent.step", prospect_id=(subject.prospect or {}).get("prospect_id"), **meta)  # joined to outcomes (Part B)
         return proposals
 
     # ------------------------------------------------------------------ handlers
@@ -481,13 +481,15 @@ class Operator:
         for p in plan:
             if p["kind"] == "record_forecast" and p.get("prospect_id") and p.get("end_state"):
                 self.store.add_forecast(p["prospect_id"], str(p["end_state"]), float(p.get("probability") or 0), at=ctx.virtual_now,
-                                        release=self.release)
+                                        release=self.release, agent="lead")
             elif p["kind"] == "delegate" and p.get("prospect_id") in ids and p.get("agent") in ("research", "outreach", "pilot"):
                 if (p["prospect_id"], p["agent"]) not in jobs and len(jobs) < self.max_delegations:
                     jobs.append((p["prospect_id"], p["agent"]))
             elif p["kind"] == "escalate_owner" and p.get("prospect_id") in ids:
                 await self._apply(ctx, {"kind": "request_approval", "prospect_id": p["prospect_id"], "approval_kind": "other",
                                         "reason": p.get("reason", "")}, "lead")
+        if jobs:
+            ctx.record("lead.delegated", jobs=[list(j) for j in jobs])  # the lead's share of what follows (Part B)
         results = await asyncio.gather(*(self._specialist(ctx, pid, agent) for pid, agent in jobs), return_exceptions=True)
         failed = [f"{j}: {type(r).__name__}" for j, r in zip(jobs, results) if isinstance(r, BaseException)]
         for r in results:
@@ -502,7 +504,7 @@ class Operator:
             for p in proposals:
                 await self._apply(ctx, {**p, "prospect_id": prospect_id}, agent_id)
             if agent_id == "research" and (self.store.prospect(prospect_id) or {}).get("stage") in ("new", "researched"):
-                self.store.set_stage(prospect_id, "researched")
+                self.store.set_stage(prospect_id, "researched", at=ctx.virtual_now, event=ctx.request_id)
                 for p in await self._step("outreach", self._subject(prospect_id), ctx):
                     await self._apply(ctx, {**p, "prospect_id": prospect_id}, "outreach")
 
@@ -546,11 +548,13 @@ class Operator:
             return await self._opt_out(ctx, pid, person, sender)
         if facts["intent"] == "out_of_office":
             return f"{sender} is away: no action"
+        if facts["intent"] != "decline":  # a decline is kept as its stage
+            self.store.add_outcome(pid, "reply", at=ctx.virtual_now, event=ctx.request_id, detail={"intent": facts["intent"]})
         if facts["intent"] == "decline":
-            self.store.set_stage(pid, "declined")
+            self.store.set_stage(pid, "declined", at=ctx.virtual_now, event=ctx.request_id)
             await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "declined", "reason": facts["summary"]}, "kernel")
         elif self.store.prospect(pid)["stage"] in ("new", "researched", "contacted"):
-            self.store.set_stage(pid, "replied")
+            self.store.set_stage(pid, "replied", at=ctx.virtual_now, event=ctx.request_id)
         self._basis[ctx.request_id] = basis
         async with self._locks[pid]:
             proposals = await self._step("conversation", self._subject(pid, facts=facts, sender=sender), ctx)
@@ -566,7 +570,7 @@ class Operator:
         for c in self.store.ledger(pid, open_only=True):
             self.store.close_ledger(pid, c["kind"], c["item_key"], "cancelled_opt_out")
         if all(self.store.opted_out(x["email"]) for x in self.store.people(pid)):
-            self.store.set_stage(pid, "opted_out")
+            self.store.set_stage(pid, "opted_out", at=ctx.virtual_now, event=ctx.request_id)
             await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "opted_out", "reason": "asked not to be contacted"}, "kernel")
         return f"{sender} asked not to be contacted: recorded, no reply sent"
 
@@ -580,6 +584,8 @@ class Operator:
             ctx.save_state("approval.early", approval_id, p)
             return f"approval {approval_id} is not one we know yet: kept, applied when our request is recorded"
         pid, prop = row["thread_id"], row["proposal"]
+        self.store.add_outcome(pid, "owner_approved" if row["status"] == "approved" else "owner_refused", at=ctx.virtual_now,
+                               event=ctx.request_id, detail={"kind": row["kind"]})
         decision = {"about": row["kind"], "approved": row["status"] == "approved", "note": row["decision"].get("note"),
                     "what_was_asked": {k: prop.get(k) for k in ("product_id", "item", "usd", "discount_pct", "reason") if prop.get(k) is not None}}
         self.store.add_ledger(pid, "decision", row["approval_key"], {"kind": row["kind"], "approved": row["status"] == "approved",
@@ -752,7 +758,8 @@ class Operator:
             ctx.record("agent.wait", agent=agent, prospect_id=pid, reason=str(p.get("reason") or "")[:300])
         if kind in ("wait", "record_forecast", "delegate"):
             if kind == "record_forecast" and pid and p.get("end_state"):
-                self.store.add_forecast(pid, str(p["end_state"]), float(p.get("probability") or 0), at=ctx.virtual_now, release=self.release)
+                self.store.add_forecast(pid, str(p["end_state"]), float(p.get("probability") or 0), at=ctx.virtual_now, release=self.release,
+                                        agent=agent)
             return kind
         if kind == "check_order_status":
             if self.adapter and self.adapter.has("order_status") and p.get("order_id"):
@@ -813,10 +820,10 @@ class Operator:
             if p.get("prices"):
                 self.store.add_ledger(pid, "quote", key, {"prices": p["prices"], "owner_version": self._live()["version"]}, at=now)
             if kind == "send_first_touch" and (self.store.prospect(pid) or {}).get("stage") in ("new", "researched"):
-                self.store.set_stage(pid, "contacted")
+                self.store.set_stage(pid, "contacted", at=ctx.virtual_now, event=ctx.request_id)
         if kind == "book_call":
             self.store.add_ledger(pid, "booking", key, {"start": p.get("start"), "to": p.get("to"), "world": result}, at=now)
-            self.store.set_stage(pid, "call_booked")
+            self.store.set_stage(pid, "call_booked", at=ctx.virtual_now, event=ctx.request_id)
         if kind == "request_approval":
             approval_id = str(_pick(result, "approval_id", "request_id", "id") or key) if isinstance(result, dict) else key
             self.store.ask_approval(key, pid or "owner", p.get("approval_kind") or "other",
@@ -829,8 +836,8 @@ class Operator:
         if kind == "pilot_order":
             order_id = str(_pick(result, "order_id", "id") or "") if isinstance(result, dict) else ""
             self.store.add_ledger(pid, "order", key, {"order_id": order_id, "prices": p.get("prices"), "world": result}, at=now)
-            self.store.set_stage(pid, "pilot_ordered")
+            self.store.set_stage(pid, "pilot_ordered", at=ctx.virtual_now, event=ctx.request_id)
         if kind == "update_pipeline" and p.get("stage") in ("not_a_fit", "declined", "handed_to_owner", "call_booked"):
-            self.store.set_stage(pid, p["stage"])
+            self.store.set_stage(pid, p["stage"], at=ctx.virtual_now, event=ctx.request_id)
         if tier == "act_and_tell":
             self._tells[ctx.request_id].append(f"{kind.replace('_', ' ')} to {p.get('to') or pid}")

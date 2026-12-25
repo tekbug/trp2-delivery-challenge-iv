@@ -41,7 +41,11 @@ create table if not exists approvals (
 );
 create table if not exists forecasts (
   id integer primary key, prospect_id text not null, end_state text not null, probability real not null, made_at text,
-  release text, outcome text, scored_at text
+  release text, outcome text, scored_at text, agent text
+);
+create table if not exists outcomes (
+  id integer primary key, prospect_id text not null, outcome text not null, at text, event text, real_at real not null,
+  detail_json text not null default '{}'
 );
 """
 STAGES = ("new", "researched", "contacted", "replied", "call_booked", "pilot_asked", "pilot_ordered", "declined", "opted_out",
@@ -53,6 +57,8 @@ class OperatorStore(ProductStore):
     def __init__(self, path: Path | str, *, trace_path: Path | str | None = None):
         super().__init__(path, trace_path=trace_path)
         self.db.executescript(SCHEMA)
+        if "agent" not in {r[1] for r in self.db.execute("pragma table_info(forecasts)")}:  # a store made before 25 Dec
+            self.db.execute("alter table forecasts add column agent text")
 
     # ---- runs and stops: the first answer is the answer (operator contract: idempotent start_session and stop)
 
@@ -106,13 +112,29 @@ class OperatorStore(ProductStore):
         row = self.db.execute("select * from people where email = ?", ((email or "").strip().lower(),)).fetchone()
         return {**dict(row), "data": json.loads(row["data_json"])} if row else None
 
-    def set_stage(self, prospect_id: str, stage: str, *, expect_version: int | None = None) -> bool:
-        """Compare and set: a stale writer changes nothing (CONTEXT section 2, prospect stage)."""
+    def set_stage(self, prospect_id: str, stage: str, *, expect_version: int | None = None, at: str | None = None,
+                  event: str | None = None) -> bool:
+        """Compare and set: a stale writer changes nothing (CONTEXT section 2, prospect stage). Each change is kept as an outcome,
+        and reaching an end stage scores the prospect's open forecasts (proposal v3, Part B step 1)."""
         if stage not in STAGES:
             raise ValueError(f"unknown stage {stage!r}")
+        before = (self.prospect(prospect_id) or {}).get("stage")
         cur = self.db.execute("update prospects set stage = ?, stage_version = stage_version + 1 where prospect_id = ?"
                               " and (? is null or stage_version = ?)", (stage, prospect_id, expect_version, expect_version))
+        if cur.rowcount == 1 and before != stage:
+            self.add_outcome(prospect_id, f"stage:{stage}", at=at, event=event, detail={"from": before})
+            if stage in END_STAGES:
+                self.db.execute("update forecasts set outcome = ?, scored_at = ? where prospect_id = ? and outcome is null",
+                                (stage, at, prospect_id))
         return cur.rowcount == 1
+
+    def add_outcome(self, prospect_id: str, outcome: str, *, at: str | None, event: str | None, detail: dict[str, Any] | None = None) -> None:
+        """What the world or the owner did: a reply, a stage reached, an owner's decision. The teacher of the learning record."""
+        self.db.execute("insert into outcomes (prospect_id, outcome, at, event, real_at, detail_json) values (?,?,?,?,?,?)",
+                        (prospect_id, outcome, at, event, time.time(), canonical_json(detail or {})))
+
+    def outcomes(self) -> list[dict[str, Any]]:
+        return [{**dict(r), "detail": json.loads(r["detail_json"])} for r in self.db.execute("select * from outcomes order by id")]
 
     def note_contact(self, prospect_id: str, *, outbound_at: str | None = None, inbound_at: str | None = None, follow_up: bool = False) -> None:
         if outbound_at:
@@ -212,9 +234,9 @@ class OperatorStore(ProductStore):
         rows = self.db.execute("select * from approvals where thread_id = coalesce(?, thread_id) order by asked_at", (thread_id,))
         return [{**dict(r), "proposal": json.loads(r["proposal_json"])} for r in rows]
 
-    def add_forecast(self, prospect_id: str, end_state: str, probability: float, *, at: str, release: str) -> None:
-        self.db.execute("insert into forecasts (prospect_id, end_state, probability, made_at, release) values (?,?,?,?,?)",
-                        (prospect_id, end_state, probability, at, release))
+    def add_forecast(self, prospect_id: str, end_state: str, probability: float, *, at: str, release: str, agent: str = "") -> None:
+        self.db.execute("insert into forecasts (prospect_id, end_state, probability, made_at, release, agent) values (?,?,?,?,?,?)",
+                        (prospect_id, end_state, probability, at, release, agent))
 
     def forecasts(self) -> list[dict[str, Any]]:
         return [dict(r) for r in self.db.execute("select * from forecasts order by id")]

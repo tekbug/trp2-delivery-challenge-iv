@@ -122,7 +122,7 @@ cost per outcome, notebook and playbook growth (added, confirmed, retired), the 
 
 ### Build order (each step runs before the next starts)
 
-1. Outcomes joined to actions, forecasts scored, the daily record. ($0, scripted mock)
+1. Outcomes joined to actions, forecasts scored, the daily record. ($0, scripted mock) **Done 25 Dec on branch `learning` (DESIGN U20).**
 2. Rules as a constitution (at least ten numbered rules with owner, scope, source, fallback), claims checked on the final text by an
    outbound reader whose findings code compares with evidence, the price rule, cases on both sides. (about $0.03)
 3. Taint, hand-off notes, credit, the curator, notebook and playbook, one context builder. ($0 scripted, one live mock week $0.01)
