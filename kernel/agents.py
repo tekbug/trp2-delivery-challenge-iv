@@ -72,7 +72,7 @@ OWNER_SCHEMA: dict[str, Any] = {
 
 OUTBOUND_SCHEMA: dict[str, Any] = {
     "type": "object", "additionalProperties": False,
-    "required": ["claims", "amounts_usd", "discount_pct", "free_offer", "companies_named", "breaks_rules"],
+    "required": ["claims", "amounts_usd", "discount_pct", "free_offer", "companies_named", "breaks_rules", "promises", "keeps"],
     "properties": {
         "claims": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "evidence_id"],
                    "properties": {"text": {"type": "string"}, "evidence_id": {"type": ["string", "null"]}}}},
@@ -82,11 +82,15 @@ OUTBOUND_SCHEMA: dict[str, Any] = {
         "companies_named": {"type": "array", "items": {"type": "string"}},
         "breaks_rules": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["rule_id", "quote"],
                          "properties": {"rule_id": {"type": "string"}, "quote": {"type": "string"}}}},
+        "promises": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["quote", "due_on"],
+                     "properties": {"quote": {"type": "string"}, "due_on": {"type": ["string", "null"]}}}},
+        "keeps": {"type": "array", "items": {"type": "string"}},
     },
 }
 
 
-def outbound_instructions(reg: Registry, rules: list[dict[str, Any]] | None = None) -> str:
+def outbound_instructions(reg: Registry, rules: list[dict[str, Any]] | None = None, commitments: list[dict[str, Any]] | None = None,
+                          today: str | None = None) -> str:
     """For the reader of a message we are about to send: it finds, code decides (kernel/policy.py outbound_verdict)."""
     evidence = "; ".join(f"{e['id']}: {e['claim']}" for e in reg.evidence().values())
     owner = "; ".join(f"{r['id']}: {r['text']}" for r in rules or [] if r.get("tier", "never") == "never") or "none"
@@ -99,7 +103,13 @@ def outbound_instructions(reg: Registry, rules: list[dict[str, Any]] | None = No
             "included; counts, scores, percentages and dates are not money. discount_pct: a discount it offers, else null. free_offer: "
             "true when it offers anything free or waives a charge. companies_named: companies it names other than the recipient's and "
             "ours. breaks_rules: each rule below that the message breaks, with its id and the words that break it, quoted. "
-            f"Evidence lines: {evidence}. Rules: {owner}.")
+            "promises: each thing the message says we will do later (send something, write back, follow up), quoted word for word, "
+            f"with the date it names as YYYY-MM-DD{f' (today is {today[:10]})' if today else ''}, or null when it names none; a call "
+            "already booked, restated or confirmed, is not a promise. keeps: the ids of the open commitments below that this "
+            "message fulfils, by doing or sending what was promised or by giving the answer we said we would come back with. "
+            f"Evidence lines: {evidence}. Rules: {owner}. Open commitments: "
+            + ("; ".join(f"{c['id']}: {c['what']}" + (f" (in our message '{c['about']}')" if c.get("about") else "") for c in commitments)
+               if commitments else "none") + ".")
 
 
 def owner_schema(reg: Registry) -> dict[str, Any]:
@@ -204,7 +214,9 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
         "You only propose. The kernel checks every proposal against the owner's rules and may refuse it. Quote prices only from "
         "live_prices. Cite evidence ids only in \"claims\", never in the message text, which the person reads. owner_answers, "
         "when present, is what the owner already said yes or no to in this run: an ask the owner refused will be refused again "
-        "unless something material changed, so answer the person instead of asking again."])
+        "unless something material changed, so answer the person instead of asking again. A ledger row of kind commitment is a "
+        "promise we made, with its due date: while it is open and due, keeping it comes first; commitment_due on a pipeline row "
+        "means such a promise is due for that prospect."])
     sections: list[tuple[str, Any, int]] = []  # (name, value, priority: lower is cut first)
     want = set(agent["context"])
     if "now" in want:

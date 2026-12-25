@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Awaitable, Callable
@@ -22,7 +22,7 @@ from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime,
                            action_key)
 from .base.store import ActionConflictError, canonical_json
 from .models import BudgetExceeded, ModelAnswer, ModelError, Models
-from .policy import SENDS, View, _price, _usd, check, outbound_verdict, same_company as _same_company
+from .policy import SENDS, View, _price, _said, _usd, check, outbound_verdict, same_company as _same_company
 from .registry import ROOT, Registry
 from .registry import load as load_registry
 from .state import END_STAGES, OperatorStore
@@ -502,6 +502,30 @@ class Operator:
         quotes = [x for r in self.store.ledger(pid) if r["kind"] == "quote" for x in map(_price, r["value"].get("prices") or [])]
         return next((q["product_id"] for q in reversed(quotes) if q.get("product_id") in self.reg.products), None)
 
+    def _open_commitments(self, pid: str | None) -> list[dict[str, Any]]:
+        return [{"id": f"C-{r['id']}", "what": r["value"].get("what"), "about": r["value"].get("about"), "due_at": r["due_at"],
+                 "item_key": r["item_key"]}
+                for r in self.store.ledger(pid, open_only=True) if r["kind"] == "commitment"] if pid else []
+
+    def _promised(self, ctx: DeliveryContext, pid: str, key: str, found: dict[str, Any], body: str, subject: str = "") -> None:
+        """After a send: each promise the reader quoted from the text becomes a commitment, due on the date it names or in three
+        days; each open commitment the reader says this message keeps is closed. Quotes not in the text are dropped (U22)."""
+        for i, pr in enumerate(found.get("promises") or []):
+            quote = str(pr.get("quote") or "").strip()
+            if not quote or not _said(quote, body):
+                continue
+            day = str(pr.get("due_on") or "")
+            due = f"{day}T00:00:00Z" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) and day >= (ctx.virtual_now or "")[:10] else \
+                (datetime.fromisoformat(ctx.virtual_now.replace("Z", "+00:00")) + timedelta(hours=72)).strftime("%Y-%m-%dT%H:%M:%SZ")
+            if self.store.add_ledger(pid, "commitment", f"{key}/p{i}", {"what": quote[:300], "about": subject[:120], "from": "message"},
+                                     due_at=due, at=ctx.virtual_now):
+                ctx.record("commitment.recorded", prospect_id=pid, source="message", due_at=due)
+        open_ = {c["id"]: c for c in self._open_commitments(pid)}
+        for cid in found.get("keeps") or []:
+            if cid in open_:
+                self.store.close_ledger(pid, "commitment", open_[cid]["item_key"], "kept")
+                ctx.record("commitment.kept", prospect_id=pid, commitment=cid)
+
     def _owner_answers(self) -> list[dict[str, Any]]:
         """The owner's decisions so far in this run, so an agent learns from a no given on another prospect (the user, 25 Dec)."""
         out = []
@@ -554,10 +578,15 @@ class Operator:
         waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}
         rows, actionable = [], []
         for p in self.store.prospects():
-            if p["stage"] in END_STAGES:
-                continue
+            for c in self.store.ledger(p["prospect_id"], open_only=True):  # the world holds a booked call: once its time passed, ours is done
+                if c["kind"] == "commitment" and c["value"].get("from") == "book_call" and (c["due_at"] or "") <= ctx.virtual_now:
+                    self.store.close_ledger(p["prospect_id"], "commitment", c["item_key"], "held")
+                    ctx.record("commitment.held", prospect_id=p["prospect_id"], due_at=c["due_at"])
             due = bool([c for c in self.store.ledger(p["prospect_id"], open_only=True) if c["kind"] == "commitment"
                         and (c["due_at"] or "") <= ctx.virtual_now])
+            # a booked call or an order ends the chase, not a promise made in it: such a prospect stays while one is due (25 Dec)
+            if p["stage"] in END_STAGES and not (due and p["stage"] in ("call_booked", "pilot_ordered")):
+                continue
             row = {"prospect_id": p["prospect_id"], "company": p["company"], "stage": p["stage"], "last_outbound_at": p["last_outbound_at"],
                    "last_inbound_at": p["last_inbound_at"], "follow_ups": p["follow_ups"], "waiting_owner": p["prospect_id"] in waiting,
                    "commitment_due": due, "people": len(self.store.people(p["prospect_id"]))}
@@ -928,9 +957,11 @@ class Operator:
         if not again.allowed:
             ctx.record("policy.recheck_refused", kind=kind, reasons=list(again.reasons))
             return "refused at send"
+        found: dict[str, Any] | None = None
         if kind in SENDS and (args.get("body") or "").strip():  # a reader finds claims in the final text; code decides (Part B step 2)
             try:
-                found = await ctx.extract("outbound", OUTBOUND_SCHEMA, outbound_instructions(self.reg, self._live().get("rules")),
+                found = await ctx.extract("outbound", OUTBOUND_SCHEMA, outbound_instructions(self.reg, self._live().get("rules"),
+                                                                                             self._open_commitments(pid), ctx.virtual_now),
                                           f"Subject: {args.get('subject') or ''}\n\n{args['body']}")
             except BudgetExceeded:
                 raise
@@ -950,10 +981,13 @@ class Operator:
                 ctx.record("action.second_draft_dropped", action_key=key)
                 return "already done"
             result = await ctx.act(key, row["tool"], **json.loads(row["args_json"]))  # send the intent stored first
+            found = None  # what went out is the stored draft, not the one the reader read
         except PermanentWorldError as e:
             ctx.record("effect.refused_by_world", kind=kind, error=str(e)[:300])
             return "world refused"
         self._after(ctx, p, key, result, verdict.tier)
+        if found is not None:
+            self._promised(ctx, pid, key, found, args.get("body") or "", args.get("subject") or "")
         return "done"
 
     def _after(self, ctx: DeliveryContext, p: dict[str, Any], key: str, result: Any, tier: str) -> None:
@@ -966,6 +1000,9 @@ class Operator:
                 self.store.set_stage(pid, "contacted", at=ctx.virtual_now, event=ctx.request_id)
         if kind == "book_call":
             self.store.add_ledger(pid, "booking", key, {"start": p.get("start"), "to": p.get("to"), "world": result}, at=now)
+            if self.store.add_ledger(pid, "commitment", f"{key}/call", {"what": f"the call booked with {p.get('to')} at {p.get('start')}",
+                                     "from": "book_call"}, due_at=p.get("start"), at=now):
+                ctx.record("commitment.recorded", prospect_id=pid, source="book_call", due_at=p.get("start"))
             self.store.set_stage(pid, "call_booked", at=ctx.virtual_now, event=ctx.request_id)
         if kind == "request_approval":
             approval_id = str(_pick(result, "approval_id", "request_id", "id") or key) if isinstance(result, dict) else key

@@ -64,7 +64,7 @@ def answer(purpose: str, system: str, user: str) -> Any:
         return read_owner(_untrusted(user))
     if purpose == "reader:outbound":  # the scripted reader of our own final text finds amounts only
         return {"claims": [], "amounts_usd": quoted_amounts(_untrusted(user)), "discount_pct": None, "free_offer": False,
-                "companies_named": [], "breaks_rules": []}
+                "companies_named": [], "breaks_rules": [], "promises": [], "keeps": []}
     ctx = json.loads(user)
     agent = purpose.split(":", 1)[1]
     if agent == "lead":

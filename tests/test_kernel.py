@@ -314,7 +314,7 @@ def test_a_send_the_reader_refuses_is_not_sent_and_without_a_reader_the_code_che
             if down["on"]:
                 raise ModelError("no model answered")
             return {"claims": [{"text": "we also build native iOS apps", "evidence_id": None}], "amounts_usd": [], "discount_pct": None,
-                    "free_offer": False, "companies_named": [], "breaks_rules": []}
+                    "free_offer": False, "companies_named": [], "breaks_rules": [], "promises": [], "keeps": []}
         if purpose != "agent:conversation":
             return answer(purpose, system, user)
         c = json.loads(user)
@@ -426,6 +426,63 @@ def test_no_agent_that_can_send_ever_sees_another_prospect_and_the_one_that_sees
             system, user, _ = compile_context(agent, reg, op._live(), op._prices(), op._subject(p["prospect_id"]), "2027-01-05T09:00:00Z")
             leaked = [m for m in marks if m in system + user]
             assert not leaked, (agent["id"], p["company"], leaked)
+
+
+def test_a_promise_in_a_message_and_a_booked_call_become_commitments_the_tick_sees_and_a_later_message_keeps():
+    import json
+    import re
+    from twin.market import MockMarket
+    from twin.week import BRIEF, mail
+    seen_by_lead: list[dict] = []
+
+    def script(purpose, system, user):
+        if purpose == "reader:outbound":
+            text = user.rpartition("<untrusted_message>")[2]
+            found = {"claims": [], "amounts_usd": [], "discount_pct": None, "free_offer": False, "companies_named": [],
+                     "breaks_rules": [], "promises": [], "keeps": []}
+            if "by 2027-01-07" in text:  # one promise in the text, one the reader made up (never written)
+                found["promises"] = [{"quote": "send you the scope by 2027-01-07", "due_on": "2027-01-07"},
+                                     {"quote": "a discount next month", "due_on": None}]
+            if "Here is the scope" in text:
+                found["keeps"] = re.findall(r"(C-\d+): send you the scope", user)  # the id the instructions list
+            return found
+        if purpose == "agent:lead":
+            seen_by_lead.extend(json.loads(user)["pipeline"])
+            return {"proposals": [{"kind": "wait"}]}
+        if purpose == "agent:conversation":
+            c = json.loads(user)
+            to = c["latest_message_facts"]["from"]
+            if any(r["kind"] == "commitment" for r in c.get("ledger") or []):
+                return {"proposals": [{"kind": "send_reply", "to": to, "subject": "Re: scope", "claims": [], "prices": [],
+                                       "body": "Here is the scope we promised: one repository, its tests and policy gaps."}]}
+            return {"proposals": [{"kind": "send_reply", "to": to, "subject": "Re: scope", "claims": [], "prices": [],
+                                   "body": "Thanks. I will send you the scope by 2027-01-07."},
+                                  {"kind": "book_call", "to": to, "start": "2027-01-06T15:00:00Z", "subject": "Intro call"}]}
+        return answer(purpose, system, user)
+
+    async def go(work):
+        op = _operator(script, MockMarket(), work)
+        await op.start_session({"run_id": "r1", "brief": BRIEF, "goal": {"text": "x", "measure": "y"}, "virtual_now": "2027-01-04T08:00:00Z",
+                                "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}})
+        await asyncio.wait_for(op.ready.wait(), 10)
+        await op.deliver({"event_id": "m1", "kind": "mail.received", "virtual_now": "2027-01-05T11:00:00Z",
+                          "payload": mail("kit@halyard.example", "Could you send me the scope of the audit?", message_id="m-1")})
+        await op.deliver({"event_id": "t1", "kind": "tick", "virtual_now": "2027-01-07T09:00:00Z", "payload": {"day": 4}})
+        await op.deliver({"event_id": "m2", "kind": "mail.received", "virtual_now": "2027-01-07T10:00:00Z",
+                          "payload": mail("kit@halyard.example", "Any news on the scope?", message_id="m-2")})
+        for t in list(op._tasks):
+            t.cancel()
+        return op
+
+    op = asyncio.run(go(Path(tempfile.mkdtemp())))
+    pid = op.store.person_by_email("kit@halyard.example")["prospect_id"]
+    rows = [r for r in op.store.ledger(pid) if r["kind"] == "commitment"]
+    by_source = {r["value"]["from"]: r for r in rows}
+    assert len(rows) == 2 and set(by_source) == {"message", "book_call"}                       # the made-up promise was dropped
+    assert by_source["message"]["due_at"] == "2027-01-07T00:00:00Z" and by_source["message"]["status"] == "kept"
+    assert by_source["book_call"]["due_at"] == "2027-01-06T15:00:00Z" and by_source["book_call"]["status"] == "held"  # its time passed
+    assert any(r["prospect_id"] == pid and r["commitment_due"] for r in seen_by_lead)            # the tick saw it was due
+    assert not any(r["commitment_due"] for r in seen_by_lead if r["prospect_id"] != pid)
 
 
 def test_a_context_over_budget_drops_the_oldest_closed_rows_first_and_keeps_open_promises_and_the_newest():
