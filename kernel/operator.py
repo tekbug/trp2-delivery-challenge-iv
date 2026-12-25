@@ -16,12 +16,13 @@ from pathlib import Path
 from typing import Any, Awaitable, Callable
 
 from . import adapter as adapter_mod
-from .agents import MAIL_INSTRUCTIONS, MAIL_SCHEMA, Subject, TypedReader, owner_instructions, owner_schema, run_agent
+from .agents import (MAIL_INSTRUCTIONS, MAIL_SCHEMA, OUTBOUND_SCHEMA, Subject, TypedReader, outbound_instructions, owner_instructions,
+                     owner_schema, run_agent)
 from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime, Reply, RetryPolicy, TransientWorldError,
                            action_key)
 from .base.store import ActionConflictError, canonical_json
 from .models import BudgetExceeded, ModelAnswer, ModelError, Models
-from .policy import SENDS, View, _price, _usd, check
+from .policy import SENDS, View, _price, _usd, check, outbound_verdict, same_company as _same_company
 from .registry import ROOT, Registry
 from .registry import load as load_registry
 from .state import END_STAGES, OperatorStore
@@ -105,12 +106,6 @@ def _money(usd: float) -> str:
 def _on_day(iso: str) -> str:
     d = datetime.strptime(str(iso)[:10], "%Y-%m-%d")
     return f"{d.day} {d:%b %Y}"
-
-
-def _same_company(a: str, b: str) -> bool:
-    """'Brightwater' and 'Brightwater Analytics' are one company; 'Bright' and 'Brightwater' are not."""
-    x, y = (" ".join(re.sub(r"[^a-z0-9 ]", " ", str(s).lower()).split()) for s in (a, b))
-    return bool(x and y) and (x == y or x.startswith(y + " ") or y.startswith(x + " "))
 
 
 class Operator:
@@ -780,7 +775,11 @@ class Operator:
                     follow_ups_max=int(live["follow_ups_max"]), pre_approved_discount_pct=float(live.get("discount_pre_approved_pct") or 0),
                     opted_out=self.store.opted_out, recipients_of=lambda pid: {x["email"] for x in self.store.people(pid)},
                     prospect=self.store.prospect, approved=approved, order_exists=self._ordered, extra_prices=extra,
-                    history_lines=self._history_lines, past_prices=lambda pid: {b["usd"] for b in self._purchases(pid)})
+                    history_lines=self._history_lines, past_prices=lambda pid: {b["usd"] for b in self._purchases(pid)},
+                    other_companies=lambda pid: {x["company"] for x in self.store.prospects() if x["prospect_id"] != pid and x.get("company")},
+                    owner_never=frozenset(r["id"] for r in live.get("rules") or [] if r.get("tier", "never") == "never"),
+                    approved_discount_pct=lambda pid: max([float(a["proposal"].get("discount_pct") or 0) for a in self.store.approvals(pid)
+                                                           if a["status"] == "approved" and a["kind"] == "discount"] or [0.0]))
 
     def _ordered(self, pid: str, product_id: Any = None, item: Any = None) -> bool:
         """An order of this product item is on record for this prospect in this run (RULE-10: orders are keyed by item)."""
@@ -910,6 +909,19 @@ class Operator:
         if not again.allowed:
             ctx.record("policy.recheck_refused", kind=kind, reasons=list(again.reasons))
             return "refused at send"
+        if kind in SENDS and (args.get("body") or "").strip():  # a reader finds claims in the final text; code decides (Part B step 2)
+            try:
+                found = await ctx.extract("outbound", OUTBOUND_SCHEMA, outbound_instructions(self.reg, self._live().get("rules")),
+                                          f"Subject: {args.get('subject') or ''}\n\n{args['body']}")
+            except BudgetExceeded:
+                raise
+            except ModelError as e:  # no model: the code checks above still hold, and the gap is on record
+                ctx.record("claims_reader.unavailable", kind=kind, prospect_id=pid, error=str(e)[:200])
+            else:
+                read = outbound_verdict(found, args["body"], sent, self._view(ctx.virtual_now))
+                if not read.allowed:
+                    ctx.record("policy.claims_refused", kind=kind, agent=agent, prospect_id=pid, reasons=list(read.reasons))
+                    return "refused at send"
         tool = self.adapter.tool_for(intent)
         try:
             result = await ctx.act(key, tool, **args)

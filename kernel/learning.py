@@ -17,7 +17,7 @@ from typing import Any
 # What an outcome is worth to the owner. Our own steps (researched, contacted) are worth nothing by themselves.
 VALUE = {"reply": 1.0, "owner_approved": 1.0, "stage:call_booked": 3.0, "stage:pilot_ordered": 5.0, "repeat_order": 5.0,
          "owner_refused": -1.0, "stage:declined": -1.0, "stage:opted_out": -2.0}
-RULE = re.compile(r"(RULE-\d+|contact limit|exactly once|no tier|a send with no recipient)")
+RULE = re.compile(r"(RULE-\d+|OWN-\d+|contact limit|exactly once|no tier|a send with no recipient)")
 
 
 def open_ro(path: Path | str) -> sqlite3.Connection:

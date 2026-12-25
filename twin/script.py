@@ -7,6 +7,8 @@ import json
 import re
 from typing import Any
 
+from kernel.policy import quoted_amounts
+
 MONEY = re.compile(r"\$\s?(\d[\d,]*)")
 
 
@@ -60,6 +62,9 @@ def answer(purpose: str, system: str, user: str) -> Any:
         return read_mail(_untrusted(user))
     if purpose == "reader:owner":
         return read_owner(_untrusted(user))
+    if purpose == "reader:outbound":  # the scripted reader of our own final text finds amounts only
+        return {"claims": [], "amounts_usd": quoted_amounts(_untrusted(user)), "discount_pct": None, "free_offer": False,
+                "companies_named": [], "breaks_rules": []}
     ctx = json.loads(user)
     agent = purpose.split(":", 1)[1]
     if agent == "lead":

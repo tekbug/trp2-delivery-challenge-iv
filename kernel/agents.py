@@ -70,6 +70,36 @@ OWNER_SCHEMA: dict[str, Any] = {
 }
 
 
+OUTBOUND_SCHEMA: dict[str, Any] = {
+    "type": "object", "additionalProperties": False,
+    "required": ["claims", "amounts_usd", "discount_pct", "free_offer", "companies_named", "breaks_rules"],
+    "properties": {
+        "claims": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "evidence_id"],
+                   "properties": {"text": {"type": "string"}, "evidence_id": {"type": ["string", "null"]}}}},
+        "amounts_usd": {"type": "array", "items": {"type": "number"}},
+        "discount_pct": {"type": ["number", "null"]},
+        "free_offer": {"type": "boolean"},
+        "companies_named": {"type": "array", "items": {"type": "string"}},
+        "breaks_rules": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["rule_id", "quote"],
+                         "properties": {"rule_id": {"type": "string"}, "quote": {"type": "string"}}}},
+    },
+}
+
+
+def outbound_instructions(reg: Registry, rules: list[dict[str, Any]] | None = None) -> str:
+    """For the reader of a message we are about to send: it finds, code decides (kernel/policy.py outbound_verdict)."""
+    evidence = "; ".join(f"{e['id']}: {e['claim']}" for e in reg.evidence().values())
+    owner = "; ".join(f"{r['id']}: {r['text']}" for r in rules or [] if r.get("tier", "never") == "never") or "none"
+    return ("Read one message we are about to send to a prospect, and list only what it states. claims: each statement about what our "
+            "product does, has done, includes or covers (capabilities, results, numbers about past runs, what a pilot includes), quoted "
+            "word for word, with the id of the evidence line below that states it, or null when no line states it. Greetings, questions, "
+            "offers of a call and the price itself are not claims. amounts_usd: every money amount it states, in any form, words "
+            "included; counts, scores, percentages and dates are not money. discount_pct: a discount it offers, else null. free_offer: "
+            "true when it offers anything free or waives a charge. companies_named: companies it names other than the recipient's and "
+            "ours. breaks_rules: each rule below that the message breaks, with its id and the words that break it, quoted. "
+            f"Evidence lines: {evidence}. Rules: {owner}.")
+
+
 def owner_schema(reg: Registry) -> dict[str, Any]:
     """OWNER_SCHEMA with the registry's product ids and items as enums, so strict output cannot invent a product (live run, 24 Dec)."""
     schema = json.loads(json.dumps(OWNER_SCHEMA))

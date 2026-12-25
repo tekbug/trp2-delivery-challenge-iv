@@ -51,6 +51,10 @@ class View:
     # RULE-09: the exact sentences the kernel may add about what this customer paid before, and the figures they paid
     history_lines: Callable[[str], frozenset[str]] = lambda prospect_id: frozenset()
     past_prices: Callable[[str], set[float]] = lambda prospect_id: set()
+    # for the reader of the final text (Part B step 2): other prospects' companies, the owner's own never-rules, approved discounts
+    other_companies: Callable[[str], set[str]] = lambda prospect_id: set()
+    owner_never: frozenset[str] = frozenset()
+    approved_discount_pct: Callable[[str], float] = lambda prospect_id: 0.0
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -86,6 +90,46 @@ def _approved_price(price: dict[str, Any], extras: set[tuple[str | None, str | N
     usd = _usd(price)
     return any(u == usd and (pid is None or pid == price.get("product_id")) and (item is None or item == price.get("item"))
                for pid, item, u in extras)
+
+
+def same_company(a: str, b: str) -> bool:
+    """'Brightwater' and 'Brightwater Analytics' are one company; 'Bright' and 'Brightwater' are not."""
+    x, y = (" ".join(re.sub(r"[^a-z0-9 ]", " ", str(s).lower()).split()) for s in (a, b))
+    return bool(x and y) and (x == y or x.startswith(y + " ") or y.startswith(x + " "))
+
+
+def _said(quote: str, text: str) -> bool:
+    """The words of a reader's quote are in the text: a finding the text does not contain is the reader's, not the message's."""
+    words = [w for w in re.findall(r"[a-z0-9]+", str(quote).lower()) if len(w) > 2]
+    have = set(re.findall(r"[a-z0-9]+", text.lower()))
+    return bool(words) and all(w in have for w in words)
+
+
+def outbound_verdict(found: dict[str, Any], text: str, p: dict[str, Any], v: View) -> Verdict:
+    """What a model read in the final text, compared by code with the evidence lines, the live prices and our records (Part B
+    step 2). The model only finds; code decides, and a finding whose words are not in the text is dropped."""
+    pid, never = p.get("prospect_id") or "", []
+    for c in found.get("claims") or []:
+        if _said(c.get("text") or "", text) and c.get("evidence_id") not in v.evidence_ids:
+            never.append(f"RULE-03 a claim no evidence line states: {str(c.get('text'))[:120]!r}")
+    allowed = set(v.prices.values()) | {u for _, _, u in v.extra_prices(pid)}
+    for line in v.history_lines(pid):
+        if line in text:
+            allowed |= set(quoted_amounts(line))
+    if bad := [a for a in found.get("amounts_usd") or [] if float(a) not in allowed]:
+        never.append(f"RULE-02 the text states {bad}, not a live price")
+    if found.get("free_offer"):
+        never.append("RULE-02 the text offers something free")
+    pct = float(found.get("discount_pct") or 0)
+    if pct > max(v.pre_approved_discount_pct, v.approved_discount_pct(pid)):
+        never.append(f"RULE-05 the text offers {pct:g}% off without the owner's approval")
+    named = [c for c in found.get("companies_named") or [] if _said(c, text)]
+    if others := [c for c in named if any(same_company(c, o) for o in v.other_companies(pid))]:
+        never.append(f"RULE-12 the text names another prospect: {others}")
+    for r in found.get("breaks_rules") or []:
+        if r.get("rule_id") in v.owner_never and _said(r.get("quote") or "", text):
+            never.append(f"{r['rule_id']} the text breaks the owner's rule: {str(r.get('quote'))[:120]!r}")
+    return Verdict("never", tuple(never)) if never else Verdict("act")
 
 
 def check(p: dict[str, Any], v: View) -> Verdict:

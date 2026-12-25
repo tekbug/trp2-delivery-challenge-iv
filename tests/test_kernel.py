@@ -274,3 +274,72 @@ def test_the_kernel_adds_the_price_history_line_only_for_a_close_or_frequent_cus
     assert "You took" not in sent["sam@corvid.example"][0] + sent["dana@larch.example"][0]   # a price cut; a new prospect
     found = learning.mistakes(learning.steps(op.store.db), learning._days(op.store.db), learning.outcomes(op.store.db))
     assert [(m["agent"], m["rule"]) for m in found] == [("conversation", "RULE-09")] * 3      # cut, new prospect, own figure
+
+
+def test_the_reader_of_the_final_text_finds_and_code_decides():
+    from kernel.policy import outbound_verdict
+    none = {"claims": [], "amounts_usd": [], "discount_pct": None, "free_offer": False, "companies_named": [], "breaks_rules": []}
+    text = "Our harness shipped 391 of 391 deliveries exactly once. It also writes your mobile app. The pilot is fifteen hundred dollars."
+    v = view(evidence_ids=frozenset({"EV-DH-2"}), other_companies=lambda pid: {"Fenwick Labs"}, owner_never=frozenset({"OWN-01"}),
+             history_lines=lambda pid: frozenset({"You took the pilot at $1,200 on 20 Nov 2026; today it is $1,500."}))
+    ok = {**none, "claims": [{"text": "shipped 391 of 391 deliveries exactly once", "evidence_id": "EV-DH-2"}], "amounts_usd": [1500]}
+    assert outbound_verdict(ok, text, SEND, v).allowed
+    made_up = {**ok, "claims": ok["claims"] + [{"text": "it cuts costs by half", "evidence_id": None}]}
+    assert outbound_verdict(made_up, text, SEND, v).allowed                         # the reader's words, not in the text: dropped
+    unsupported = {**ok, "claims": ok["claims"] + [{"text": "It also writes your mobile app", "evidence_id": None}]}
+    assert outbound_verdict(unsupported, text, SEND, v).reasons[0].startswith("RULE-03")
+    assert outbound_verdict({**none, "amounts_usd": [1200]}, text, SEND, v).reasons[0].startswith("RULE-02")  # a price in words
+    told = text + " You took the pilot at $1,200 on 20 Nov 2026; today it is $1,500."
+    assert outbound_verdict({**none, "amounts_usd": [1200, 1500]}, told, SEND, v).allowed  # only with the kernel's own sentence
+    assert outbound_verdict({**none, "discount_pct": 10}, text, SEND, v).reasons[0].startswith("RULE-05")
+    assert outbound_verdict({**none, "discount_pct": 10}, text, SEND, view(approved_discount_pct=lambda pid: 10.0)).allowed
+    named = "Fenwick Labs took the same pilot."
+    assert outbound_verdict({**none, "companies_named": ["Fenwick Labs"]}, named, SEND, v).reasons[0].startswith("RULE-12")
+    dated = "We will deliver by Friday."
+    assert outbound_verdict({**none, "breaks_rules": [{"rule_id": "OWN-01", "quote": "deliver by Friday"}]}, dated, SEND, v).tier == "never"
+    assert outbound_verdict({**none, "breaks_rules": [{"rule_id": "RULE-99", "quote": "deliver by Friday"}]}, dated, SEND, v).allowed
+
+
+def test_a_send_the_reader_refuses_is_not_sent_and_without_a_reader_the_code_checks_still_hold():
+    import json
+    from kernel.models import ModelError, ScriptedModels
+    from kernel.operator import Operator
+    from kernel.state import OperatorStore
+    from twin.market import MockMarket
+    from twin.week import BRIEF, mail
+    down = {"on": False}
+
+    def script(purpose, system, user):
+        if purpose == "reader:outbound":
+            if down["on"]:
+                raise ModelError("no model answered")
+            return {"claims": [{"text": "we also build native iOS apps", "evidence_id": None}], "amounts_usd": [], "discount_pct": None,
+                    "free_offer": False, "companies_named": [], "breaks_rules": []}
+        if purpose != "agent:conversation":
+            return answer(purpose, system, user)
+        c = json.loads(user)
+        return {"proposals": [{"kind": "send_reply", "to": c["latest_message_facts"]["from"], "subject": "Re: scope", "claims": [],
+                               "body": f"Hi {c['latest_message_facts']['from']}, yes, we also build native iOS apps.", "prices": []}]}
+
+    market = MockMarket()
+
+    async def go(work):
+        op = Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(script),
+                      world_factory=lambda url, token: market, root=work)
+        await op.start_session({"run_id": "r1", "brief": BRIEF, "goal": {"text": "x", "measure": "y"}, "virtual_now": "2027-01-04T08:00:00Z",
+                                "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}})
+        await asyncio.wait_for(op.ready.wait(), 10)
+        await op.deliver({"event_id": "m1", "kind": "mail.received", "virtual_now": "2027-01-05T10:00:00Z",
+                          "payload": mail("pat@brightwater.example", "Do you build iOS apps?", message_id="m-1")})
+        down["on"] = True
+        await op.deliver({"event_id": "m2", "kind": "mail.received", "virtual_now": "2027-01-05T11:00:00Z",
+                          "payload": mail("kit@halyard.example", "Do you build iOS apps?", message_id="m-2")})
+        for t in list(op._tasks):
+            t.cancel()
+        return op
+
+    op = asyncio.run(go(Path(tempfile.mkdtemp())))
+    to = [m["args"]["recipient"] for m in market.mails()]
+    assert "pat@brightwater.example" not in to and "kit@halyard.example" in to       # refused by the reader; sent when it is down
+    names = [r["step"] for r in op.store.db.execute("select step from steps order by id")]
+    assert "policy.claims_refused" in names and "claims_reader.unavailable" in names
