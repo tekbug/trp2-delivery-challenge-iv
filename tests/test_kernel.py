@@ -133,3 +133,11 @@ def test_a_new_run_gets_an_empty_store_and_the_last_run_is_moved_aside():
     moved = OperatorStore(next((work / "var" / "runs").glob("*.db")))
     assert [r["run_id"] for r in moved.db.execute("select run_id from runs")] == ["run-a"] and moved.owner_live() == a_owner
     assert moved.recall("prospect", pid) == {"stack": "Java"}
+
+
+def test_an_owner_yes_to_an_old_price_covers_that_product_and_item_only():
+    yes = view(extra_prices=lambda pid: {("delivery-harness", "pilot", 1200.0)})
+    old_pilot = {**SEND, "body": "As agreed, the pilot stays at $1,200.", "prices": [{"product_id": "delivery-harness", "item": "pilot", "usd": 1200}]}
+    assert check(old_pilot, yes).tier == "act" and check(old_pilot, view()).tier == "never"
+    audit = {**old_pilot, "prices": [{"product_id": "repo-audit-service", "item": "audit", "usd": 1200}]}
+    assert "RULE-02" in " ".join(check(audit, yes).reasons)

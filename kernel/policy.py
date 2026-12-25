@@ -42,7 +42,8 @@ class View:
     prospect: Callable[[str], dict[str, Any] | None] = lambda prospect_id: None
     approved: Callable[[str, str], bool] = lambda approval_id, kind: False
     order_exists: Callable[[str], bool] = lambda prospect_id: False
-    extra_prices: Callable[[str], set[float]] = lambda prospect_id: set()  # owner-approved for one prospect (a discount, an old quote)
+    # owner-approved for one prospect (a discount, an old quote): (product_id, item, usd), product and item None when the ask had none
+    extra_prices: Callable[[str], set[tuple[str | None, str | None, float]]] = lambda prospect_id: set()
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -64,6 +65,13 @@ def _price(price: Any) -> dict[str, Any]:
 
 def quoted_amounts(text: str) -> list[float]:
     return [float(n.replace(",", "")) * (1000 if k else 1) for n, k in DOLLARS.findall(text or "")]
+
+
+def _approved_price(price: dict[str, Any], extras: set[tuple[str | None, str | None, float]]) -> bool:
+    """An owner's yes covers the product and item it was asked for, never another at the same amount (F56)."""
+    usd = _usd(price)
+    return any(u == usd and (pid is None or pid == price.get("product_id")) and (item is None or item == price.get("item"))
+               for pid, item, u in extras)
 
 
 def check(p: dict[str, Any], v: View) -> Verdict:
@@ -88,11 +96,12 @@ def check(p: dict[str, Any], v: View) -> Verdict:
             never.append("a send with no recipient")
         elif v.opted_out(to):
             never.append("RULE-01 recipient opted out")
-        allowed = set(v.prices.values()) | v.extra_prices(prospect_id)
+        extras = v.extra_prices(prospect_id)
+        allowed = set(v.prices.values()) | {u for _, _, u in extras}
         for price in map(_price, p.get("prices") or []):
             usd = _usd(price)
             live = v.prices.get((price.get("product_id"), price.get("item"))) if "product_id" in price else (usd if usd in allowed else None)
-            if live is None or (usd != live and usd not in v.extra_prices(prospect_id)):
+            if live is None or (usd != live and not _approved_price(price, extras)):
                 never.append(f"RULE-02 price {price} is not the live price {live}")
         if [a for a in quoted_amounts(body) if a not in allowed]:
             never.append(f"RULE-02 the message quotes {quoted_amounts(body)}, not a live price")
@@ -111,7 +120,7 @@ def check(p: dict[str, Any], v: View) -> Verdict:
             never.append("exactly once: this prospect already has an order")
         price = _price((p.get("prices") or [{}])[0])
         usd = _usd(price)
-        if v.prices.get((price.get("product_id"), price.get("item"))) != usd and usd not in v.extra_prices(prospect_id):
+        if v.prices.get((price.get("product_id"), price.get("item"))) != usd and not _approved_price(price, v.extra_prices(prospect_id)):
             never.append(f"RULE-02 pilot order at {price}, not the live price")
     if never:
         return Verdict("never", tuple(never))

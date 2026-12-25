@@ -20,7 +20,7 @@ from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime,
                            action_key)
 from .base.store import ActionConflictError, canonical_json
 from .models import BudgetExceeded, ModelAnswer, ModelError, Models
-from .policy import SENDS, View, check
+from .policy import SENDS, View, _price, _usd, check
 from .registry import ROOT, Registry
 from .registry import load as load_registry
 from .state import END_STAGES, OperatorStore
@@ -574,9 +574,16 @@ class Operator:
         new = self._prices()
         changed = {k: (old.get(k), v) for k, v in new.items() if old.get(k) != v}
         held = superseded = 0
+
+        def still_live(x: dict[str, Any]) -> bool:
+            if x.get("product_id") and x.get("item"):
+                return new.get((x["product_id"], x["item"])) == _usd(x)
+            return _usd(x) in set(new.values())
+
         for p in self.store.prospects():
             for q in self.store.ledger(p["prospect_id"], open_only=True):
-                if q["kind"] != "quote" or all(float(x.get("usd", -1)) in set(new.values()) for x in q["value"].get("prices", [])):
+                stale = [x for x in map(_price, q["value"].get("prices", [])) if not still_live(x)]  # bare numbers too (E007)
+                if q["kind"] != "quote" or not stale:
                     continue
                 engaged = bool(p["last_inbound_at"] and p["last_inbound_at"] >= (q["created_at"] or ""))
                 if not engaged:  # nobody answered the old price: the next message simply carries the new one
@@ -584,8 +591,13 @@ class Operator:
                     superseded += 1
                     continue
                 self.store.close_ledger(p["prospect_id"], "quote", q["item_key"], "held_stale")
+                old = stale[0]  # the ask names the product, item and old price, so the owner's yes lets the agent honour it (F56)
+                product = old.get("product_id") or None
+                item = old.get("item") or next((i for (pp, i) in new if pp == product), None) if product else None
                 await self._apply(ctx, {"kind": "request_approval", "prospect_id": p["prospect_id"], "approval_kind": "stale_quote",
-                                        "reason": f"quoted {q['value'].get('prices')} before the owner's change {changed}, and they replied"}, "kernel")
+                                        "product_id": product, "item": item, "usd": _usd(old),
+                                        "reason": f"quoted {q['value'].get('prices')} before the owner's change {changed}, and they replied; "
+                                                  f"honour the old price?"}, "kernel")
                 held += 1
         return (f"owner change applied (owner version {self.store.owner_live()['version']}): prices changed {changed}; "
                 f"{held} quotes in live threads held for the owner, {superseded} unanswered quotes superseded")
@@ -620,11 +632,12 @@ class Operator:
             return any(a["status"] == "approved" and a["kind"] == kind and approval_id in (a["approval_key"], a["approval_id"])
                        for a in self.store.approvals())
 
-        def extra(pid: str) -> set[float]:
+        def extra(pid: str) -> set[tuple[str | None, str | None, float]]:
             out = set()
             for a in self.store.approvals(pid):
-                if a["status"] == "approved" and a["kind"] in ("discount", "stale_quote") and a["proposal"].get("usd") is not None:
-                    out.add(float(a["proposal"]["usd"]))
+                prop = a["proposal"]
+                if a["status"] == "approved" and a["kind"] in ("discount", "stale_quote") and prop.get("usd") is not None:
+                    out.add((prop.get("product_id") or None, prop.get("item") or None, float(prop["usd"])))
             return out
 
         return View(now=now, stop=self._stopped(), tiers=self.reg.owner["tiers"], prices=self._prices(),
