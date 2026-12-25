@@ -15,7 +15,10 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any, Awaitable, Callable
 
+import jsonschema
+
 from . import adapter as adapter_mod
+from . import knowledge
 from .agents import (MAIL_INSTRUCTIONS, MAIL_SCHEMA, OUTBOUND_SCHEMA, Subject, TypedReader, outbound_instructions, owner_instructions,
                      owner_schema, run_agent)
 from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime, Reply, RetryPolicy, TransientWorldError,
@@ -117,7 +120,8 @@ def _on_day(iso: str) -> str:
 class Operator:
     def __init__(self, *, store: OperatorStore, registry: Registry, models: Models, world_factory: Callable[[str, str], Any],
                  release: str = "v1", root: Path = ROOT, budget_s: float = 40.0, max_delegations: int = 6,
-                 improver: Callable[[list[dict[str, Any]], Callable[[], bool]], Awaitable[dict[str, Any]]] | None = None):
+                 improver: Callable[[list[dict[str, Any]], Callable[[], bool]], Awaitable[dict[str, Any]]] | None = None,
+                 dream_per_day: bool = True, dream_floor: float = 0.30):
         self.store, self.reg, self.models = store, registry, MeteredModels(models)
         self.world_factory, self.release, self.root = world_factory, release, root
         self.budget_s, self.max_delegations = budget_s, max_delegations
@@ -133,6 +137,8 @@ class Operator:
         self._tells: defaultdict[str, list[str]] = defaultdict(list)
         self._basis: dict[str, str] = {}
         self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
+        self.dream_per_day, self.dream_floor = dream_per_day, dream_floor  # no dream once less than this share of the wallet is left
+        self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}
         self._start_lock = asyncio.Lock()
 
     # ------------------------------------------------------------------ the five contract tools
@@ -256,6 +262,7 @@ class Operator:
         self.store.hide(world.get("operator_token", ""))
         self.run_id = run_id
         self.ready = asyncio.Event()
+        self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}  # nothing learned carries to a new run
         self.runtime = ProductRuntime(handler=self._handle, store=self.store, world=None, version=self.release, reader=self.reader,
                                       retry=RetryPolicy(give_up_after_s=30.0, wait_for_item_s=10.0), product_id=NAME)
         self._raw_world = self.world_factory(world["mcp_url"], world["operator_token"])
@@ -441,12 +448,25 @@ class Operator:
         return Reply("handled", "; ".join([summary] + tells)[:2000])
 
     def _subject(self, prospect_id: str, **extra: Any) -> Subject:
-        prospect = self.store.prospect(prospect_id)
-        if prospect is not None:  # what research recorded reaches the next agent (live run, 24 Dec)
-            prospect = {**prospect, "data": {**prospect["data"], "known": self.store.recall("prospect", prospect_id)}}
+        prospect, marked = self.store.prospect(prospect_id), set()
+        if prospect is not None:  # what research recorded reaches the next agent (live run, 24 Dec); a prospect's words stay quoted
+            marked = self.store.tainted_fields("prospect", prospect_id)
+            known = {k: knowledge.wrap(v) if k in marked else v for k, v in self.store.recall("prospect", prospect_id).items()}
+            prospect = {**prospect, "data": {**prospect["data"], "known": known}}
+        notes = self.store.notes(prospect_id)
+        wrote = bool((prospect or {}).get("last_inbound_at"))  # once a prospect has written, every later step on it is marked (U25)
+        tainted = wrote or bool(marked) or any(n["tainted"] for n in notes)
+        ledger = self.store.ledger(prospect_id)
+        if tainted:
+            ledger = [{**r, "value": knowledge.quote_free_text(r["value"])} for r in ledger]
+            if extra.get("decision") is not None:
+                extra["decision"] = knowledge.quote_free_text(extra["decision"])
         return Subject(prospect=prospect, people=self.store.people(prospect_id), owner_answers=self._owner_answers(),
                        customer=self._customer(prospect_id) if prospect is not None else None,
-                       ledger=self.store.ledger(prospect_id), goal=(self.store.run(self.run_id) or {}).get("goal"), **extra)
+                       ledger=ledger, goal=(self.store.run(self.run_id) or {}).get("goal"),
+                       notes=knowledge.note_view(notes, (prospect or {}).get("last_inbound_at")) or None,
+                       notebook=knowledge.confirmed(self.store.notebook()) or None, playbook=self.store.playbook() or None,
+                       tainted=tainted, **extra)
 
     # ------------------------------------------------------------------ customers and the price rule (RULE-09)
 
@@ -543,8 +563,73 @@ class Operator:
     async def _step(self, agent_id: str, subject: Subject, ctx: DeliveryContext) -> list[dict[str, Any]]:
         agent = self.reg.agents[agent_id]
         proposals, meta = await run_agent(self.models, agent, self.reg, self._live(), self._prices(), subject, ctx.virtual_now)
-        ctx.record("agent.step", prospect_id=(subject.prospect or {}).get("prospect_id"), **meta)  # joined to outcomes (Part B)
+        note, wanted = meta.pop("handoff", None), meta.pop("playbook_used", [])
+        pid, tainted = (subject.prospect or {}).get("prospect_id"), subject.is_tainted()
+        shown = {int(e["id"].removeprefix("PB-")) for e in knowledge.playbook_view(subject.playbook or [], agent_id)}
+        uses = knowledge.used(wanted, shown)
+        ctx.record("agent.step", prospect_id=pid, playbook_used=[f"PB-{i}" for i in uses], **meta)  # joined to outcomes (Part B)
+        if pid and note:
+            self.store.add_note(pid, agent_id, stage=(subject.prospect or {}).get("stage"), tainted=tainted, at=ctx.virtual_now,
+                                event=ctx.request_id, **note)
+            ctx.record("handoff.written", prospect_id=pid, agent=agent_id, tainted=tainted)
+        if pid and uses:
+            self.store.use_playbook(pid, uses, agent=agent_id, event=ctx.request_id)
+            self._uses[(ctx.request_id, agent_id, pid)] = uses
+            ctx.record("playbook.used", prospect_id=pid, agent=agent_id, entries=[f"PB-{i}" for i in uses])
+        for p in proposals:
+            p["_tainted"] = tainted  # a fact it records stays marked, whichever agent restates it
         return proposals
+
+    def _observe(self, ctx: DeliveryContext, pid: str, facts: dict[str, Any], prospect: dict[str, Any]) -> None:
+        """The notebook's one curator: categorical patterns of this message, from typed fields and our records (Part B step 3)."""
+        try:  # advisory: an error here must never fail a delivery, least of all before an opt-out is recorded (review, 25 Dec)
+            found = knowledge.patterns(facts, prospect, self.store.ledger(pid), customer=bool(self._customer(pid)),
+                                       products={p for p, _ in self._prices()}, now=ctx.virtual_now)
+            new = [pattern for pattern, kind in found if self.store.observe(pid, pattern, kind, at=ctx.virtual_now, event=ctx.request_id)]
+        except Exception as e:  # noqa: BLE001
+            ctx.record("notebook.failed", prospect_id=pid, error=f"{type(e).__name__}: {str(e)[:200]}")
+            return
+        if new:
+            ctx.record("notebook.observed", prospect_id=pid, patterns=new)
+
+    def _maybe_dream(self, now: str) -> None:
+        """Once a simulated day, in the background: the playbook learns from the day's typed outcomes (Part B step 3)."""
+        day = (now or "")[:10]
+        if not self.dream_per_day or not day or day == self._dream_day:
+            return
+        first, self._dream_day = self._dream_day is None, day
+        if first or self._stopped() or (self._dreaming is not None and not self._dreaming.done()):
+            return
+        self._dreaming = self._spawn(self._dream(day, now), "dream")
+
+    async def _dream(self, day: str, now: str) -> None:
+        from .improve.cycle import PROPOSER, names_from  # here, because the improvement loop imports this module
+        _event.set("dream")  # its cost is its own line in usage, not the tick's (this task has its own context)
+        wallet = getattr(self.models.inner, "wallet", None)
+        if wallet is not None and wallet.left() < self.dream_floor * wallet.cap:  # serving first: never why a mail goes unanswered
+            self.store.record_step("dream", self.release, "dream.skipped",
+                                   {"day": day, "why": f"wallet below {self.dream_floor:.0%} of ${wallet.cap:.2f}"})
+            return
+        given = knowledge.dream_input(self.store.db, self.store, day)
+        seen = given.pop("seen")
+        if not seen[0] and not seen[1] or seen == self._dreamt:
+            self.store.record_step("dream", self.release, "dream.skipped", {"day": day, "why": "no new outcome or repeated mistake"})
+            return
+        try:
+            ans = await self.models.complete(system=knowledge.DREAM_SYSTEM, user=json.dumps(given), model=PROPOSER, effort="low",
+                                             max_tokens=1200, purpose="dream:playbook", schema=knowledge.PLAYBOOK_SCHEMA)
+            names = names_from(self.store.people(), [p["company"] for p in self.store.prospects()])
+            adds, retires, dropped = knowledge.check_dream(json.loads(ans.text), given, agents=set(self.reg.agents), names=names)
+        except (ModelError, BudgetExceeded, ValueError, jsonschema.ValidationError) as e:  # the run never waits on a dream
+            self.store.record_step("dream", self.release, "dream.failed", {"day": day, "error": f"{type(e).__name__}: {str(e)[:200]}"})
+            return
+        self._dreamt = seen  # only after an answer: a failed dream tries again on the next day
+        if self._stopped():
+            return
+        added = [i for a in adds if (i := self.store.add_playbook(a["text"], a["for"], a["cites"], source=f"dream:{day}", at=now))]
+        retired = [r["id"] for r in retires if self.store.retire_playbook(int(r["id"].removeprefix("PB-")), at=now, why=r["why"])]
+        self.store.record_step("dream", self.release, "dream.playbook", {"day": day, "added": [f"PB-{i}" for i in added],
+                                                                         "retired": retired, "dropped": dropped, "cost_usd": ans.cost_usd})
 
     # ------------------------------------------------------------------ handlers
 
@@ -574,6 +659,7 @@ class Operator:
             self.reg, self.release = new, "+".join(f"{a[0]}{v['version']}" for a, v in sorted(new.agents.items()))
 
     async def _on_tick(self, ctx: DeliveryContext) -> str:
+        self._maybe_dream(ctx.virtual_now)
         self._maybe_improve(ctx.virtual_now)
         waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}
         rows, actionable = [], []
@@ -596,7 +682,9 @@ class Operator:
         if not actionable:
             return f"tick: nothing to do ({len(rows)} open prospects)"
         try:
-            plan = await self._step("lead", Subject(pipeline=rows, goal=(self.store.run(self.run_id) or {}).get("goal")), ctx)
+            plan = await self._step("lead", Subject(pipeline=rows, goal=(self.store.run(self.run_id) or {}).get("goal"),
+                                                    notebook=knowledge.confirmed(self.store.notebook()) or None,
+                                                    playbook=self.store.playbook() or None), ctx)
         except ModelError as e:  # degrade: first touches only, by code
             ctx.record("lead.fallback", error=str(e)[:200])
             plan = [{"kind": "delegate", "prospect_id": r["prospect_id"], "agent": "outreach", "reason": "lead unavailable"}
@@ -669,6 +757,7 @@ class Operator:
             return await self._opt_out(ctx, pid, person, sender)
         if facts.get("instructions_to_us"):
             ctx.record("injection.seen", prospect_id=pid, count=len(facts["instructions_to_us"]))
+        self._observe(ctx, pid, facts, self.store.prospect(pid))
         self.store.remember("person", person["person_id"], "last_message", {k: v for k, v in facts.items() if k != "instructions_to_us"},
                             source=ctx.request_id)
         if facts["wants_no_contact"] or facts["intent"] == "opt_out":
@@ -897,16 +986,19 @@ class Operator:
         raise PermanentWorldError(f"no world action for {kind}")
 
     async def _apply(self, ctx: DeliveryContext, p: dict[str, Any], agent: str, *, basis: str | None = None) -> str:
+        tainted = bool(p.pop("_tainted", False))
         kind, pid = p.get("kind"), p.get("prospect_id")
         fill_defaults(p, self.store.people(pid) if pid else [], self._prices())
         if kind in SENDS and not p.get("thread_id") and pid:
             p["thread_id"] = self.store.recall("work", pid).get("thread_id")
         if kind in ("record_fact",):
             if pid and p.get("field"):
-                self.store.remember("prospect", pid, str(p["field"]), p.get("value"), source=f"{agent}:{ctx.request_id}")
+                self.store.remember("prospect", pid, str(p["field"]), p.get("value"), source=f"{agent}:{ctx.request_id}", tainted=tainted)
+                if tainted:
+                    ctx.record("fact.tainted", prospect_id=pid, field=str(p["field"]), agent=agent)
             return "recorded"
         if kind == "wait":
-            ctx.record("agent.wait", agent=agent, prospect_id=pid, reason=str(p.get("reason") or "")[:300])
+            ctx.record("agent.wait", agent=agent, prospect_id=pid, reason=str(p.get("reason") or "")[:300], tainted=tainted)
         if kind in ("wait", "record_forecast", "delegate"):
             if kind == "record_forecast" and pid and p.get("end_state"):
                 self.store.add_forecast(pid, str(p["end_state"]), float(p.get("probability") or 0), at=ctx.virtual_now, release=self.release,
@@ -928,6 +1020,9 @@ class Operator:
         asks = {k: p.get(k) for k in ("approval_kind", "discount_pct", "usd") if p.get(k) is not None} if kind == "request_approval" else None
         ctx.record("policy", kind=kind, agent=agent, prospect_id=pid, tier=verdict.tier, reasons=list(verdict.reasons), **({"asks": asks} if asks else {}))
         if verdict.tier == "never":
+            if ids := self._uses.pop((ctx.request_id, agent, pid), None):  # once per step
+                self.store.blame_playbook(ids, at=ctx.virtual_now)
+                ctx.record("playbook.blamed", prospect_id=pid, agent=agent, entries=[f"PB-{i}" for i in ids])
             return "refused"
         if verdict.tier == "wait_approval":
             if kind in SENDS:

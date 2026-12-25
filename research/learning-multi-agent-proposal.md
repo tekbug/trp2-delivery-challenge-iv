@@ -127,6 +127,8 @@ cost per outcome, notebook and playbook growth (added, confirmed, retired), the 
    outbound reader whose findings code compares with evidence, the price rule, cases on both sides. (about $0.03) **Done 25 Dec on branch `learning`
    (DESIGN U21, U22; E009: $0.015).**
 3. Taint, hand-off notes, credit, the curator, notebook and playbook, one context builder. ($0 scripted, one live mock week $0.01)
+   **Done 25 Dec on branch `learning` (DESIGN U25): scripted week 26 of 26, live 22 of 22 three times; a fresh review's findings
+   fixed (F72 to F79).**
 4. Simulated prospects that react: seeded personas with hidden needs, budgets and objections, growing toward the brief's 30
    prospects and a silent returner, on the cheap model. (our estimate about $0.05)
 5. **E008, a changing market:** price changes, a new product, a withdrawn rule, returning customers. Two arms (learning off, on),

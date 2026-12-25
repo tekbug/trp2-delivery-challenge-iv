@@ -44,7 +44,8 @@ def _day(event: str, days: dict[str, str]) -> str:
 
 def steps(db: sqlite3.Connection) -> list[dict[str, Any]]:
     rows = db.execute("select id, request_id, step, detail_json, at from steps where step in"
-                      " ('agent.step', 'agent.wait', 'policy', 'lead.delegated', 'price_history.not_added', 'policy.claims_refused') order by id")
+                      " ('agent.step', 'agent.wait', 'policy', 'lead.delegated', 'price_history.not_added', 'policy.claims_refused',"
+                      " 'handoff.written', 'playbook.used') order by id")
     return [{"id": r["id"], "event": r["request_id"], "step": r["step"], "detail": json.loads(r["detail_json"]), "at": r["at"]} for r in rows]
 
 
@@ -134,7 +135,8 @@ def daily(db: sqlite3.Connection) -> list[dict[str, Any]]:
     trace, days = steps(db), _days(db)
     rows: dict[tuple[str, str], dict[str, Any]] = defaultdict(lambda: {
         "steps": 0, "proposals": 0, "waits": 0, "refused": 0, "repeated_mistakes": 0, "credit_plus": 0.0, "credit_minus": 0.0,
-        "outcomes_credited": 0, "forecasts_made": 0, "forecasts_scored": 0, "brier_sum": 0.0, "cost_usd": 0.0, "versions": set()})
+        "outcomes_credited": 0, "forecasts_made": 0, "forecasts_scored": 0, "brier_sum": 0.0, "cost_usd": 0.0, "versions": set(),
+        "notes_written": 0, "playbook_used": 0})
     for s in trace:
         d, day = s["detail"], _day(s["event"], days)
         if s["step"] == "agent.step":
@@ -145,6 +147,10 @@ def daily(db: sqlite3.Connection) -> list[dict[str, Any]]:
             r["versions"].add(d.get("agent_version"))
         elif s["step"] == "agent.wait":
             rows[(day, d.get("agent") or "?")]["waits"] += 1
+        elif s["step"] == "handoff.written":
+            rows[(day, d.get("agent") or "?")]["notes_written"] += 1
+        elif s["step"] == "playbook.used":
+            rows[(day, d.get("agent") or "?")]["playbook_used"] += 1
     for m in mistakes(trace, days, outcomes(db)):
         r = rows[(m["day"], m["agent"])]
         r["refused"] += 1
@@ -185,21 +191,53 @@ def weakest(rows: list[dict[str, Any]]) -> dict[str, str]:
     return out
 
 
+def knowledge(db: sqlite3.Connection) -> dict[str, Any]:
+    """What the run learned inside itself (Part B step 3): notes, the notebook, the playbook and its credit, and each dream."""
+    if not _has(db, "notes"):
+        return {}
+    notes = db.execute("select count(*), coalesce(sum(tainted), 0) from notes").fetchone()
+    patterns = [dict(r) for r in db.execute("select pattern, kind, count(distinct prospect_id) as prospects from observations"
+                                            " group by pattern, kind order by prospects desc, pattern")]
+    shown = [p for p in patterns if p["prospects"] >= (5 if p["kind"] == "customer" else 2)]
+    entries = [{"id": f"PB-{r['id']}", "text": r["text"], "for": json.loads(r["agents_json"]), "helpful": r["helpful"], "harmful": r["harmful"],
+                "uses": db.execute("select count(*) from playbook_uses where entry_id = ?", (r["id"],)).fetchone()[0],
+                "created_at": r["created_at"], "retired": r["retired_at"] is not None} for r in db.execute("select * from playbook order by id")]
+    dreams = [{"step": r["step"], **json.loads(r["detail_json"])} for r in db.execute("select step, detail_json from steps where step like 'dream.%' order by id")]
+    tainted_facts = db.execute("select count(*) from memory_entries where tainted = 1").fetchone()[0] if \
+        "tainted" in {r[1] for r in db.execute("pragma table_info(memory_entries)")} else 0
+    return {"notes": notes[0], "notes_tainted": notes[1], "facts_tainted": tainted_facts, "patterns_seen": len(patterns),
+            "patterns_shown": shown, "playbook": entries, "dreams": dreams}
+
+
 def write(db: sqlite3.Connection, out: Path) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
-    rows, credits = daily(db), credit(db)
+    rows, credits, known = daily(db), credit(db), knowledge(db)
     (out / "daily.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    (out / "knowledge.json").write_text(json.dumps(known, indent=1) + "\n")
     (out / "credit.jsonl").write_text("".join(json.dumps(c) + "\n" for c in credits))
     worst = weakest(rows)
     cols = ["day", "agent", "steps", "proposals", "waits", "refused", "repeated_mistakes", "credit_plus", "credit_minus",
-            "forecasts_scored", "brier_mean", "cost_usd", "cost_per_credit"]
+            "forecasts_scored", "brier_mean", "notes_written", "playbook_used", "cost_usd", "cost_per_credit"]
     md = ["# Daily learning record", "", "Written by `python -m kernel.learning`. Credit comes from outcomes only (replies, calls, pilots, "
           "declines, opt-outs, owner decisions), shared by the work done on that prospect since its last outcome.", "",
           "| " + " | ".join(cols) + " |", "|" + " --- |" * len(cols)]
     md += ["| " + " | ".join("" if r[c] is None else str(r[c]) for c in cols) + " |" for r in rows]
     md += ["", "Weakest link per day: " + "; ".join(f"{d} {a}" for d, a in sorted(worst.items())), ""]
+    if known:
+        md += ["## What the run learned inside itself", "",
+               f"Hand-off notes: {known['notes']} ({known['notes_tainted']} carrying a prospect's words). Facts carrying a prospect's "
+               f"words: {known['facts_tainted']}. Notebook: {known['patterns_seen']} patterns seen, {len(known['patterns_shown'])} "
+               "confirmed by enough prospects to be shown.", ""]
+        md += [f"- notebook: {p['pattern']} ({p['prospects']} prospects)" for p in known["patterns_shown"]]
+        md += [f"- {e['id']}{' (retired)' if e['retired'] else ''}: {e['text']} — used {e['uses']}, helpful {e['helpful']}, harmful "
+               f"{e['harmful']}" for e in known["playbook"]]
+        md += [f"- {d['step']} {d.get('day', '')}: added {d.get('added', [])}, retired {d.get('retired', [])}, dropped "
+               f"{d.get('dropped', [])}" + (f", ${d['cost_usd']}" if d.get("cost_usd") is not None else "") + (f" ({d['why']})" if d.get("why") else "")
+               for d in known["dreams"]]
+        md.append("")
     (out / "daily.md").write_text("\n".join(md))
-    return {"rows": len(rows), "outcomes_credited": len(credits), "weakest": worst}
+    return {"rows": len(rows), "outcomes_credited": len(credits), "weakest": worst,
+            "knowledge": {k: (len(v) if isinstance(v, list) else v) for k, v in known.items()}}
 
 
 def main() -> None:

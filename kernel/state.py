@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .base.store import ProductStore, canonical_json
+from .learning import VALUE
 
 SCHEMA = """
 create table if not exists runs (
@@ -43,6 +44,22 @@ create table if not exists forecasts (
   id integer primary key, prospect_id text not null, end_state text not null, probability real not null, made_at text,
   release text, outcome text, scored_at text, agent text
 );
+create table if not exists notes (
+  id integer primary key, prospect_id text not null, agent text not null, stage text, knows text, unsure text, expects text,
+  tainted integer not null default 0, at text, event text
+);
+create table if not exists observations (
+  id integer primary key, prospect_id text not null, pattern text not null, kind text not null, at text, event text,
+  unique (prospect_id, pattern)
+);
+create table if not exists playbook (
+  id integer primary key, text text not null, agents_json text not null, helpful integer not null default 0,
+  harmful integer not null default 0, cites_json text not null default '[]', source text not null, created_at text,
+  retired_at text, why_retired text
+);
+create table if not exists playbook_uses (
+  id integer primary key, prospect_id text not null, entry_id integer not null, agent text, event text, credited integer not null default 0
+);
 create table if not exists outcomes (
   id integer primary key, prospect_id text not null, outcome text not null, at text, event text, real_at real not null,
   detail_json text not null default '{}'
@@ -59,6 +76,8 @@ class OperatorStore(ProductStore):
         self.db.executescript(SCHEMA)
         if "agent" not in {r[1] for r in self.db.execute("pragma table_info(forecasts)")}:  # a store made before 25 Dec
             self.db.execute("alter table forecasts add column agent text")
+        if "tainted" not in {r[1] for r in self.db.execute("pragma table_info(memory_entries)")}:  # before Part B step 3
+            self.db.execute("alter table memory_entries add column tainted integer not null default 0")
 
     # ---- runs and stops: the first answer is the answer (operator contract: idempotent start_session and stop)
 
@@ -132,6 +151,70 @@ class OperatorStore(ProductStore):
         """What the world or the owner did: a reply, a stage reached, an owner's decision. The teacher of the learning record."""
         self.db.execute("insert into outcomes (prospect_id, outcome, at, event, real_at, detail_json) values (?,?,?,?,?,?)",
                         (prospect_id, outcome, at, event, time.time(), canonical_json(detail or {})))
+        self._credit_playbook(prospect_id, VALUE.get(outcome, 0.0), at)
+
+    # ---- the run playbook and its credit (Part B step 3): advisory entries, counted by outcomes, never carried to another run
+
+    def _credit_playbook(self, prospect_id: str, value: float, at: str | None) -> None:
+        """A valued outcome credits each entry used on that prospect since its last valued outcome, once: helpful when the owner
+        gains, harmful when the owner loses. An entry harmful twice more than helpful retires itself."""
+        if not value:
+            return
+        ids = sorted({r[0] for r in self.db.execute("select entry_id from playbook_uses where prospect_id = ? and credited = 0", (prospect_id,))})
+        if not ids:
+            return
+        self.db.execute("update playbook_uses set credited = 1 where prospect_id = ? and credited = 0", (prospect_id,))
+        column = "helpful" if value > 0 else "harmful"
+        for i in ids:
+            self.db.execute(f"update playbook set {column} = {column} + 1 where id = ?", (i,))
+        self.db.execute("update playbook set retired_at = coalesce(?, datetime('now')), why_retired = 'harmful twice more than helpful'"
+                        " where retired_at is null and harmful >= helpful + 2", (at,))  # a null time would leave it open
+
+    def blame_playbook(self, entry_ids: list[int], *, at: str | None) -> None:
+        """A proposal the owner's rules refused counts against the entries its step used: a refusal reaches no outcome, so outcomes
+        alone would never retire an entry that leads agents into refused sends (review, 25 Dec)."""
+        for i in entry_ids:
+            self.db.execute("update playbook set harmful = harmful + 1 where id = ?", (i,))
+        self.db.execute("update playbook set retired_at = coalesce(?, datetime('now')), why_retired = 'harmful twice more than helpful'"
+                        " where retired_at is null and harmful >= helpful + 2", (at,))  # a null time would leave it open
+
+    def add_playbook(self, text: str, agents: list[str], cites: list[str], *, source: str, at: str | None) -> int | None:
+        if self.db.execute("select 1 from playbook where lower(text) = lower(?)", (text,)).fetchone():
+            return None
+        return self.db.execute("insert into playbook (text, agents_json, cites_json, source, created_at) values (?,?,?,?,?)",
+                               (text, canonical_json(agents), canonical_json(cites), source, at)).lastrowid
+
+    def retire_playbook(self, entry_id: int, *, at: str | None, why: str) -> bool:
+        return self.db.execute("update playbook set retired_at = coalesce(?, datetime('now')), why_retired = ? where id = ? and retired_at is null",
+                               (at, why[:200], entry_id)).rowcount == 1
+
+    def playbook(self, *, open_only: bool = True) -> list[dict[str, Any]]:
+        rows = self.db.execute("select * from playbook where (? = 0 or retired_at is null) order by id", (int(open_only),))
+        return [{**dict(r), "agents": json.loads(r["agents_json"]), "cites": json.loads(r["cites_json"])} for r in rows]
+
+    def use_playbook(self, prospect_id: str, entry_ids: list[int], *, agent: str, event: str | None) -> None:
+        for i in entry_ids:
+            self.db.execute("insert into playbook_uses (prospect_id, entry_id, agent, event) values (?,?,?,?)", (prospect_id, i, agent, event))
+
+    # ---- hand-off notes and the market notebook (Part B step 3)
+
+    def add_note(self, prospect_id: str, agent: str, *, stage: str | None, knows: str, unsure: str, expects: str, tainted: bool,
+                 at: str | None, event: str | None) -> None:
+        self.db.execute("insert into notes (prospect_id, agent, stage, knows, unsure, expects, tainted, at, event) values (?,?,?,?,?,?,?,?,?)",
+                        (prospect_id, agent, stage, knows, unsure, expects, int(tainted), at, event))
+
+    def notes(self, prospect_id: str, limit: int = 3) -> list[dict[str, Any]]:
+        rows = self.db.execute("select * from notes where prospect_id = ? order by id desc limit ?", (prospect_id, limit)).fetchall()
+        return [dict(r) for r in reversed(rows)]
+
+    def observe(self, prospect_id: str, pattern: str, kind: str, *, at: str | None, event: str | None) -> bool:
+        return self.db.execute("insert or ignore into observations (prospect_id, pattern, kind, at, event) values (?,?,?,?,?)",
+                               (prospect_id, pattern, kind, at, event)).rowcount == 1
+
+    def notebook(self) -> list[dict[str, Any]]:
+        rows = self.db.execute("select pattern, kind, count(distinct prospect_id) as prospects, min(at) as first_at, max(at) as last_at"
+                               " from observations group by pattern, kind order by prospects desc, pattern")
+        return [dict(r) for r in rows]
 
     def outcomes(self) -> list[dict[str, Any]]:
         return [{**dict(r), "detail": json.loads(r["detail_json"])} for r in self.db.execute("select * from outcomes order by id")]
@@ -172,11 +255,12 @@ class OperatorStore(ProductStore):
 
     # ---- memory in three scopes, append-only, with forgetting (DESIGN C5, C13)
 
-    def remember(self, scope: str, entity_id: str, field_key: str, value: Any, *, source: str) -> int:
+    def remember(self, scope: str, entity_id: str, field_key: str, value: Any, *, source: str, tainted: bool = False) -> int:
+        """tainted: the value came from a prospect's words, or from a step that read them (taint follows content, Part B step 3)."""
         self.db.execute("begin immediate")
         try:
-            cur = self.db.execute("insert into memory_entries (scope, entity_id, field_key, value_json, source, created_at) values (?,?,?,?,?,?)",
-                                  (scope, entity_id, field_key, canonical_json(value), source, time.time()))
+            cur = self.db.execute("insert into memory_entries (scope, entity_id, field_key, value_json, source, created_at, tainted)"
+                                  " values (?,?,?,?,?,?,?)", (scope, entity_id, field_key, canonical_json(value), source, time.time(), int(tainted)))
             new_id = cur.lastrowid
             self.db.execute("update memory_entries set replaced_by = ? where scope = ? and entity_id = ? and field_key = ? and entry_id != ?"
                             " and replaced_by is null", (new_id, scope, entity_id, field_key, new_id))
@@ -186,6 +270,11 @@ class OperatorStore(ProductStore):
             if self.db.in_transaction:
                 self.db.execute("rollback")
             raise
+
+    def tainted_fields(self, scope: str, entity_id: str) -> set[str]:
+        rows = self.db.execute("select field_key from memory_entries where scope = ? and entity_id = ? and replaced_by is null and"
+                               " forgotten_at is null and tainted = 1", (scope, entity_id))
+        return {r["field_key"] for r in rows}
 
     def recall(self, scope: str, entity_id: str) -> dict[str, Any]:
         rows = self.db.execute("select field_key, value_json, forgotten_at from memory_entries where scope = ? and entity_id = ? and"

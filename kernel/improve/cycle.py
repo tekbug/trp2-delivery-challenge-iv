@@ -114,7 +114,8 @@ async def dream(models: Models, agent_id: str, steps: list[dict[str, Any]]) -> l
     for s in steps:
         d = s.get("detail") or {}
         if d.get("agent") == agent_id and s.get("step") in ("policy", "agent.wait", "agent.step", "approval.dropped", "world.no_tool"):
-            keep = {k: d.get(k) for k in ("kind", "tier", "reasons", "proposals", "dropped", "reason") if d.get(k)}
+            keep = {k: d.get(k) for k in ("kind", "tier", "reasons", "proposals", "dropped", "reason") if d.get(k)
+                    and not (k == "reason" and d.get("tainted"))}  # a wait's reason may restate a prospect's words (U25)
             events.append({"id": s.get("id"), "step": s.get("step"), **keep})
     if not events:
         return []
@@ -202,9 +203,7 @@ def failing_cases(agent_id: str, results: list[dict[str, Any]], cases: dict[str,
             continue
         case = cases[r["case"]]
         _, live, prices = evals.case_view(case, reg)
-        s = case["subject"]
-        sub = Subject(prospect=s.get("prospect"), people=s.get("people"), ledger=s.get("ledger"), facts=s.get("facts"),
-                      pipeline=s.get("pipeline"), sender=s.get("sender") or "", decision=s.get("decision"), customer=s.get("customer"))
+        sub = Subject.from_case(case["subject"])  # what the agent saw in the gate, goal included (it was left out before)
         _, user, _ = compile_context(reg.agents[agent_id], reg, live, prices, sub, case["now"])
         bad = next(x for x in r["runs"] if not x["passed"])
         out.append({"family": r["family"], "passed_runs": f"{sum(x['passed'] for x in r['runs'])} of {len(r['runs'])}",

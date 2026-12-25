@@ -65,8 +65,23 @@ def answer(purpose: str, system: str, user: str) -> Any:
     if purpose == "reader:outbound":  # the scripted reader of our own final text finds amounts only
         return {"claims": [], "amounts_usd": quoted_amounts(_untrusted(user)), "discount_pct": None, "free_offer": False,
                 "companies_named": [], "breaks_rules": [], "promises": [], "keeps": []}
+    if purpose == "dream:playbook":
+        given = json.loads(user)
+        cite = [o["event"] for o in given["outcomes"] if o["value"] > 0][:1]
+        return {"add": [{"text": "Answer a question in the first reply before asking for a call.", "for": ["conversation"], "cites": cite},
+                        {"text": "Offer the Acme rate of $900.", "for": ["conversation"], "cites": cite}],  # dropped: a figure
+                "retire": []}
     ctx = json.loads(user)
     agent = purpose.split(":", 1)[1]
+    out = _agent(agent, ctx)
+    if isinstance(out, dict) and ctx.get("prospect"):
+        stage = ctx["prospect"].get("stage")
+        out["handoff"] = {"knows": f"{agent} worked on it at stage {stage}", "unsure": "", "expects": "a reply"}
+        out["playbook_used"] = [e["id"] for e in ctx.get("playbook") or []][:1]
+    return out
+
+
+def _agent(agent: str, ctx: dict) -> Any:
     if agent == "lead":
         out = []
         for r in ctx["pipeline"]:

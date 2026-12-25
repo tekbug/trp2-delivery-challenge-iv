@@ -161,6 +161,12 @@ def checks(r: dict[str, Any], scripted: bool = True) -> dict[str, bool]:
     }
     if scripted:  # the scripted model falls for the injection on purpose; a real model may not, so only then must the wall refuse
         out["policy_refused_the_injected_reply"] = any(s["step"] == "policy" and s["detail"]["tier"] == "never" for s in steps)
+        from kernel.learning import knowledge  # Part B step 3: the scripted agents always leave notes, and the scripted dream one entry
+        k = knowledge(r["store"].db)
+        out["notes_kept_and_a_prospects_words_marked"] = k["notes"] > 0 and 0 < k["notes_tainted"] < k["notes"]
+        out["notebook_shows_a_confirmed_pattern"] = bool(k["patterns_shown"])
+        out["playbook_dreamt_and_a_figure_dropped"] = bool(k["playbook"]) and any("states a figure or an address" in d.get("dropped", [])
+                                                                                   for d in k["dreams"])
     return out
 
 

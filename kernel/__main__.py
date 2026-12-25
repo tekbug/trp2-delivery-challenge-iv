@@ -5,7 +5,9 @@
 
 Keys come from .env and stay there; a setting given on the command line wins over .env. The serving wallet is RUN_BUDGET_USD
 (default $2, the per-order cap; $0.80 for the graded run, planning/TRACKER.md). Improvement cycles while serving are off unless
-IMPROVE_PER_DAY=1 (proposal A6: no gated cycles during a graded run).
+IMPROVE_PER_DAY=1 (proposal A6: no gated cycles during a graded run). The run playbook is dreamt once a simulated day from the
+serving wallet unless DREAM_PER_DAY=0, and never once less than DREAM_FLOOR (default 0.30, so $0.24 of $0.80) of the wallet is left (Part B step 3:
+advisory, inside the run only).
 """
 import argparse
 import asyncio
@@ -81,8 +83,10 @@ async def serve() -> None:
             finally:
                 add_spent(w.spent)
     op = Operator(store=store, registry=registry.load(), models=models, release=os.environ.get("RELEASE", "v1"),
-                  world_factory=lambda url, token: McpWorld(url, token, timeout_s=20.0), improver=improver)
+                  world_factory=lambda url, token: McpWorld(url, token, timeout_s=20.0), improver=improver,
+                  dream_per_day=os.environ.get("DREAM_PER_DAY", "1") == "1", dream_floor=float(os.environ.get("DREAM_FLOOR") or 0.30))
     store.record_step("serve", op.release, "serve.start", {"wallet_usd": wallet.cap, "improve_per_day": improver is not None,
+                                                           "dream_per_day": op.dream_per_day,
                                                            "agents": {a: v["version"] for a, v in op.reg.agents.items()}})
     door = OperatorDoor(op, secret=secret or None)
     ways = []
