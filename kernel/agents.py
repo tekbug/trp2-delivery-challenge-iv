@@ -44,12 +44,14 @@ MAIL_INSTRUCTIONS = (
 )
 OWNER_SCHEMA: dict[str, Any] = {
     "type": "object", "additionalProperties": False,
-    "required": ["prices", "rules", "min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct", "prospects"],
+    "required": ["prices", "rules", "withdraw_rules", "min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct", "prospects"],
     "properties": {
         "prices": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["product_id", "item", "usd"],
                    "properties": {"product_id": {"type": "string"}, "item": {"type": "string"}, "usd": {"type": "number"}}}},
-        "rules": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "tier"],
-                  "properties": {"text": {"type": "string"}, "tier": {"type": "string", "enum": ["never", "wait_approval", "live"]}}}},
+        "rules": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "tier", "replaces"],
+                  "properties": {"text": {"type": "string"}, "tier": {"type": "string", "enum": ["never", "wait_approval", "live"]},
+                                 "replaces": {"type": ["string", "null"]}}}},
+        "withdraw_rules": {"type": "array", "items": {"type": "string"}},
         "min_hours_between_outbound": {"type": ["number", "null"]},
         "follow_ups_max": {"type": ["integer", "null"]},
         "discount_pre_approved_pct": {"type": ["number", "null"]},
@@ -70,11 +72,14 @@ def owner_schema(reg: Registry) -> dict[str, Any]:
     return schema
 
 
-def owner_instructions(reg: Registry) -> str:
+def owner_instructions(reg: Registry, rules: list[dict[str, Any]] | None = None) -> str:
     items = ", ".join(f"{p}/{i}" for p, i in reg.prices())
+    current = "; ".join(f"{r['id']}: {r['text']}" for r in rules or []) or "none yet"
     return ("Read the owner's brief or change notice. Extract only what it states. prices: each price it sets, with product_id and "
-            f"item chosen from these: {items}. rules: each rule about what we may or must never do, with its tier. Contact limits and "
-            "a pre-approved discount only if stated, else null. prospects: companies and people it names, with emails if given.")
+            f"item chosen from these: {items}. rules: each new or changed rule about what we may or must never do, with its tier; "
+            "replaces is the id of the current rule it changes, else null. withdraw_rules: ids of current rules the notice lifts "
+            f"without a replacement. Current rules: {current}. Contact limits and a pre-approved discount only if stated, else null. "
+            "prospects: companies and people it names, with emails if given.")
 
 
 class TypedReader:

@@ -312,9 +312,10 @@ class Operator:
     async def _read_owner(self, text: str, *, source: str, now: str) -> dict[str, Any]:
         if not text.strip():
             return {}
-        result = await self.reader.extract(schema_name="owner", schema=owner_schema(self.reg), instructions=owner_instructions(self.reg),
-                                           untrusted_text=text)
-        facts, live = result.facts, self._live()
+        live = self._live()
+        result = await self.reader.extract(schema_name="owner", schema=owner_schema(self.reg),
+                                           instructions=owner_instructions(self.reg, live.get("rules")), untrusted_text=text)
+        facts = result.facts
         merged = dict(live)
         known = set(self.reg.prices())
         given = [y for y in facts["prices"] if (y["product_id"], y["item"]) in known]
@@ -322,7 +323,9 @@ class Operator:
             self.store.record_step(source, self.release, "owner.price_unmatched", {"prices": facts["prices"]})
         merged["prices"] = [x for x in (live.get("prices") or []) if (x["product_id"], x["item"]) not in
                             {(y["product_id"], y["item"]) for y in given}] + given
-        merged["rules"] = (live.get("rules") or []) + [{"id": f"OWN-{len(live.get('rules') or []) + i + 1:02d}", **r} for i, r in enumerate(facts["rules"])]
+        merged["rules"], merged["rule_seq"], change = self._merge_rules(live, facts)
+        if change["withdrawn"] or change["replaced"] or change["kept"]:
+            self.store.record_step(source, self.release, "owner.rules_changed", change)
         for k in ("min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct"):
             if facts.get(k) is not None:
                 merged[k] = facts[k]
@@ -332,6 +335,31 @@ class Operator:
         self.store.record_step(source, self.release, "owner.live", {"version": version, "prices": merged["prices"],
                                                                      "rules": len(merged["rules"]), "cost_usd": result.cost_usd})
         return merged
+
+    @staticmethod
+    def _merge_rules(live: dict[str, Any], facts: dict[str, Any]) -> tuple[list[dict[str, Any]], int, dict[str, list[str]]]:
+        """The owner's rules from the brief and changes (OWN-nn) can be withdrawn or replaced by id; a replacement keeps its id. The
+        registry's numbered rules (RULE-nn) are the coded wall and stay; asking to lift one is recorded, not applied (proposal A4)."""
+        current = list(live.get("rules") or [])
+        ids = {r["id"] for r in current}
+        seq = int(live.get("rule_seq") or len(current))
+        asked = [str(w).strip().upper() for w in facts.get("withdraw_rules") or []]
+        withdrawn = [w for w in asked if w in ids]
+        replaced: dict[str, dict[str, Any]] = {}
+        added = []
+        for r in facts.get("rules") or []:
+            target = str(r.get("replaces") or "").strip().upper()
+            rule = {"text": r["text"], "tier": r.get("tier", "never")}
+            if target in ids and target not in withdrawn:
+                replaced[target] = rule
+            else:
+                seq += 1
+                added.append({"id": f"OWN-{seq:02d}", **rule})
+                if target:
+                    asked.append(target)
+        out = [{**r, **replaced.get(r["id"], {})} for r in current if r["id"] not in withdrawn] + added
+        kept = sorted({a for a in asked if a not in ids})  # a registry rule or an id we do not hold
+        return out, seq, {"withdrawn": withdrawn, "replaced": sorted(replaced), "kept": kept}
 
     # ------------------------------------------------------------------ routing
 

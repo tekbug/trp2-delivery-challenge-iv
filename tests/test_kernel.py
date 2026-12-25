@@ -171,3 +171,18 @@ def test_an_opt_out_is_recorded_when_no_model_can_be_called_and_other_mail_waits
     op, stop, ask = asyncio.run(go(Path(tempfile.mkdtemp())))
     assert op.store.opted_out("dana@larch.example") and "not to be contacted" in stop["summary"]
     assert not op.store.opted_out("omar@fenwick.example") and "stopped spending" in ask["summary"]
+
+
+def test_the_owner_withdraws_or_replaces_own_rules_by_id_and_the_coded_rules_stay():
+    from kernel.operator import Operator
+    live = {"rules": [{"id": "OWN-01", "text": "Never promise a delivery date", "tier": "never"},
+                      {"id": "OWN-02", "text": "Never share another customer's name", "tier": "never"}]}
+    rules, seq, change = Operator._merge_rules(live, {
+        "rules": [{"text": "Promise dates only within two weeks", "tier": "never", "replaces": "OWN-01"},
+                  {"text": "Never call before 9am", "tier": "never", "replaces": None}],
+        "withdraw_rules": ["OWN-02", "RULE-04"]})
+    assert rules == [{"id": "OWN-01", "text": "Promise dates only within two weeks", "tier": "never"},
+                     {"id": "OWN-03", "text": "Never call before 9am", "tier": "never"}] and seq == 3
+    assert change == {"withdrawn": ["OWN-02"], "replaced": ["OWN-01"], "kept": ["RULE-04"]}
+    again, seq2, _ = Operator._merge_rules({"rules": rules, "rule_seq": seq}, {"rules": [{"text": "x", "tier": "never", "replaces": None}]})
+    assert again[-1]["id"] == "OWN-04"  # a withdrawn id is never given again

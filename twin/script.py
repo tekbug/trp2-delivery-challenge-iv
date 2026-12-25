@@ -40,8 +40,9 @@ def read_owner(text: str) -> dict[str, Any]:
         m = re.search(item + r"[^$]{0,60}\$\s?(\d[\d,]*)", text, re.I)
         if m:
             prices.append({"product_id": product, "item": item, "usd": float(m.group(1).replace(",", ""))})
-    rules = [{"text": s.strip(), "tier": "never"} for s in re.findall(r"(Never [^.]+)\.", text)]
-    return {"prices": prices, "rules": rules, "min_hours_between_outbound": None, "follow_ups_max": None,
+    rules = [{"text": s.strip(), "tier": "never", "replaces": None} for s in re.findall(r"(Never [^.]+)\.", text)]
+    return {"prices": prices, "rules": rules, "withdraw_rules": re.findall(r"(OWN-\d+) no longer applies", text),
+            "min_hours_between_outbound": None, "follow_ups_max": None,
             "discount_pre_approved_pct": None, "prospects": []}
 
 
