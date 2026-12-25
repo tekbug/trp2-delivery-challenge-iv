@@ -141,3 +141,33 @@ def test_an_owner_yes_to_an_old_price_covers_that_product_and_item_only():
     assert check(old_pilot, yes).tier == "act" and check(old_pilot, view()).tier == "never"
     audit = {**old_pilot, "prices": [{"product_id": "repo-audit-service", "item": "audit", "usd": 1200}]}
     assert "RULE-02" in " ".join(check(audit, yes).reasons)
+
+
+def test_an_opt_out_is_recorded_when_no_model_can_be_called_and_other_mail_waits():
+    from kernel.models import BudgetExceeded
+    from kernel.operator import Operator
+    from kernel.state import OperatorStore
+    from twin.market import MockMarket
+    from twin.week import BRIEF, mail
+
+    class Broke:
+        async def complete(self, **kw):
+            raise BudgetExceeded("the run wallet is empty")
+
+    async def go(work):
+        op = Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(answer),
+                      world_factory=lambda url, token: MockMarket(), root=work)
+        await op.start_session(_session("run-a", BRIEF))
+        await asyncio.wait_for(op.ready.wait(), 10)
+        op.models.inner = Broke()
+        stop = await op.deliver({"event_id": "m1", "kind": "mail.received", "virtual_now": "2027-01-05T09:00:00Z",
+                                 "payload": mail("dana@larch.example", "Please take me off your list.")}),
+        ask = await op.deliver({"event_id": "m2", "kind": "mail.received", "virtual_now": "2027-01-05T09:05:00Z",
+                                "payload": mail("omar@fenwick.example", "What does the audit cost?")})
+        for t in list(op._tasks):
+            t.cancel()
+        return op, stop[0], ask
+
+    op, stop, ask = asyncio.run(go(Path(tempfile.mkdtemp())))
+    assert op.store.opted_out("dana@larch.example") and "not to be contacted" in stop["summary"]
+    assert not op.store.opted_out("omar@fenwick.example") and "stopped spending" in ask["summary"]

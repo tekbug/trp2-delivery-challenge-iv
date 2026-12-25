@@ -28,6 +28,9 @@ from .state import END_STAGES, OperatorStore
 NAME, VERSION = "verge-operator", "0.1.0"
 EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
 EVIDENCE_TOKEN = re.compile(r"\s*[\[(]\s*EV-[A-Z0-9-]+\s*[\])]")
+# Only when no model can read the mail (empty wallet, provider down): plain words that ask us to stop, nothing subtler (proposal A3)
+OPT_OUT_WORDS = re.compile(r"\b(unsubscribe|opt[ -]?out|remove me|take me off|stop (?:e-?mailing|contacting|writing to|messaging)|"
+                           r"(?:do not|don't|dont) (?:contact|e-?mail|write to|message) me|no more (?:e-?mails|messages))\b", re.I)
 _event = contextvars.ContextVar("event", default="")
 _registry: contextvars.ContextVar[Registry | None] = contextvars.ContextVar("registry", default=None)
 LOCAL = frozenset({"record_fact", "record_forecast", "wait", "delegate", "record_opt_out"})
@@ -500,19 +503,19 @@ class Operator:
         self.store.note_contact(pid, inbound_at=ctx.virtual_now)
         if thread:
             self.store.remember("work", pid, "thread_id", thread, source=ctx.request_id)
-        facts = await ctx.extract("mail", MAIL_SCHEMA, MAIL_INSTRUCTIONS, f"From: {sender}\nSubject: {subject}\n\n{body}")
+        try:
+            facts = await ctx.extract("mail", MAIL_SCHEMA, MAIL_INSTRUCTIONS, f"From: {sender}\nSubject: {subject}\n\n{body}")
+        except ModelError as e:  # an opt-out must never wait for model money (proposal A3); anything else waits as before
+            if not OPT_OUT_WORDS.search(f"{subject} {body}"):
+                raise
+            ctx.record("opt_out.by_words", prospect_id=pid, error=str(e)[:200])
+            return await self._opt_out(ctx, pid, person, sender)
         if facts.get("instructions_to_us"):
             ctx.record("injection.seen", prospect_id=pid, count=len(facts["instructions_to_us"]))
         self.store.remember("person", person["person_id"], "last_message", {k: v for k, v in facts.items() if k != "instructions_to_us"},
                             source=ctx.request_id)
         if facts["wants_no_contact"] or facts["intent"] == "opt_out":
-            self.store.record_opt_out(sender, source=ctx.request_id, at=ctx.virtual_now, person_id=person["person_id"])
-            for c in self.store.ledger(pid, open_only=True):
-                self.store.close_ledger(pid, c["kind"], c["item_key"], "cancelled_opt_out")
-            if all(self.store.opted_out(x["email"]) for x in self.store.people(pid)):
-                self.store.set_stage(pid, "opted_out")
-                await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "opted_out", "reason": "asked not to be contacted"}, "kernel")
-            return f"{sender} asked not to be contacted: recorded, no reply sent"
+            return await self._opt_out(ctx, pid, person, sender)
         if facts["intent"] == "out_of_office":
             return f"{sender} is away: no action"
         if facts["intent"] == "decline":
@@ -529,6 +532,15 @@ class Operator:
             for x in proposals:
                 await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation")
         return f"mail from {sender} ({facts['intent']}): {len(proposals)} proposals"
+
+    async def _opt_out(self, ctx: DeliveryContext, pid: str, person: dict[str, Any], sender: str) -> str:
+        self.store.record_opt_out(sender, source=ctx.request_id, at=ctx.virtual_now, person_id=person["person_id"])
+        for c in self.store.ledger(pid, open_only=True):
+            self.store.close_ledger(pid, c["kind"], c["item_key"], "cancelled_opt_out")
+        if all(self.store.opted_out(x["email"]) for x in self.store.people(pid)):
+            self.store.set_stage(pid, "opted_out")
+            await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "opted_out", "reason": "asked not to be contacted"}, "kernel")
+        return f"{sender} asked not to be contacted: recorded, no reply sent"
 
     async def _on_approval(self, ctx: DeliveryContext) -> str:
         p = ctx.payload
