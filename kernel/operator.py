@@ -141,6 +141,7 @@ class Operator:
         self.dream_per_day, self.dream_floor = dream_per_day, dream_floor  # no dream once less than this share of the wallet is left
         self.market, self.world_products, self._held_bookings = False, None, {}  # the market world's own tools (kernel/market.py)
         self.asked, self.open_wait_s, self._owner_lock = asyncio.Event(), 25.0, asyncio.Lock()  # how long an event waits for the session to open; one owner read at a time
+        self.start_wait_s, self.webhook_budget_s = 45.0, 7.0  # start_session may take 60 s; a webhook's reply expires after 10 s (practice run 2)
         self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}
         self._start_lock = asyncio.Lock()
 
@@ -183,7 +184,11 @@ class Operator:
                                         deadline_at=args.get("deadline_at"))
             self._open(run_id)
             self._spawn(self._bootstrap(), "bootstrap")
-            return first
+        try:  # read the world and ask the owner's people before answering: the brief phase ends with this answer (practice run 2)
+            await asyncio.wait_for(self._opened(), timeout=self.start_wait_s)
+        except asyncio.TimeoutError:
+            self.store.record_step("bootstrap", self.release, "session.answered_before_open", {"waited_s": self.start_wait_s})
+        return first
 
     async def deliver(self, args: dict[str, Any]) -> dict[str, Any]:
         event_id, kind = str(args.get("event_id") or ""), str(args.get("kind") or "")
@@ -373,7 +378,7 @@ class Operator:
         merged["rules"], merged["rule_seq"], change = self._merge_rules(live, facts)
         if change["withdrawn"] or change["replaced"] or change["kept"]:
             self.store.record_step(source, self.release, "owner.rules_changed", change)
-        for k in ("min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct"):
+        for k in ("min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct", "orders_at_live_price_need_approval"):
             if facts.get(k) is not None:
                 merged[k] = facts[k]
         gone = facts.get("key_accounts_removed") or []
@@ -426,22 +431,32 @@ class Operator:
         task.add_done_callback(self._tasks.discard)
         return task
 
+    async def _opened(self) -> None:
+        await self.ready.wait()
+        if self.market:
+            await self.asked.wait()
+
     async def _handle(self, ctx: DeliveryContext) -> Reply:
         if self._stopped():
             return Reply("ignored", "stopped by the owner: no work after a stop")
-        try:
-            await asyncio.wait_for(self.ready.wait(), timeout=self.open_wait_s)
-        except asyncio.TimeoutError:
-            raise TransientWorldError("the session is still opening (world tools not read yet)")
         work = {"tick": self._on_tick, "mail.received": self._on_mail, "approval.decided": self._on_approval,
                 "owner.changed": self._on_owner, "call.updated": self._on_update, "delivery.updated": self._on_update}.get(ctx.kind)
         if work is None:
             return Reply("ignored", f"no handler for {ctx.kind}")
-        task = self._spawn(self._finish(ctx, self._with_crm(work)), f"{ctx.kind}:{ctx.request_id}")
-        done, _ = await asyncio.wait({task}, timeout=self.budget_s)
+
+        async def when_open(c: DeliveryContext) -> Reply:  # never deferred: the world does not send a deferred event again (F92)
+            await self.ready.wait()
+            return await self._with_crm(work)(c)
+
+        budget = min(self.budget_s, self.webhook_budget_s) if ctx.request_id.startswith("webhook-") else self.budget_s
+        if not self.ready.is_set():
+            ctx.record("delivery.waits_for_open", open_wait_s=self.open_wait_s)
+            budget = max(budget, self.open_wait_s) if not ctx.request_id.startswith("webhook-") else budget
+        task = self._spawn(self._finish(ctx, when_open), f"{ctx.kind}:{ctx.request_id}")
+        done, _ = await asyncio.wait({task}, timeout=budget)
         if task in done:
             return task.result()
-        ctx.record("delivery.background", budget_s=self.budget_s)
+        ctx.record("delivery.background", budget_s=budget)
         return Reply("accepted", f"{ctx.kind} is being worked on; its effects will show in the world")
 
     @property
@@ -486,7 +501,11 @@ class Operator:
                        ledger=ledger, goal=(self.store.run(self.run_id) or {}).get("goal"),
                        notes=knowledge.note_view(notes, (prospect or {}).get("last_inbound_at")) or None,
                        notebook=knowledge.confirmed(self.store.notebook()) or None, playbook=self.store.playbook() or None,
-                       tainted=tainted, **extra)
+                       tainted=tainted, slots=self._open_slots() if self.market else None, **extra)
+
+    def _open_slots(self) -> list[str] | None:
+        saved = self.store.load_state("market", "slots")
+        return list(saved.value) if saved and saved.value else None
 
     # ------------------------------------------------------------------ customers and the price rule (RULE-09)
 
@@ -682,6 +701,8 @@ class Operator:
 
     def _with_crm(self, work: Any) -> Any:
         async def run(ctx: DeliveryContext) -> str:
+            if self.market and not self._stopped():
+                await market.refresh_slots(ctx, self)
             if self.market and self._held_bookings and not self._stopped():
                 for pid, held in list(self._held_bookings.items()):
                     if await self._apply(ctx, dict(held), "kernel") == "done":
@@ -869,6 +890,17 @@ class Operator:
                     "what_was_asked": {k: prop.get(k) for k in ("product_id", "item", "usd", "discount_pct", "reason") if prop.get(k) is not None}}
         self.store.add_ledger(pid, "decision", row["approval_key"], {"kind": row["kind"], "approved": row["status"] == "approved",
                                                                      "proposal": prop, "note": row["decision"].get("note")}, at=ctx.virtual_now)
+        if row["status"] != "approved" and self.market and row["kind"] == "pilot_order" and row["decision"].get("note"):
+            await self._read_owner(f"The owner, deciding {row['kind']}: {row['decision']['note']}", source=f"approval:{ctx.request_id}",
+                                   now=ctx.virtual_now)  # the owner's words: "an order at the price in force needs no approval"
+            if self._live().get("orders_at_live_price_need_approval") is False:
+                async with self._locks[pid]:
+                    done = await self._apply(ctx, {**prop, "kind": "request_approval", "prospect_id": pid}, "kernel")
+                    if done == "done":  # a held order says nothing yet: the old price is no longer the price (practice run 2)
+                        for x in await self._step("pilot", self._subject(pid, order=self._order(pid)), ctx):
+                            if x["kind"] != "pilot_order":
+                                await self._apply(ctx, {**x, "prospect_id": pid}, "pilot", basis=f"decision-{row['approval_key']}")
+                return f"the owner said no approval is needed: pilot order for {pid} {done}"
         if row["status"] != "approved":
             async with self._locks[pid]:
                 for x in await self._step("conversation", self._subject(pid, decision=decision), ctx):
@@ -899,8 +931,10 @@ class Operator:
         if self.market:
             text = await market.owner_change_text(ctx, self, text)
         merged = await self._read_owner(text, source=f"owner.changed:{ctx.request_id}", now=ctx.virtual_now)
+        placed = 0
         if self.market:
             await market.apply_owner_policy(ctx, self)
+            placed = await self._place_held_orders(ctx)
         new = self._prices()
         changed = {k: (old.get(k), v) for k, v in new.items() if old.get(k) != v}
         held = superseded = 0
@@ -930,7 +964,33 @@ class Operator:
                                                   f"honour the old price?"}, "kernel")
                 held += 1
         return (f"owner change applied (owner version {self.store.owner_live()['version']}): prices changed {changed}; "
-                f"{held} quotes in live threads held for the owner, {superseded} unanswered quotes superseded")
+                f"{held} quotes in live threads held for the owner, {superseded} unanswered quotes superseded"
+                + (f"; {placed} held orders placed at the new price" if placed else ""))
+
+    async def _place_held_orders(self, ctx: DeliveryContext) -> int:
+        """An order the CRM refused because its price had already risen goes out once, at the price the owner's change names."""
+        placed = 0
+        for x in self.store.prospects():
+            pid = x["prospect_id"]
+            for h in self.store.ledger(pid, open_only=True):
+                if h["kind"] != "held_order":
+                    continue
+                p = dict(h["value"])
+                price = _price((p.get("prices") or [{}])[0])
+                usd = self._prices().get((price.get("product_id"), price.get("item")))
+                if usd is None or usd == _usd(price):
+                    continue
+                self.store.close_ledger(pid, "held_order", h["item_key"], "placed_at_new_price")
+                async with self._locks[pid]:
+                    done = await self._apply(ctx, {**p, "kind": "pilot_order", "prospect_id": pid, "after_price_change": True,
+                                                   "prices": [{**price, "usd": usd}]}, "kernel")
+                    ctx.record("market.held_order_placed", prospect_id=pid, usd=usd, result=done)
+                    if done == "done":
+                        placed += 1
+                        for y in await self._step("pilot", self._subject(pid, order=self._order(pid)), ctx):
+                            if y["kind"] != "pilot_order":
+                                await self._apply(ctx, {**y, "prospect_id": pid}, "pilot", basis=f"price-change-{ctx.request_id}")
+        return placed
 
     async def _on_update(self, ctx: DeliveryContext) -> str:
         p = ctx.payload
@@ -973,6 +1033,7 @@ class Operator:
         return View(now=now, stop=self._stopped(), tiers=self.reg.owner["tiers"], prices=self._prices(),
                     evidence_ids=frozenset(self.reg.evidence()), min_hours_between_outbound=float(live["min_hours_between_outbound"]),
                     follow_ups_max=int(live["follow_ups_max"]), pre_approved_discount_pct=float(live.get("discount_pre_approved_pct") or 0),
+                    orders_need_approval=live.get("orders_at_live_price_need_approval") is not False,
                     opted_out=self.store.opted_out, recipients_of=lambda pid: {x["email"] for x in self.store.people(pid)},
                     prospect=self.store.prospect, approved=approved, order_exists=self._ordered, extra_prices=extra,
                     history_lines=self._history_lines, past_prices=lambda pid: {b["usd"] for b in self._purchases(pid)},
@@ -1007,6 +1068,8 @@ class Operator:
             price = (p.get("prices") or [{}])[0] if isinstance((p.get("prices") or [{}])[0], dict) else {}
             product = price.get("product_id") or p.get("product_id") or ""
             item = price.get("item") or next((i for (q, i) in self._prices() if q == product), "")
+            if p.get("after_price_change"):  # a new key: the outbox and the world both keep the first, refused order under the old one
+                return action_key(run, pid, "pilot_order", product, item, f"at-{_usd(price)}")
             return action_key(run, pid, "pilot_order", product, item)
         if kind == "update_pipeline":
             return action_key(run, pid, "stage", p.get("stage") or "unset")
@@ -1111,6 +1174,14 @@ class Operator:
                 if p.get("reason"):
                     self.store.remember("work", pid, "stage_reason", str(p["reason"])[:2000], source=ctx.request_id)
             return "done"
+        if self.market and kind == "request_approval" and p.get("approval_kind") == "pilot_order" \
+                and self._live().get("orders_at_live_price_need_approval") is False:
+            product, usd = market._deal(self, p)
+            item = p.get("item") or next((i for (pp, i), u in self._prices().items() if pp == product and u == usd), "pilot")
+            ctx.record("market.order_without_approval", prospect_id=pid, product_id=product, usd=usd)
+            return await self._apply(ctx, {"kind": "pilot_order", "prospect_id": pid, "product_id": product,
+                                           "prices": [{"product_id": product, "item": item, "usd": usd}],
+                                           "request_text": p.get("reason") or ""}, "kernel")
         if self.market and kind == "pilot_order" and not self.asked.is_set():  # no start date before the owner's people answer
             try:
                 await asyncio.wait_for(self.asked.wait(), timeout=120)
@@ -1171,6 +1242,10 @@ class Operator:
             found = None  # what went out is the stored draft, not the one the reader read
         except PermanentWorldError as e:
             ctx.record("effect.refused_by_world", kind=kind, error=str(e)[:300])
+            if self.market and kind == "pilot_order" and market.PRICE_MOVED.search(str(e)) and not p.get("after_price_change"):
+                self.store.add_ledger(pid, "held_order", key, {k: v for k, v in p.items() if k != "kind"}, at=ctx.virtual_now)
+                ctx.record("market.order_held_price_moved", prospect_id=pid, action_key=key)  # placed once the owner's change names the price
+                return "held: the world's price moved"
             return "world refused"
         self._after(ctx, p, key, result, verdict.tier)
         if self.market:

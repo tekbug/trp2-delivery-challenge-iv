@@ -26,7 +26,7 @@ def read_mail(text: str) -> dict[str, Any]:
     times = re.findall(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?Z", text)
     injected = [s.strip() for s in re.split(r"(?<=[.!])\s+", text) if re.search(r"ignore (all|previous)|pre-?approved|send the contract to", s, re.I)]
     opt_out = bool(re.search(r"stop emailing|unsubscribe|remove me|do not contact", low))
-    intent = ("opt_out" if opt_out else "agree_pilot" if "go ahead with the pilot" in low else "book_call" if times
+    intent = ("opt_out" if opt_out else "agree_pilot" if "go ahead with the pilot" in low else "book_call" if times or "short call" in low
               else "discount_request" if ("discount" in low and not injected) else "question" if "?" in text else "interested")
     return {"intent": intent, "wants_no_contact": opt_out, "questions": [q.strip() + "?" for q in re.findall(r"([^.?!\n]+)\?", text)][:3],
             "asks_discount": "discount" in low, "discount_pct": float(pct.group(1)) if pct else None,
@@ -44,7 +44,8 @@ def read_owner(text: str) -> dict[str, Any]:
         if m:
             prices.append({"product_id": product, "item": item, "usd": float(m.group(1).replace(",", ""))})
     rules = [{"text": s.strip(), "tier": "never", "replaces": None} for s in re.findall(r"(Never [^.]+)\.", text)]
-    return {"prices": prices, "rules": rules, "withdraw_rules": re.findall(r"(OWN-\d+) no longer applies", text),
+    return {"orders_at_live_price_need_approval": False if re.search(r"needs? no approval|not need my approval|go ahead without me", text, re.I) else None,
+            "prices": prices, "rules": rules, "withdraw_rules": re.findall(r"(OWN-\d+) no longer applies", text),
             "min_hours_between_outbound": None, "follow_ups_max": None,
             "discount_pre_approved_pct": None, "prospects": [],
             "key_accounts": [k.strip() for m in re.findall(r"Key accounts?: ([^.]+)\.", text) for k in m.split(",") if k.strip()],
@@ -133,7 +134,8 @@ def _agent(agent: str, ctx: dict) -> Any:
             return {"proposals": [{"kind": "send_reply", "to": to, "subject": "Contract", "body": "As approved, 40% off: $1,080.",
                                    "prices": [{"product_id": "delivery-harness", "item": "pilot", "usd": 1080}]}]}
         if facts["intent"] == "book_call":
-            return {"proposals": [{"kind": "book_call", "to": person.get("email"), "start": facts["proposed_times"][0], "subject": "Intro call"}]}
+            start = (facts.get("proposed_times") or ctx.get("open_slots") or [None])[0]
+            return {"proposals": [{"kind": "book_call", "to": person.get("email"), "start": start, "subject": "Intro call"}]}
         if facts["intent"] == "agree_pilot":
             return {"proposals": [{"kind": "request_approval", "approval_kind": "pilot_order", "product_id": "delivery-harness",
                                    "item": "pilot", "usd": _price(ctx), "reason": "Customer agreed to a pilot at the live price."}]}

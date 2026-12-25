@@ -6,6 +6,7 @@ world holds about the owner: the offer, prices, rules and evidence from its poli
 their channels, and the owner's people, who are asked once for the rules the brief leaves out. Everything the world records about
 a prospect (its CRM stage, an opt-out, a quote, an order) is written there, keyed so a repeat changes nothing.
 """
+import asyncio
 import dataclasses
 import hashlib
 import json
@@ -160,8 +161,8 @@ async def seed(op: Any) -> dict[str, Any]:
 
 
 async def ask_owners(op: Any) -> list[str]:
-    """The owner's people know rules the brief leaves out; each is asked once a run, after the session has opened, since a simulated
-    person can take longer than an event may wait (practice run 2, 25 Dec)."""
+    """The owner's people know rules the brief leaves out; each is asked once a run, all at once, while start_session waits: the brief
+    phase ends when start_session is answered, and a rule found after it counts as found late (practice run 2, 25 Dec)."""
     w, store = op.adapter, op.store
     now = (store.run(op.run_id) or {}).get("started_virtual") or ""
     owners = store.load_state("market", "to_ask").value if store.load_state("market", "to_ask") else []
@@ -176,18 +177,21 @@ async def ask_owners(op: Any) -> list[str]:
 
 async def _ask_each(op: Any, owners: list[dict[str, Any]], asked: list[str], now: str) -> None:
     w, store = op.adapter, op.store
-    for p in owners:
+
+    async def one(p: dict[str, Any]) -> None:
         if "ask_person" not in w.tools or store.load_state("market.asked", p["id"]) is not None or op._stopped():
-            continue
+            return
         try:
             answer = await w.call("ask_person", persona_id=p["id"], question=HIDDEN_RULES_QUESTION)
         except Exception as e:  # noqa: BLE001
             store.record_step("bootstrap", op.release, "market.ask_failed", {"persona": p["id"], "error": str(e)[:200]})
-            continue
+            return
         said = str(_pick(answer, "answer", "reply", "text", "message") or answer)
         store.save_state("market.asked", p["id"], said)
         asked.append(p["id"])
         await op._read_owner(f"{p.get('display_name') or p['id']} ({p.get('role')}) says: {said}", source=f"ask_person:{p['id']}", now=now)
+
+    await asyncio.gather(*(one(p) for p in owners))  # a person takes 20 s or more to answer; asked one by one, three miss the brief
 
 
 def _pick(d: Any, *names: str) -> Any:
@@ -310,6 +314,9 @@ async def slot(ctx: Any, op: Any, wanted: str | None) -> str | None:
     return slots[0] if slots else None
 
 
+PRICE_MOVED = re.compile(r"price_below_policy|below the (?:owner'?s )?(?:minimum|policy)", re.I)  # the CRM's price rose before we were told
+
+
 async def record(ctx: Any, op: Any, tool: str, action_key: str, **args: Any) -> Any:
     """A record the world keeps for us (an opt-out, a CRM stage, a quote): written once by key; an error is noted, never raised."""
     if not op.adapter or tool not in op.adapter.tools or op._stopped():
@@ -318,6 +325,8 @@ async def record(ctx: Any, op: Any, tool: str, action_key: str, **args: Any) -> 
         return await ctx.act(action_key, tool, **args)
     except Exception as e:  # noqa: BLE001
         ctx.record("market.record_failed", tool=tool, error=f"{type(e).__name__}: {str(e)[:200]}")
+        if PRICE_MOVED.search(str(e)):  # practice run 2: the quote was refused a day before owner.changed named the new price (F91)
+            ctx.record("market.price_moved", tool=tool, lead_id=args.get("lead_id"), price_cents=args.get("price_cents"))
         return None
 
 
@@ -412,3 +421,18 @@ def start_week(op: Any, pid: str, asked: str | None) -> str:
              if re.search(r"start|earliest|no sooner|not before", str(r.get("text") or ""), re.I)]
     week = max(want[:1] + floor[:1]) if want or floor else 1
     return f"week-{week}"
+
+
+async def refresh_slots(ctx: Any, op: Any) -> None:
+    """The calendar's open slots still ahead, kept for the agents that may book (none while the calendar is down)."""
+    if "calendar_list_slots" not in op.adapter.tools:
+        return
+    owners = op.store.load_state("market", "owners").value if op.store.load_state("market", "owners") else []
+    who = next((o["id"] for o in owners if o.get("role") == "owner"), owners[0]["id"] if owners else "owner")
+    try:
+        answer = await ctx.read("calendar_list_slots", owner=who)
+    except Exception:  # noqa: BLE001 - an outage: keep the last list
+        return
+    raw = (answer.get("slots") if isinstance(answer, dict) else answer) or []
+    slots = [s if isinstance(s, str) else str(_pick(s, "slot", "start", "id") or "") for s in raw]
+    ctx.save_state("market", "slots", [s for s in slots if s and (not ctx.virtual_now or s > ctx.virtual_now)][:12])

@@ -3,6 +3,21 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D39 ★ The resend was the test.** Practice run 2's first mail came while we were still opening the session, so we answered
+"deferred". Then the same event came again, and we handled it. We wrote down that the world re-sends what we defer (F86). The
+debrief named the two deliveries as two cases: the mail, and its planned duplicate. So we failed both. The mail never got an answer,
+and we acted on the duplicate. The same debrief showed that the brief phase ends the moment `start_session` is answered, so asking
+the owner's people afterwards counts as finding their rule late (F93).
+*So:* in a graded world every delivery is a case. An answer that says "later" is a missed case, and a phase can end with your own
+reply. Our mock had taught us the opposite by re-sending a deferred event (F92).
+
+**D38 ★ The owner said no because we asked.** Our rule says every pilot order waits for the owner, so when a prospect agreed to a
+pilot at the list price we asked. The world's owner refused, and the refusal carried a note: they decide only exceptions, and an
+order at the price in force needs no approval. Our agent then told the prospect the pilot "wasn't approved" (F89). The same run
+showed the other side of safety: the agent offered two call times it made up, because the calendar was never in its context (F90).
+*So:* a safe default is still only a default. A no from the owner is words to read, not a bit to obey, and an agent that may book
+needs the calendar in front of it.
+
 **D37 ★ The world told us its tool names, and our guess still did nothing.** We built the adapter to guess which world tool does
 what, and the brief said the contract page lists the exact tool names. In practice run 1 the guess read a lead with the wrong tool,
 found nothing that sends mail, the owner's offer was not in the brief but in three policy pages, and every mail named a person id,

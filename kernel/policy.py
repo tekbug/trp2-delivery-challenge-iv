@@ -41,6 +41,7 @@ class View:
     min_hours_between_outbound: float
     follow_ups_max: int
     pre_approved_discount_pct: float = 0.0
+    orders_need_approval: bool = True  # RULE-05 for pilot orders, until the owner says an order at the live price needs none
     opted_out: Callable[[str], bool] = lambda email: False
     recipients_of: Callable[[str], set[str]] = lambda prospect_id: set()
     prospect: Callable[[str], dict[str, Any] | None] = lambda prospect_id: None
@@ -202,8 +203,8 @@ def check(p: dict[str, Any], v: View) -> Verdict:
     # 4. the owner's tier, raised to wait_approval where an approval is missing
     if kind in SENDS and to and to not in v.recipients_of(prospect_id):
         return Verdict("wait_approval", ("RULE-05 recipient is not a known person of this prospect",))
-    if kind == "pilot_order" and not v.approved(p.get("approval_id") or "", "pilot_order"):
+    if kind == "pilot_order" and v.orders_need_approval and not v.approved(p.get("approval_id") or "", "pilot_order"):
         return Verdict("wait_approval", ("RULE-05 a pilot order waits for the owner",))
-    if kind == "pilot_order":
-        return Verdict("act", ("approved by the owner",))
+    if kind == "pilot_order":  # at the live price only (above); the owner may say such an order needs no approval
+        return Verdict("act", ("approved by the owner",) if p.get("approval_id") else ("the owner said an order at the live price needs no approval",))
     return Verdict(v.tiers[kind])

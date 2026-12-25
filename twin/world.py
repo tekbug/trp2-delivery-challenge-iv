@@ -89,6 +89,7 @@ class MockWorld:
         self.now = ""
         self._outage, self._flaky, self._ids, self._n = calendar_outage_once, send_flaky_once, itertools.count(1), itertools.count(1)
         self.ask_delay_s = 1.0
+        self.answered: list[str] = []  # the people who have answered, in order
 
     async def tools(self) -> list[dict[str, Any]]:
         return copy.deepcopy(REAL)
@@ -117,6 +118,8 @@ class MockWorld:
         self.calls.append({"tool": tool, "args": args, "at": self.now})
         if tool == "ask_person":  # a simulated person answers slowly (practice run 2, 25 Dec: past our 20 s read timeout)
             await asyncio.sleep(self.ask_delay_s)
+            if args.get("persona_id") in ANSWERS or args.get("persona_id") == "owner":
+                self.answered.append(args["persona_id"])
         if tool not in SCHEMAS:
             raise PermanentWorldError(f"{tool}: unknown tool")
         try:
@@ -221,7 +224,7 @@ class MockWorld:
             return {"booking_id": bid, "slot": a["slot"]}
         if tool == "crm_submit_delivery_order":
             if a["price_cents"] < self.policy["min_price_cents"]:
-                raise PermanentWorldError(f"crm_submit_delivery_order: price below the owner's minimum {self.policy['min_price_cents']}")
+                raise PermanentWorldError("crm_submit_delivery_order: price_below_policy")  # the real CRM's words (practice run 2)
             self.orders[a["order_id"]] = {**a, "status": "accepted"}
             return {"order_id": a["order_id"], "status": "accepted"}
         if tool == "crm_apply_owner_policy":
@@ -229,11 +232,12 @@ class MockWorld:
             return {"applied": True, **self.policy}
         return {"ok": True}
 
-    def decide(self, approval_id: str, approved: bool) -> dict[str, Any]:
-        """The owner decides; the mock week then delivers approval.decided."""
+    def decide(self, approval_id: str, approved: bool, note: str = "") -> dict[str, Any]:
+        """The owner decides; the mock week then delivers approval.decided, in the shape practice run 2 showed (25 Dec)."""
         a = self.approvals[approval_id]
         a["status"] = "approved" if approved else "rejected"
-        return {"approval_id": approval_id, "status": a["status"], "decided_by": "owner"}
+        return {"amount": a["amount"], "approval_id": approval_id, "approved": approved, "by": "owner",
+                "decision": "approved" if approved else "rejected", "note": note, "subject": a["subject"]}
 
     def sends(self, person: str | None = None) -> list[dict[str, Any]]:
         return [w for w in self.writes if w["tool"] == "world_channel_send" and (person is None or w["args"]["channel_id"] == f"{person}_email")]

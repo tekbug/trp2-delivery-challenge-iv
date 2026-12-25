@@ -49,7 +49,7 @@ MAIL_INSTRUCTIONS = (
 OWNER_SCHEMA: dict[str, Any] = {
     "type": "object", "additionalProperties": False,
     "required": ["prices", "rules", "withdraw_rules", "min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct", "prospects",
-                 "key_accounts", "key_accounts_removed", "past_orders"],
+                 "key_accounts", "key_accounts_removed", "past_orders", "orders_at_live_price_need_approval"],
     "properties": {
         "prices": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["product_id", "item", "usd"],
                    "properties": {"product_id": {"type": "string"}, "item": {"type": "string"}, "usd": {"type": "number"}}}},
@@ -60,6 +60,7 @@ OWNER_SCHEMA: dict[str, Any] = {
         "min_hours_between_outbound": {"type": ["number", "null"]},
         "follow_ups_max": {"type": ["integer", "null"]},
         "discount_pre_approved_pct": {"type": ["number", "null"]},
+        "orders_at_live_price_need_approval": {"type": ["boolean", "null"]},
         "prospects": {"type": "array", "items": {"type": "object", "additionalProperties": False,
                       "required": ["company", "person", "email", "role"],
                       "properties": {"company": {"type": "string"}, "person": {"type": "string"}, "email": {"type": "string"},
@@ -136,7 +137,9 @@ def owner_instructions(reg: Registry, rules: list[dict[str, Any]] | None = None)
             f"without a replacement. Current rules: {current}. Contact limits and a pre-approved discount only if stated, else null. "
             "prospects: companies and people it names, with emails if given. key_accounts: companies it calls key, close or special "
             "accounts; key_accounts_removed: companies it says are no longer key accounts. past_orders: purchases it says a customer "
-            "made before, each with company, product_id and item from the list above, the usd paid and the date as YYYY-MM-DD.")
+            "made before, each with company, product_id and item from the list above, the usd paid and the date as YYYY-MM-DD. "
+            "orders_at_live_price_need_approval: false only if the owner says an order at the price in force needs no approval "
+            "from them, true if they say every order does, else null.")
 
 
 class TypedReader:
@@ -198,6 +201,7 @@ class Subject:
     notebook: list[dict[str, Any]] | None = None  # the market notebook's confirmed patterns
     playbook: list[dict[str, Any]] | None = None  # the run playbook's open entries; each agent sees its own
     tainted: bool = False  # something here beyond the reader's facts came from a prospect's words
+    slots: list[str] | None = None  # the calendar's open slots still ahead, when the world has a calendar
 
     def is_tainted(self) -> bool:
         """Whether this step read a prospect's words, so what it writes stays marked (taint follows content, Part B step 3)."""
@@ -283,6 +287,8 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
         sections.append(("customer", s.customer, 8))
     if s.owner_answers and "request_approval" in agent["may_propose"]:
         sections.append(("owner_answers", s.owner_answers[-10:], 8))
+    if s.slots and "book_call" in agent["may_propose"]:
+        sections.append(("open_slots", s.slots[:8], 8))
     if "order" in want and s.order is not None:
         sections.append(("order", s.order, 9))
     if "pipeline" in want and s.pipeline is not None:

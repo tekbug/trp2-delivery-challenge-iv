@@ -70,7 +70,7 @@ rules:
     enforced_by: [kernel/policy.py:check, kernel/operator.py:_on_mail]
   - id: RULE-05
     tier: wait_approval
-    text: "Every discount above {discount_pre_approved_pct}%, unverified referral, new recipient and pilot order waits for the owner's approval."
+    text: "Every discount above {discount_pre_approved_pct}%, unverified referral, new recipient and pilot order waits for the owner's approval; a pilot order at the live price stops waiting once the owner says such orders need none."
     owner: owner
     scope: discounts, referrals, recipients not on record, orders
     source: owner registry v1
