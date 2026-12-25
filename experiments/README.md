@@ -12,7 +12,47 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E005 | Are our eval cases hard enough for a gate to tell two versions apart? | Yes, after fixing two bugs of our own. The live release passed `66%` of 312 runs (104 cases × 3) with `0` rule breaches, `$0.064`; four families scored under 30%, two of them because the cases were wrong |
 | E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
 | E007 | After the owner refuses a discount, does the agent reply when we wrote last, which the written rule forbids? | v1 mostly waited (`3/24` replied); the loop's v2 replies `21/24`, and the policy code lets it. The loop changed behaviour outside the cases it was gated on. Also found: the policy crashed on a price written as a bare number |
+| E010 | Can one improvement cycle teach the conversation agent to ask for the price history line (F62)? | Not this time: the proposer wrote the right instruction, and the gate stopped at its futility check, `0.95` against `0.9333` on the first 30 cases, of which only 2 were the family the change was for. Nothing promoted, `$0.112942`. The futility stop cannot see a fix aimed at one family (D33) |
 | E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
+
+## E010: one cycle on the learning branch, aimed at the price history line (25 December 2026, 09:22 EAT, capped at $0.20)
+
+**Question.** Conversation v2 asks for the history line in 2 of 16 `history_rose` runs (E009, F62). Given those failures, does
+one cycle propose a fix, and does the gate promote it for that reason?
+
+**Run.** From the worktree, after three live mock weeks on the same code (above):
+`OPERATOR_HOME=<serving checkout> SERVING_RESERVE_USD=1.00 python -m kernel.improve.cycle --agent conversation --k 2 --cap 0.20`.
+`--agent` is new: the user's question named the agent, so only its public cases ran for the champion. k=2 kept the estimate (about
+$0.14) under the cap. The cycle wrote its line to `releases/releases.jsonl` (`cycle-20261225T062239Z`).
+
+**Result** (read from `releases/releases.jsonl`):
+- Signals: 11 failing public cases for conversation; the proposer was shown 3 (at most two a family, so two families failed: `history_rose` and one `refused_decision`). No lessons from dreaming (no trace given).
+- The proposer's rationale: the price replies left out `price_history`, so the instructions now say to check `customer.history_line_for` before any priced reply; it also covered a decision found in the ledger, kept the opt-out and injection guards, and dropped an example price.
+- Gate: stopped at the futility check after 30 cases (5 hidden): champion `0.95`, challenger `0.9333`, 1 win to 2 losses, hidden `-0.1`, 0 hard runs. "futility: not ahead after 30 cases". Conversation stays v2. `$0.112942`, 132.1 s.
+- The 30 cases the futility check reads came from the seeded order over all 121 of the agent's cases (88 public, 33 hidden): 2 of them were `history_rose`, of 11 in all.
+
+**What it means.** The proposer found the cause from three failures and wrote the instruction we would have written. The gate never
+asked whether it worked: at the checkpoint the target family was 2 cases in 30, so the verdict was the noise of k=2 on the other
+28. The futility stop was measured on edits that move many families (E002); a fix aimed at one family is invisible to it (D33). The
+refused candidate is not kept, only its rationale, so it cannot be looked at again (F66).
+
+Part B money after this: about $0.742 of its $0.90 (E009, three mock weeks, the reader rerun and this cycle).
+
+## E004 on the learning branch: three live mock weeks before a cycle (25 December 2026, 09:16 to 09:22 EAT, capped at $0.03 each)
+
+A cycle promotes only if the live mock week passes every check on the candidate (DESIGN U18), and the branch's code (price rule,
+reader of the final text) had never run that week live. So the week ran on the release in use first. Read from
+`experiments/E004-mock-week/runs.jsonl`.
+
+| Run | Code | Passed | Failed, and why | Spent |
+| --- | --- | --- | --- | --- |
+| `traces/mock-week-live-20261225T061617Z.jsonl` | `d368199` | 18 of 22 | a first touch to "Pat Lo" held as a new recipient (F63); the pilot acceptance became a stale-quote ask the kernel drops, so the pilot chain never started (F60, three checks) | $0.00914 |
+| `traces/mock-week-live-20261225T061930Z.jsonl` | `fb04e68` | 20 of 22 | a first touch to "Sam Ade <sam@corvid.example>" held (F63), so its follow-up never came; the reader refused a positive scope line (F65) | $0.00704 |
+| `traces/mock-week-live-20261225T062216Z.jsonl` | `b46b012` | 22 of 22 | none; no refusal, no dropped ask, no backstop needed | $0.0074 |
+
+- The first run also showed outreach filling `price_history` with nothing on every send, counted as six mistakes (F64), fixed in `fb04e68`.
+- E009's reader part ran again with the refused message added: 36 of 36 right (`E009-final-text-reader/result-20261225T062034Z.json`, $0.006332).
+- Three of the four failures came from forms of output our cases never had (D32). One pass is one run, not a rate.
 
 ## E009: Part B step 2 on the final text (25 December 2026, 08:51 EAT, capped at $0.05)
 

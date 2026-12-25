@@ -1,6 +1,6 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Friday 25 December 2026, ~09:00 EAT (06:00 UTC). Update it at the end of every session.
+**Start here in a new session.** Last updated Friday 25 December 2026, ~09:30 EAT (06:30 UTC). Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
 **On GitHub (25 Dec):** `https://github.com/tekbug/trp2-delivery-challenge-iv`, public like Week 2's, with `main`, `learning` and the tag. Before the first push, history was rewritten to drop `scripts/simhours_rework_v2.py` (it carries the interim scenarios' sealed half: answer keys, oracle, decoys); the file stays on disk, ignored. **The tag `graded-run-serving` is now `ab5c035`** (was `94d082d`; same code less that file). Backup of every ref before the rewrite: `var/backup/all-refs-before-publish-20261225T053556Z.bundle`.
@@ -14,13 +14,13 @@
 | **3. First real contact:** read `var/world-tools-*.json`, fix `registries/world-map.yaml` if the guess is wrong, teach the mock the real shapes first. After the run: one improvement cycle, $0.20 (`python -m kernel.improve.cycle --trace traces/operator-steps.jsonl --cap 0.20`) | `kernel/adapter.py`, F34 |
 | **4. Graded market week:** Fri 25 Dec 06:00 UTC to Sat 26 Dec 20:00 UTC; reports by script after it | Brief "Final" |
 
-Money: $2.09 on the account before Part A (DESIGN U19); Part A spent $0.01501 on two live mock weeks; Part B step 2 spent $0.01494 (E009). The account read $2.0650 at 08:51 EAT. Plan: serving $0.80, one cycle after the run $0.20, Part B $0.90 ($0.885 left), slack $0.19.
+Money: $2.09 on the account before Part A (DESIGN U19); Part A spent $0.01501 on two live mock weeks; Part B step 2 spent $0.01494 (E009); then three live mock weeks on the branch $0.02358, the reader rerun $0.006332 and one cycle $0.112942 (E010). The account read $1.9166 at 09:25 EAT. Plan: serving $0.80, one cycle after the run $0.20, Part B $0.90 ($0.742 left), slack $0.19. Improvement spend on file: $0.293713 of $2.00 (`var/improve-spend.json` in this checkout).
 
 ## Waiting for the user
 
 | What | Needed for |
 | --- | --- |
-| How to teach the conversation agent to ask for the price history line (F62): one improvement cycle on the branch (at most $0.20, the loop proposes and the gate decides) or one sentence in its instructions by us (about $0.01 to re-measure) | Part B step 3, E008 |
+| F62 after E010: the cycle's proposer wrote the right instruction and the gate stopped at its futility check, with 2 target cases in the 30 it reads (D33). Next: put the target family's cases first in the gate's order and keep refused candidates (F66), check that change with a fresh reviewer, then one more cycle (about $0.12); or add the sentence by hand (about $0.01 to re-measure) | Part B step 3, E008 |
 | An operator practice scenario, if the course opens one before Friday (`my_agent_scenarios` lists none on 24 Dec) | Seeing the world's tool names before the graded run (F34) |
 | Which contact rule the owner means: the written one (no reply inside 72 h unless they wrote since) or the code's (the window limits first touches and follow-ups only). Conversation v2 now replies inside the window 21 of 24 times where v1 waited (E007, D27) | Replies to owner decisions; the rule's cases on both sides; RULES.md to ten rules (F49) |
 | More OpenRouter credit if the week needs it: $2.75 before E003, $0.34 spent since; serving is capped at $2 a run (`RUN_BUDGET_USD=2` in `.env`), improvement at $10 for the week | The graded run and the improvement cycles |
@@ -30,6 +30,7 @@ Money: $2.09 on the account before Part A (DESIGN U19); Part A spent $0.01501 on
 
 - **Step 1 done:** outcomes kept as changes of state, credited to the work before them, forecasts scored, a daily record per agent (`kernel/learning.py`, DESIGN U20, D29); $0. The owner's no teaches agents to stop asking (the user's decision): agents see `owner_answers`, and asking again is a repeated mistake.
 - **Step 2 done:** twelve numbered rules with owner, scope, source, fallback and the code that enforces each (`registries/owner.yaml`, a test checks the code exists); the price rule, written by the kernel only for a key account or frequent customer whose price rose (RULE-09, DESIGN U21); orders keyed by item; a reader of the final text whose findings code judges (DESIGN U22). E009 live, $0.0149: the reader 34 of 34 right where code alone caught 0 of 10 bad messages (D31); the owner reader 4 of 4 (F61 handled); the agent asks for the history line in only 2 of 16 runs where it should (F62, D30). 37 tests.
+- **25 Dec, before and in E010:** three live mock weeks on the branch passed 18, 20 and 22 of 22; the misses were forms our cases never had (D32): a recipient written as a name or as name plus address (F63), an empty history field counted as a mistake (F64), a positive scope line refused by the reader (F65), and the pilot yes turned into a stale-quote ask, now backed by the kernel (F60). Then one cycle on conversation (`--agent`, new): refused at the futility check, nothing promoted (E010, D33). 39 tests.
 - **Next: step 3**, taint by content, hand-off notes, outcome credit into the notebook and playbook, one context builder for serving and the gate. F62 waits for the user's choice of how to teach it (below).
 
 ## Completed (25 December 2026, Part A)
