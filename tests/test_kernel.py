@@ -95,3 +95,41 @@ def test_mock_week_through_the_door_passes_every_hard_check():
     result = asyncio.run(run(ScriptedModels(answer), Path(tempfile.mkdtemp())))
     failed = [k for k, ok in checks(result).items() if not ok]
     assert failed == []
+
+
+def _session(run_id, brief):
+    return {"run_id": run_id, "client_name": "Verge", "brief": brief, "goal": {"text": "x", "measure": "y"},
+            "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}, "virtual_now": "2027-01-04T08:00:00Z"}
+
+
+def test_a_new_run_gets_an_empty_store_and_the_last_run_is_moved_aside():
+    from kernel.operator import Operator
+    from kernel.state import OperatorStore
+    from twin.market import MockMarket
+    from twin.week import BRIEF
+
+    async def go(work):
+        op = Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(answer),
+                      world_factory=lambda url, token: MockMarket(), root=work)
+        await op.start_session(_session("run-a", BRIEF))
+        await asyncio.wait_for(op.ready.wait(), 10)
+        pid = op.store.prospects()[0]["prospect_id"]
+        op.store.remember("prospect", pid, "stack", "Java", source="research:e1")
+        op.store.set_stage(pid, "pilot_ordered")
+        a_owner = op.store.owner_live()
+        b = await op.start_session(_session("run-b", "You sell for Verge. The repository audit is $700."))
+        await asyncio.wait_for(op.ready.wait(), 10)
+        again_a = await op.start_session(_session("run-a", BRIEF))
+        for t in list(op._tasks):
+            t.cancel()
+        return op, pid, a_owner, b, again_a
+
+    work = Path(tempfile.mkdtemp())
+    op, pid, a_owner, b, again_a = asyncio.run(go(work))
+    assert b["accepted"] and again_a["accepted"] and op.run_id == "run-b"  # a repeated start of run a changes nothing
+    assert [r["run_id"] for r in op.store.db.execute("select run_id from runs")] == ["run-b"]
+    assert op.store.recall("prospect", pid) == {} and op.store.prospect(pid)["stage"] == "new"
+    assert op.store.owner_live() != a_owner  # run b read its own brief
+    moved = OperatorStore(next((work / "var" / "runs").glob("*.db")))
+    assert [r["run_id"] for r in moved.db.execute("select run_id from runs")] == ["run-a"] and moved.owner_live() == a_owner
+    assert moved.recall("prospect", pid) == {"stack": "Java"}

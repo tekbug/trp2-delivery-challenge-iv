@@ -97,7 +97,7 @@ async def run(models: Any, work: Path, improver: Any = None, reg: registry.Regis
         t.cancel()
     return {"described": described, "started": started, "start_again": again, "replies": replies, "status": status,
             "writes": market.writes, "calls": len(market.calls), "approvals": market.approvals, "orders": market.orders,
-            "stop_at": stop_at, "steps": store.steps(), "map": op.adapter.map if op.adapter else {}, "store": store}
+            "stop_at": stop_at, "steps": op.store.steps(), "map": op.adapter.map if op.adapter else {}, "store": op.store}
 
 
 SHAPES = json.loads((Path(__file__).parent / "operator-outputs.json").read_text())

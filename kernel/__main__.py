@@ -56,7 +56,7 @@ async def serve() -> None:
     store = OperatorStore(var / "operator.db", trace_path=ROOT / "traces" / "operator-steps.jsonl")
     store.hide(key, relay_key, secret)
     wallet = Wallet(float(os.environ.get("RUN_BUDGET_USD") or 2.0), "run")
-    models = OpenRouterModels(key, wallet, on_call=lambda c: store.record_step("model", os.environ.get("RELEASE", "v1"), "model.call", c))
+    models = OpenRouterModels(key, wallet, on_call=lambda c: op.store.record_step("model", os.environ.get("RELEASE", "v1"), "model.call", c))
     improver = None
     if os.environ.get("IMPROVE_PER_DAY", "1") != "0":
         from twin.week import confirm as on_mock_week
@@ -71,10 +71,10 @@ async def serve() -> None:
             if room < 0.05:
                 return {"outcome": "skipped", "why": "no room: the account's balance less the serving reserve, or the week's cap"}
             w = Wallet(room, "improve")
-            m = OpenRouterModels(key, w, on_call=lambda c: store.record_step("improve", "loop", "model.call", c))
+            m = OpenRouterModels(key, w, on_call=lambda c: op.store.record_step("improve", "loop", "model.call", c))
             try:
                 return await run_cycle(m, w, steps=steps, reason="simulated day", stopped=lambda: stopped() or (var / "STOP").exists(),
-                                       names=names_from(store.people(), [p["company"] for p in store.prospects()]),
+                                       names=names_from(op.store.people(), [p["company"] for p in op.store.prospects()]),
                                        confirm=lambda agents: on_mock_week(m, agents))
             finally:
                 add_spent(w.spent)
@@ -93,7 +93,7 @@ async def serve() -> None:
     finally:
         for t in tasks:
             t.cancel()
-        store.close()
+        op.store.close()  # a new run swaps the store (F55), so always the operator's current one
 
 
 def main() -> None:

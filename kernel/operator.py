@@ -110,6 +110,7 @@ class Operator:
         self._tells: defaultdict[str, list[str]] = defaultdict(list)
         self._basis: dict[str, str] = {}
         self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
+        self._start_lock = asyncio.Lock()
 
     # ------------------------------------------------------------------ the five contract tools
 
@@ -128,22 +129,29 @@ class Operator:
         run_id = str(args.get("run_id") or "")
         if not run_id:
             return {"accepted": False, "message": "no run_id"}
-        if known := self.store.run(run_id):
-            return json.loads(known["answer_json"])
-        world = args.get("world") or {}
-        if (self.root / "var/STOP").exists():
-            answer = {"accepted": False, "message": "the owner's kill switch (var/STOP) is on"}
-        elif not world.get("mcp_url") or not world.get("operator_token"):
-            answer = {"accepted": False, "message": "no world mcp_url or operator_token"}
-        else:
-            answer = {"accepted": True, "message": f"{NAME} {VERSION} accepted run {run_id}; reading the brief and the world's tools"}
-        first = self.store.open_run(run_id, answer, client_name=args.get("client_name"), brief=args.get("brief"), goal=args.get("goal"),
-                                    world=world, products=args.get("products"), virtual_now=args.get("virtual_now"),
-                                    deadline_at=args.get("deadline_at"))
-        if first.get("accepted"):
+        async with self._start_lock:  # two copies of one start must not both open a store
+            if known := self.store.run(run_id):
+                return json.loads(known["answer_json"])
+            if (moved := self._moved_runs().get(run_id)) is not None:
+                return moved["answer"]
+            world = args.get("world") or {}
+            if (self.root / "var/STOP").exists():
+                answer = {"accepted": False, "message": "the owner's kill switch (var/STOP) is on"}
+            elif not world.get("mcp_url") or not world.get("operator_token"):
+                answer = {"accepted": False, "message": "no world mcp_url or operator_token"}
+            else:
+                answer = {"accepted": True, "message": f"{NAME} {VERSION} accepted run {run_id}; reading the brief and the world's tools"}
+            if not answer["accepted"]:  # a refusal leaves the open run, and its store, as they are
+                self._note_run(run_id, answer, None)
+                return answer
+            if self.store.run() is not None:
+                await self._move_store()
+            first = self.store.open_run(run_id, answer, client_name=args.get("client_name"), brief=args.get("brief"), goal=args.get("goal"),
+                                        world=world, products=args.get("products"), virtual_now=args.get("virtual_now"),
+                                        deadline_at=args.get("deadline_at"))
             self._open(run_id)
             self._spawn(self._bootstrap(), "bootstrap")
-        return first
+            return first
 
     async def deliver(self, args: dict[str, Any]) -> dict[str, Any]:
         event_id, kind = str(args.get("event_id") or ""), str(args.get("kind") or "")
@@ -181,6 +189,43 @@ class Operator:
         return json.loads(self.store.db.execute("select answer_json from stops where stop_id = ?", (stop_id,)).fetchone()[0])
 
     # ------------------------------------------------------------------ session setup
+
+    def _moved_runs(self) -> dict[str, dict[str, Any]]:
+        index = self.root / "var" / "runs" / "index.jsonl"
+        lines = index.read_text().splitlines() if index.exists() else []
+        return {(x := json.loads(line))["run_id"]: x for line in lines if line.strip()}
+
+    def _note_run(self, run_id: str, answer: dict[str, Any], file: str | None) -> None:
+        index = self.root / "var" / "runs" / "index.jsonl"
+        index.parent.mkdir(parents=True, exist_ok=True)
+        with index.open("a") as fh:
+            fh.write(canonical_json({"run_id": run_id, "answer": answer, "file": file, "at": time.time()}) + "\n")
+
+    async def _move_store(self) -> None:
+        """One run per store file (F55). A new run moves the last run's file to var/runs/ and opens an empty one in its place, so no
+        owner state, prospect, memory or approval of one run reaches the next; the next run reads its own brief."""
+        old, prev = self.store, self.store.run() or {}
+        for task in list(self._tasks):
+            task.cancel()
+        if self._tasks:
+            await asyncio.wait(self._tasks, timeout=5)
+        moved = self.root / "var" / "runs"
+        moved.mkdir(parents=True, exist_ok=True)
+        dest = moved / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{_hash(prev.get('run_id'))}.db"
+        old.db.execute("pragma wal_checkpoint(truncate)")
+        old.close()
+        for suffix in ("", "-wal", "-shm"):
+            side = old.path.with_name(old.path.name + suffix)
+            if side.exists():
+                side.rename(dest.with_name(dest.name + suffix))
+        new = OperatorStore(old.path, trace_path=old.trace_path)
+        new.hide(*old._secrets)
+        self._note_run(prev.get("run_id") or "", json.loads(prev.get("answer_json") or "{}"), dest.name)
+        self.store, self.runtime, self.adapter, self.run_id = new, None, None, None
+        self.in_flight.clear()
+        self._tells, self._basis, self._locks = defaultdict(list), {}, defaultdict(asyncio.Lock)
+        self._day, self._cycle, self._step_cursor = None, None, 0
+        new.record_step("session", self.release, "store.moved", {"previous_run": _hash(prev.get("run_id")), "to": f"var/runs/{dest.name}"})
 
     def _open(self, run_id: str) -> None:
         run = self.store.run(run_id)

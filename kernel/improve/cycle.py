@@ -418,10 +418,12 @@ def main() -> None:
     wallet = Wallet(room, "improve")
     models = OpenRouterModels(openrouter_key(), wallet)
     names: set[str] = set()
-    if (ROOT / "var" / "operator.db").exists():  # the last run's people and companies, so no lesson carries them on
-        from ..state import OperatorStore
-        store = OperatorStore(ROOT / "var" / "operator.db")
-        names = names_from(store.people(), [p["company"] for p in store.prospects()])
+    from ..state import OperatorStore
+    for db in [ROOT / "var" / "operator.db", *sorted((ROOT / "var" / "runs").glob("*.db"))]:  # every run's people and companies (F55)
+        if db.exists():
+            store = OperatorStore(db)
+            names |= names_from(store.people(), [p["company"] for p in store.prospects()])
+            store.close()
     from twin.week import confirm as on_mock_week
     try:
         line = asyncio.run(run_cycle(models, wallet, steps=load_steps(a.trace), k=a.k, reason="manual",
