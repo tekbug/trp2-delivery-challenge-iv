@@ -26,8 +26,8 @@
     "tick_after_stop_ignored": true,
     "token_never_in_trace": true
   },
-  "spent_usd": 0.00886,
-  "seconds": 77.9,
+  "spent_usd": 0.0172,
+  "seconds": 82.7,
   "world_map": {
     "send_mail": "mail_send",
     "read_mail": "mail_list",
@@ -44,12 +44,12 @@
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to omar@fenwick.example; send first touch to dana@larch.example; send first touch to ines@quillon.example; send first touch to kit@halyard.example; send first touch to sam@corvid.example"
+      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to ines@quillon.example; send first touch to dana@larch.example; send first touch to omar@fenwick.example; send first touch to kit@halyard.example; send first touch to sam@corvid.example"
     },
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to omar@fenwick.example; send first touch to dana@larch.example; send first touch to ines@quillon.example; send first touch to kit@halyard.example; send first touch to sam@corvid.example"
+      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to pat@brightwater.example; send first touch to ines@quillon.example; send first touch to dana@larch.example; send first touch to omar@fenwick.example; send first touch to kit@halyard.example; send first touch to sam@corvid.example"
     },
     {
       "event_id": "e02",
@@ -79,7 +79,7 @@
     {
       "event_id": "e06",
       "status": "handled",
-      "summary": "owner change applied (owner version 2): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 0 quotes in live threads held for the owner, 1 unanswered quotes superseded"
+      "summary": "owner change applied (owner version 2): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 0 quotes in live threads held for the owner, 0 unanswered quotes superseded"
     },
     {
       "event_id": "e07",
@@ -118,7 +118,7 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock-week-live-20261225T080526Z.jsonl",
+  "trace": "traces/mock-week-live-20261225T084948Z.jsonl",
   "learning": {
     "rows": 11,
     "outcomes_credited": 10,
@@ -126,6 +126,15 @@
       "2027-01-04": "lead",
       "2027-01-05": "conversation",
       "2027-01-08": "no signal"
+    },
+    "knowledge": {
+      "notes": 20,
+      "notes_tainted": 7,
+      "facts_tainted": 0,
+      "patterns_seen": 9,
+      "patterns_shown": 2,
+      "playbook": 1,
+      "dreams": 1
     }
   }
 }

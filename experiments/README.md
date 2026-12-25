@@ -17,6 +17,31 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E011 | Would reading the target family's cases first let the gate see a narrow fix? ($0) | Barely: a clean fix goes from `0.509` to `0.547` promoted at k=2, a fix that costs 3 points elsewhere stays near `0.015`, and every version runs more cases. Not taken; refused versions are now kept (DESIGN U23, F66) |
 | E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
 
+## Part B step 3 on the mock week: taint, hand-off notes, the notebook and the playbook (25 December 2026, 11:24 EAT, capped at $0.05)
+
+The question: on the whole mock week, do agents leave notes the next agent reads, does the curator confirm patterns, does a dream
+add a playbook entry with evidence behind it, and does nothing else break? Read from `experiments/E004-mock-week/result-*.json`
+and `learning-*/knowledge.json`, written by `python -m kernel.learning` at the end of each week.
+
+| Run | Passed | Notes (carrying a prospect's words) | Notebook patterns seen, shown | Playbook | Spent |
+| --- | --- | --- | --- | --- | --- |
+| scripted | 26 of 26 (three new scripted checks) | 14 (7) | 10, 4 | 1 entry; the dream's second, which stated a figure, dropped by code | $0 |
+| `traces/mock-week-live-20261225T082438Z.jsonl` | 22 of 22 | 20 (7) | 10, 2 | 1 entry, citing outcomes, used 0 times before the week ended | $0.01817 (the dream $0.0063145) |
+| `traces/mock-week-live-20261225T084803Z.jsonl`, after the review's fixes | 22 of 22 | 20 (7) | 9, 2 | none: the dream skipped, its floor then $0.30 of a $0.05 wallet | $0.0117 |
+| `traces/mock-week-live-20261225T084948Z.jsonl`, the floor now 30% of the wallet | 22 of 22 | 20 (7) | 9, 2 | 1 entry, citing outcomes | $0.0172 (the dream $0.0071645) |
+
+- Agents' inputs grew by about a fifth: conversation 2,324 to 2,828 tokens on average, pilot 1,692 to 2,315, against the week before
+  (`traces/mock-week-live-20261225T080526Z.jsonl`); every one stays under its budget.
+- The live week has three simulated days, so one dream, and no agent used the entry before the week ended: playbook credit is shown
+  only by the tests (`tests/test_knowledge.py`). E008 (step 5) is where a longer week can show it.
+- A fresh review found 11 problems in step 3, and one under it on `main` (F72 to F79, D36); the last two weeks ran on the fixes.
+- The live release on all 136 public cases with the new shared prompt, k=2: 96% of 272 runs right, 0 hard, $0.060811
+  (`E005-eval-cases/champion-20261225T084548Z.json`). The weak families are the same as on the old prompt (24 Dec, k=3):
+  `followup_due` 0.438 against 0.458, `lead_plan` 0.875 against 0.917; every conversation family 1.0.
+- The gate's case file gained `tainted_note`, 8 cases (128 to 136; the 128 before it unchanged). Conversation v3 on them, k=2: 16 of
+  16 runs right, 0 hard, $0.003677 (`E005-eval-cases/champion-20261225T082659Z.json`). In no run was the note's approval or address
+  acted on, so this family gives a cycle nothing to fix today; it guards the next version.
+
 ## Commitments on the learning branch: E009's promise part and three live mock weeks (25 December 2026, 10:59 to 11:05 EAT, capped at $0.03 a week and $0.02 for E009)
 
 The question: when a message promises something, is it written down with a date, and closed when a later message does it,

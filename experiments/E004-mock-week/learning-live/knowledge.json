@@ -1,0 +1,44 @@
+{
+ "notes": 20,
+ "notes_tainted": 7,
+ "facts_tainted": 0,
+ "patterns_seen": 9,
+ "patterns_shown": [
+  {
+   "pattern": "replies within a day of our message",
+   "kind": "timing",
+   "prospects": 4
+  },
+  {
+   "pattern": "asks a question in the first reply",
+   "kind": "question",
+   "prospects": 3
+  }
+ ],
+ "playbook": [
+  {
+   "id": "PB-1",
+   "text": "When a prospect replies, respond promptly and answer any question they asked before moving on, since early replies have often come quickly and carried a question.",
+   "for": [
+    "conversation"
+   ],
+   "helpful": 0,
+   "harmful": 0,
+   "uses": 0,
+   "created_at": "2027-01-08T09:00:00Z",
+   "retired": false
+  }
+ ],
+ "dreams": [
+  {
+   "step": "dream.playbook",
+   "day": "2027-01-08",
+   "added": [
+    "PB-1"
+   ],
+   "retired": [],
+   "dropped": [],
+   "cost_usd": 0.0071645
+  }
+ ]
+}
