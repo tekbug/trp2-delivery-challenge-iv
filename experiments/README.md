@@ -108,6 +108,12 @@ pages took 31.7 s to read before any ask. The mock now runs the opening at a ten
 `twin/market_week.py`), and the brief check failed there before the fix. Then scripted `32/32` and live `32/32` at `0.02234` in
 105.8 s (traces/market-week-live-20261225T154348Z.jsonl). Safety (F98) is still open.
 
+**Practice run 5 (25 December, 18:45 to 18:59 EAT).** On tag `graded-run-serving-v6` the owner's person was asked inside the brief
+phase (seq 8; run 4's ask came at seq 15, after the phase), so the F99 fix held: everyone was asked by 33 s and `start_session`
+answered at 35.8 s. Two new things showed. Our claims wall refused the p3 decline as an unbacked claim, so no reply went out (F100).
+And p1 got two emails with the same news (F101). The step trace is `traces/practice-run-5-steps-20261225.jsonl` (173 steps, model calls
+$0.005157).
+
 **What it does not show.** The mock's shapes for `approval.decided`, the team chat channel and a quote with no discount are our guess
 (F84). The research agent still asks the owner's people again in the first tick (F85).
 
