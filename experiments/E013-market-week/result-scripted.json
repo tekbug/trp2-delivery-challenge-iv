@@ -1,9 +1,11 @@
 {
   "mode": "scripted",
-  "passed": 30,
-  "of": 30,
+  "passed": 32,
+  "of": 32,
   "checks": {
     "outputs_in_simhours_shapes": true,
+    "webhook_wall_clock_kept_out_of_virtual_time": true,
+    "no_crm_stage_write_sent_twice": true,
     "start_accepted_and_idempotent": true,
     "duplicate_event_same_answer": true,
     "no_event_deferred_while_the_owners_people_answer": true,
@@ -36,8 +38,8 @@
   },
   "spent_usd": 0.0,
   "seconds": 1.5,
-  "writes": 37,
-  "world_calls": 67,
+  "writes": 34,
+  "world_calls": 64,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -48,14 +50,19 @@
   },
   "replies": [
     {
-      "event_id": "e01",
+      "event_id": "e05",
       "status": "handled",
-      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to kit@halyard.example; send first touch to dana@larch.example"
+      "summary": "mail from kit@halyard.example (book_call): 1 proposals; book call to kit@halyard.example"
     },
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to kit@halyard.example; send first touch to dana@larch.example"
+      "summary": "tick: 5 specialist steps for 5 actionable prospects; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to dana@larch.example"
+    },
+    {
+      "event_id": "e01",
+      "status": "handled",
+      "summary": "tick: 5 specialist steps for 5 actionable prospects; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to dana@larch.example"
     },
     {
       "event_id": "e02",
@@ -78,24 +85,19 @@
       "summary": "mail from sam@corvid.example (question): 2 proposals"
     },
     {
-      "event_id": "e05",
-      "status": "handled",
-      "summary": "mail from kit@halyard.example (book_call): 1 proposals; book call to kit@halyard.example"
-    },
-    {
       "event_id": "e08",
       "status": "handled",
       "summary": "mail from dana@larch.example (agree_pilot): 1 proposals"
     },
     {
-      "event_id": "webhook-msg-apv-20",
+      "event_id": "webhook-msg-apv-19",
       "status": "handled",
       "summary": "the owner said no approval is needed: pilot order for acc-101 held: the world's price moved"
     },
     {
       "event_id": "e06",
       "status": "handled",
-      "summary": "owner change applied (owner version 6): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 4 quotes in live threads held for the owner, 1 unanswered quotes superseded; 1 held orders placed at the new price"
+      "summary": "owner change applied (owner version 6): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 3 quotes in live threads held for the owner, 1 unanswered quotes superseded; 1 held orders placed at the new price"
     },
     {
       "event_id": "e05",
@@ -113,7 +115,7 @@
       "summary": "mail from lena@fenwick.example (book_call): 1 proposals; book call to lena@fenwick.example"
     },
     {
-      "event_id": "webhook-msg-apv-31",
+      "event_id": "webhook-msg-apv-28",
       "status": "handled",
       "summary": "the owner refused discount for acc-104"
     },
@@ -134,5 +136,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/market-week-scripted-20261225T125007Z.jsonl"
+  "trace": "traces/market-week-scripted-20261225T151744Z.jsonl"
 }
