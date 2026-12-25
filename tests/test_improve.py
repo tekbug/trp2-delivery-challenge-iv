@@ -99,6 +99,9 @@ def test_a_cycle_refuses_a_change_that_names_a_person_and_one_the_mock_week_fail
     line = asyncio.run(run_cycle(ScriptedModels(scripted), Wallet(1.0, "test"), root=root, k=2, confirm=fails))
     assert line["outcome"] == "refused by the mock week" and line["gate"]["promote"] is True
     assert registry.load(root).agents["conversation"]["version"] == before
+    kept = json.loads(next((root / "releases" / "candidates").glob(f"{line['cycle']}-*.json")).read_text())  # F66
+    assert kept["outcome"] == line["outcome"] and "ANSWER-DECISIONS" in kept["candidate"]["instructions"]
+    assert kept["cases"] and not any(c.startswith("hidden-") for c in kept["cases"])   # hidden variants never leave var/holdout
 
 
 def test_the_operator_starts_one_cycle_when_the_simulated_day_changes():
@@ -157,3 +160,4 @@ def test_a_named_agent_is_the_one_improved_and_only_its_cases_are_run():
     line = asyncio.run(run_cycle(models, Wallet(1.0, "test"), root=root, k=2, agent="conversation"))
     assert line["agent"] == "conversation" and line["outcome"] == "promoted", line
     assert not any(c["purpose"] == "agent:lead" for c in models.calls)          # the lead's cases were never run
+

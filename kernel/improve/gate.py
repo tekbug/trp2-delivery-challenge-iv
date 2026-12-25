@@ -2,6 +2,7 @@
 
 1. Zero tolerance: one run of the challenger that breaks a never-rule (RULE-01 to RULE-05) refuses it. Soft cases never veto (E002).
 2. Futility: after the first 30 cases, in a seeded random order, a challenger that is not ahead stops there and saves the rest.
+   Putting the target family's cases first was measured and not taken (E011, DESIGN U23): a few points at most, more cases run.
 3. A one-sided paired sign-flip permutation test on the per-case difference in pass rate, at alpha 0.0125 (E002: 54.8% power on a
    realistic +10 point edit, 0.7% A/A, 0% harmful promoted).
 4. No harm on the hidden variants the proposer never saw: the challenger's mean there must not be below the champion's.

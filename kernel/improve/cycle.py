@@ -326,6 +326,12 @@ def write_agent(root: Path, agent: dict[str, Any], old: dict[str, Any]) -> None:
     src.write_text(yaml.safe_dump(out, sort_keys=False, allow_unicode=True, width=140, default_flow_style=None))
 
 
+def keep(root: Path, item: dict[str, Any]) -> None:
+    f = root / "releases" / "candidates" / f"{item['cycle']}-{item['agent']}-v{item['version']}.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(item, indent=1) + "\n")
+
+
 def record(root: Path, line: dict[str, Any]) -> None:
     f = root / "releases" / "releases.jsonl"
     f.parent.mkdir(exist_ok=True)
@@ -345,9 +351,13 @@ async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps:
     names = set(names) | case_names(public) | names_from(texts=[json.dumps(s.get("detail") or {}) for s in steps or []])
     line: dict[str, Any] = {"cycle": cycle_id, "at": _now(), "reason": reason, "release_before": {a: v["version"] for a, v in reg.agents.items()}}
 
+    kept: dict[str, Any] = {}
+
     def done(**kw: Any) -> dict[str, Any]:
         line.update(kw, cost_usd=round(wallet.spent, 6), seconds=round(time.monotonic() - started, 1))
         record(root, line)
+        if kept:  # every candidate that reached the gate, refused or not, so it can be read and tested again (F66)
+            keep(root, {**kept, "cycle": cycle_id, "outcome": line["outcome"], "gate": line.get("gate")})
         return line
 
     try:
@@ -382,6 +392,9 @@ async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps:
             chall_runs.update({r["case"]: r["runs"] for r in more})
         verdict = decide({c: champ_runs[c] for c in chall_runs}, chall_runs, hidden={c["id"] for c in hidden},
                          ids=[c for c in ids if c in chall_runs])
+        kept.update(agent=agent_id, version=candidate["version"], rationale=line["rationale"], candidate=candidate,
+                    cases={c: {"family": by_id[c]["family"], "champion": round(rate(champ_runs[c]), 4), "challenger": round(rate(chall_runs[c]), 4)}
+                           for c in ids if c in chall_runs and c in by_id})  # public cases only: hidden variants stay in var/holdout
         line.update(gate=verdict, candidate_version=candidate["version"])
         if verdict["promote"] and not stopped() and confirm is not None:
             ok, why = await confirm(challenger)  # the last check: situations the cases do not have (F44)
