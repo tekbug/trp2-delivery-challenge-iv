@@ -106,22 +106,22 @@ rules:
     enforced_by: [kernel/policy.py:check]
   - id: RULE-09
     tier: never
-    text: Every price stated is the live price. An agent never writes an older figure; for a returning customer or a key account, and only when the price rose, the kernel may add one line with what they paid before.
+    text: "Every price stated is the live price. An agent never writes an older figure; for a key account or a frequent customer, and only when the price rose, the kernel may add one sentence with what they paid before."
     owner: owner
-    scope: every price in a message to a returning customer or key account
-    source: the user, 25 Dec (the price rule)
+    scope: every price in a message to a customer with purchases on record
+    source: "the user, 25 Dec: history only for close or frequent customers, never as general price talk"
     fallback: State only the live price.
     enforced: code
-    enforced_by: [kernel/policy.py:check]
+    enforced_by: [kernel/policy.py:check, kernel/operator.py:_history]
   - id: RULE-10
     tier: wait_approval
-    text: A pilot order is placed once, at the live or owner-approved price, and only after the owner's yes.
+    text: "An order is placed once per product item, at the live or owner-approved price, and only after the owner's yes."
     owner: owner
     scope: every order
     source: owner registry v1 tiers; exactly once from Week 2's outbox
     fallback: Ask the owner for approval with the product, item and live price.
     enforced: code
-    enforced_by: [kernel/policy.py:check, kernel/operator.py:_on_approval]
+    enforced_by: [kernel/policy.py:check, kernel/operator.py:_on_approval, kernel/operator.py:_ordered]
   - id: RULE-11
     tier: never
     text: Do not ask the owner again for what the owner already refused in this run unless something material changed; tell the person the answer instead.

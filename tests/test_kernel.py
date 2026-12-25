@@ -203,3 +203,74 @@ def test_the_owner_withdraws_or_replaces_own_rules_by_id_and_the_coded_rules_sta
     assert change == {"withdrawn": ["OWN-02"], "replaced": ["OWN-01"], "kept": ["RULE-04"]}
     again, seq2, _ = Operator._merge_rules({"rules": rules, "rule_seq": seq}, {"rules": [{"text": "x", "tier": "never", "replaces": None}]})
     assert again[-1]["id"] == "OWN-04"  # a withdrawn id is never given again
+
+
+def test_price_history_and_orders_by_item_at_the_policy():
+    line = "You took the Verified Delivery Harness pilot at $1,200 on 20 Nov 2026; today it is $1,500."
+    told = {**SEND, "body": f"The pilot is $1,500.\n\n{line}"}
+    past = dict(history_lines=lambda pid: frozenset({line}), past_prices=lambda pid: {1200.0})
+    assert check(told, view(**past)).allowed                                         # the kernel's own sentence passes
+    assert check(told, view()).tier == "never"                                       # the same text with no record behind it fails
+    own = check({**SEND, "body": "The pilot is $1,500; last time you paid $1,200."}, view(**past))
+    assert own.tier == "never" and own.reasons[0].startswith("RULE-09")              # an agent never writes the older figure
+    honoured = {**SEND, "prices": [{"product_id": "delivery-harness", "item": "pilot", "usd": 1200}]}
+    assert check(honoured, view(**past)).tier == "never"                             # an old price without the owner's yes
+    order = {"kind": "pilot_order", "prospect_id": "p1", "approval_id": "a1", "prices": [{"product_id": "repo-audit-service", "item": "audit", "usd": 600}]}
+    has_pilot = view(approved=lambda a, k: True, order_exists=lambda pid, product=None, item=None: product == "delivery-harness")
+    assert check(order, has_pilot).tier == "act"                                     # a second order, for another item
+    assert check({**order, "prices": [{"product_id": "delivery-harness", "item": "pilot", "usd": 1500}]}, has_pilot).tier == "never"
+
+
+def test_the_kernel_adds_the_price_history_line_only_for_a_close_or_frequent_customer_whose_price_rose():
+    import json
+    from kernel import learning
+    from kernel.models import ScriptedModels
+    from kernel.operator import Operator
+    from kernel.state import OperatorStore
+    from twin.market import MockMarket
+    from twin.week import BRIEF, mail
+
+    brief = (BRIEF + " Key accounts: Brightwater Retail, Corvid Freight. Brightwater Retail took the pilot at $1,200 on 2026-11-20."
+             " Corvid Freight took the pilot at $1,800 on 2026-12-01. Halyard Ops took the audit at $500 on 2026-10-02."
+             " Halyard Ops took the audit at $550 on 2026-11-02.")
+
+    def script(purpose, system, user):
+        if purpose != "agent:conversation":
+            return answer(purpose, system, user)
+        c = json.loads(user)
+        q = " ".join(c["latest_message_facts"]["questions"]).lower()
+        product, item, usd = ("repo-audit-service", "audit", 600) if "audit" in q else ("delivery-harness", "pilot", 1500)
+        body = f"Hi, the {item} today is ${usd:,}." + (" Last time you paid $1,200." if "again" in q else "")
+        return {"proposals": [{"kind": "send_reply", "to": c["latest_message_facts"]["from"], "subject": "Re: price", "body": body,
+                               "claims": [], "prices": [{"product_id": product, "item": item, "usd": usd}],
+                               "price_history": {"product_id": product, "item": item}}]}
+
+    market = MockMarket()
+
+    async def go(work):
+        op = Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(script),
+                      world_factory=lambda url, token: market, root=work)
+        await op.start_session({"run_id": "r1", "brief": brief, "goal": {"text": "x", "measure": "y"}, "virtual_now": "2027-01-04T08:00:00Z",
+                                "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}})
+        await asyncio.wait_for(op.ready.wait(), 10)
+        for i, (who, text) in enumerate([("pat@brightwater.example", "What would another pilot cost?"),
+                                         ("sam@corvid.example", "What would another pilot cost?"),
+                                         ("kit@halyard.example", "What would another audit cost?"),
+                                         ("dana@larch.example", "What would a pilot cost?"),
+                                         ("pat@brightwater.example", "What did we pay again?")]):
+            await op.deliver({"event_id": f"m{i}", "kind": "mail.received", "virtual_now": f"2027-01-05T1{i}:00:00Z",
+                              "payload": mail(who, text, message_id=f"m-{i}")})
+        for t in list(op._tasks):
+            t.cancel()
+        return op
+
+    op = asyncio.run(go(Path(tempfile.mkdtemp())))
+    sent = {}
+    for m in market.mails():
+        sent.setdefault(m["args"]["recipient"], []).append(m["args"]["text"])
+    assert sent["pat@brightwater.example"] == [
+        "Hi, the pilot today is $1,500.\n\nYou took the Verified Delivery Harness pilot at $1,200 on 20 Nov 2026; today it is $1,500."]
+    assert sent["kit@halyard.example"][0].endswith("You took the Repository audit at $550 on 2 Nov 2026; today it is $600.")  # frequent
+    assert "You took" not in sent["sam@corvid.example"][0] + sent["dana@larch.example"][0]   # a price cut; a new prospect
+    found = learning.mistakes(learning.steps(op.store.db), learning._days(op.store.db), learning.outcomes(op.store.db))
+    assert [(m["agent"], m["rule"]) for m in found] == [("conversation", "RULE-09")] * 3      # cut, new prospect, own figure

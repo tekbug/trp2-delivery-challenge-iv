@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 # What an outcome is worth to the owner. Our own steps (researched, contacted) are worth nothing by themselves.
-VALUE = {"reply": 1.0, "owner_approved": 1.0, "stage:call_booked": 3.0, "stage:pilot_ordered": 5.0,
+VALUE = {"reply": 1.0, "owner_approved": 1.0, "stage:call_booked": 3.0, "stage:pilot_ordered": 5.0, "repeat_order": 5.0,
          "owner_refused": -1.0, "stage:declined": -1.0, "stage:opted_out": -2.0}
 RULE = re.compile(r"(RULE-\d+|contact limit|exactly once|no tier|a send with no recipient)")
 
@@ -44,7 +44,7 @@ def _day(event: str, days: dict[str, str]) -> str:
 
 def steps(db: sqlite3.Connection) -> list[dict[str, Any]]:
     rows = db.execute("select id, request_id, step, detail_json, at from steps where step in"
-                      " ('agent.step', 'agent.wait', 'policy', 'lead.delegated') order by id")
+                      " ('agent.step', 'agent.wait', 'policy', 'lead.delegated', 'price_history.not_added', 'policy.claims_refused') order by id")
     return [{"id": r["id"], "event": r["request_id"], "step": r["step"], "detail": json.loads(r["detail_json"]), "at": r["at"]} for r in rows]
 
 
@@ -106,7 +106,8 @@ def mistakes(trace: list[dict[str, Any]], days: dict[str, str], outs: list[dict[
                 out.append({"agent": d.get("agent") or "?", "rule": REASK, "day": _day(s["event"], days), "event": s["event"],
                             "prospect_id": d.get("prospect_id"), "repeated": True})
             continue
-        if s["step"] != "policy" or d.get("tier") != "never":
+        refused = (s["step"] == "policy" and d.get("tier") == "never") or s["step"] in ("price_history.not_added", "policy.claims_refused")
+        if not refused:
             continue
         reason = " ".join(d.get("reasons") or [])
         rule = (m.group(1) if (m := RULE.search(reason)) else reason[:40]) or "?"

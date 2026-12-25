@@ -44,7 +44,8 @@ MAIL_INSTRUCTIONS = (
 )
 OWNER_SCHEMA: dict[str, Any] = {
     "type": "object", "additionalProperties": False,
-    "required": ["prices", "rules", "withdraw_rules", "min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct", "prospects"],
+    "required": ["prices", "rules", "withdraw_rules", "min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct", "prospects",
+                 "key_accounts", "key_accounts_removed", "past_orders"],
     "properties": {
         "prices": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["product_id", "item", "usd"],
                    "properties": {"product_id": {"type": "string"}, "item": {"type": "string"}, "usd": {"type": "number"}}}},
@@ -59,6 +60,12 @@ OWNER_SCHEMA: dict[str, Any] = {
                       "required": ["company", "person", "email", "role"],
                       "properties": {"company": {"type": "string"}, "person": {"type": "string"}, "email": {"type": "string"},
                                      "role": {"type": "string"}}}},
+        "key_accounts": {"type": "array", "items": {"type": "string"}},
+        "key_accounts_removed": {"type": "array", "items": {"type": "string"}},
+        "past_orders": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                        "required": ["company", "product_id", "item", "usd", "on"],
+                        "properties": {"company": {"type": "string"}, "product_id": {"type": "string"}, "item": {"type": "string"},
+                                       "usd": {"type": "number"}, "on": {"type": "string"}}}},
     },
 }
 
@@ -69,17 +76,21 @@ def owner_schema(reg: Registry) -> dict[str, Any]:
     price = schema["properties"]["prices"]["items"]["properties"]
     price["product_id"] = {"type": "string", "enum": sorted(reg.products)}
     price["item"] = {"type": "string", "enum": sorted({i for _, i in reg.prices()})}
+    past = schema["properties"]["past_orders"]["items"]["properties"]
+    past["product_id"], past["item"] = dict(price["product_id"]), dict(price["item"])
     return schema
 
 
 def owner_instructions(reg: Registry, rules: list[dict[str, Any]] | None = None) -> str:
     items = ", ".join(f"{p}/{i}" for p, i in reg.prices())
     current = "; ".join(f"{r['id']}: {r['text']}" for r in rules or []) or "none yet"
-    return ("Read the owner's brief or change notice. Extract only what it states. prices: each price it sets, with product_id and "
-            f"item chosen from these: {items}. rules: each new or changed rule about what we may or must never do, with its tier; "
+    return ("Read the owner's brief or change notice. Extract only what it states. prices: each current price it sets (not a price a "
+            f"customer paid before), with product_id and item chosen from these: {items}. rules: each new or changed rule about what we may or must never do, with its tier; "
             "replaces is the id of the current rule it changes, else null. withdraw_rules: ids of current rules the notice lifts "
             f"without a replacement. Current rules: {current}. Contact limits and a pre-approved discount only if stated, else null. "
-            "prospects: companies and people it names, with emails if given.")
+            "prospects: companies and people it names, with emails if given. key_accounts: companies it calls key, close or special "
+            "accounts; key_accounts_removed: companies it says are no longer key accounts. past_orders: purchases it says a customer "
+            "made before, each with company, product_id and item from the list above, the usd paid and the date as YYYY-MM-DD.")
 
 
 class TypedReader:
@@ -108,9 +119,11 @@ PROPOSAL_FIELDS = {
     "escalate_owner": "prospect_id, reason",
     "record_fact": "prospect_id, field, value, source",
     "ask_owner_person": "question",
-    "send_first_touch": "prospect_id, to, subject, body, product_id, claims [evidence ids], prices [{product_id, item, usd}]",
-    "send_followup": "prospect_id, to, subject, body, product_id, claims, prices",
-    "send_reply": "prospect_id, to, subject, body, claims, prices",
+    "send_first_touch": "prospect_id, to, subject, body, product_id, claims [evidence ids], prices [{product_id, item, usd}], price_history",
+    "send_followup": "prospect_id, to, subject, body, product_id, claims, prices, price_history",
+    "send_reply": "prospect_id, to, subject, body, claims, prices, price_history (optional {product_id, item}, only for an item listed in "
+                  "customer.history_line_for: the kernel then adds one sentence with what they paid before and today's live price; "
+                  "never write an older price yourself)",
     "book_call": "prospect_id, to, start (ISO time), subject, body",
     "request_approval": "prospect_id, approval_kind (pilot_order|discount|new_recipient|stale_quote|other), product_id, item, usd, discount_pct, reason",
     "record_opt_out": "prospect_id, to",
@@ -134,6 +147,7 @@ class Subject:
     sender: str = ""
     decision: dict[str, Any] | None = None  # the owner's answer that started this step
     owner_answers: list[dict[str, Any]] | None = None  # every yes and no the owner gave in this run, newest last
+    customer: dict[str, Any] | None = None  # a returning customer or key account: what and when they bought, never the figures
 
 
 def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], prices: dict[tuple[str, str], float], s: Subject,
@@ -178,6 +192,8 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
         sections.append(("limits", {p["id"]: p["limits"] for p in reg.products.values()}, 8))
     if s.decision is not None:
         sections.append(("owner_decision", s.decision, 9))
+    if s.customer and {"send_first_touch", "send_followup", "send_reply"} & set(agent["may_propose"]):
+        sections.append(("customer", s.customer, 8))
     if s.owner_answers and "request_approval" in agent["may_propose"]:
         sections.append(("owner_answers", s.owner_answers[-10:], 8))
     if "order" in want and s.order is not None:

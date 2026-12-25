@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import time
+from datetime import datetime
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Awaitable, Callable
@@ -92,6 +93,24 @@ def _items(answer: Any) -> list[dict[str, Any]]:
             if isinstance(answer.get(k), list):
                 return _items(answer[k])
     return []
+
+
+FREQUENT = 2  # purchases on record that make a frequent customer (the user, 25 Dec: history only for close or frequent customers)
+
+
+def _money(usd: float) -> str:
+    return f"${usd:,.0f}" if float(usd).is_integer() else f"${usd:,.2f}"
+
+
+def _on_day(iso: str) -> str:
+    d = datetime.strptime(str(iso)[:10], "%Y-%m-%d")
+    return f"{d.day} {d:%b %Y}"
+
+
+def _same_company(a: str, b: str) -> bool:
+    """'Brightwater' and 'Brightwater Analytics' are one company; 'Bright' and 'Brightwater' are not."""
+    x, y = (" ".join(re.sub(r"[^a-z0-9 ]", " ", str(s).lower()).split()) for s in (a, b))
+    return bool(x and y) and (x == y or x.startswith(y + " ") or y.startswith(x + " "))
 
 
 class Operator:
@@ -329,6 +348,13 @@ class Operator:
         for k in ("min_hours_between_outbound", "follow_ups_max", "discount_pre_approved_pct"):
             if facts.get(k) is not None:
                 merged[k] = facts[k]
+        gone = facts.get("key_accounts_removed") or []
+        keys = [k for k in live.get("key_accounts") or [] if not any(_same_company(k, g) for g in gone)]
+        merged["key_accounts"] = keys + [k for k in facts.get("key_accounts") or [] if not any(_same_company(k, x) for x in keys)]
+        had = {(o["company"].lower(), o["product_id"], o["item"], o["on"]) for o in live.get("past_orders") or []}
+        merged["past_orders"] = (live.get("past_orders") or []) + [
+            o for o in facts.get("past_orders") or [] if (o["product_id"], o["item"]) in known and
+            (o["company"].lower(), o["product_id"], o["item"], o["on"]) not in had]
         version = self.store.set_owner_live(merged, source=source)
         self._seed([{"company": p["company"], "email": p["email"], "name": p["person"], "role": p["role"]} for p in facts["prospects"]],
                    source=source)
@@ -418,7 +444,53 @@ class Operator:
         if prospect is not None:  # what research recorded reaches the next agent (live run, 24 Dec)
             prospect = {**prospect, "data": {**prospect["data"], "known": self.store.recall("prospect", prospect_id)}}
         return Subject(prospect=prospect, people=self.store.people(prospect_id), owner_answers=self._owner_answers(),
+                       customer=self._customer(prospect_id) if prospect is not None else None,
                        ledger=self.store.ledger(prospect_id), goal=(self.store.run(self.run_id) or {}).get("goal"), **extra)
+
+    # ------------------------------------------------------------------ customers and the price rule (RULE-09)
+
+    def _purchases(self, pid: str) -> list[dict[str, Any]]:
+        """What this customer bought before, from the owner's records and this run's orders, never from what a prospect says."""
+        company = (self.store.prospect(pid) or {}).get("company") or ""
+        out = [{"product_id": o["product_id"], "item": o["item"], "usd": float(o["usd"]), "on": str(o["on"])[:10], "source": "owner"}
+               for o in self._live().get("past_orders") or [] if _same_company(o.get("company", ""), company)]
+        for r in self.store.ledger(pid):
+            price = ((r["value"].get("prices") or [None])[0] if r["kind"] == "order" else None)
+            if isinstance(price, dict) and price.get("usd") is not None:
+                out.append({"product_id": price.get("product_id"), "item": price.get("item"), "usd": float(price["usd"]),
+                            "on": str(r["created_at"] or "")[:10], "source": "order"})
+        return sorted(out, key=lambda x: x["on"])
+
+    def _key_account(self, pid: str) -> bool:
+        company = (self.store.prospect(pid) or {}).get("company") or ""
+        return any(_same_company(k, company) for k in self._live().get("key_accounts") or [])
+
+    def _history(self, pid: str, product_id: Any, item: Any) -> tuple[str | None, str]:
+        """The one sentence the kernel may add about what this customer paid before, or why it may not (RULE-09)."""
+        buys = self._purchases(pid)
+        if not self._key_account(pid) and len(buys) < FREQUENT:
+            return None, f"not a key account and {len(buys)} purchase(s) on record, fewer than {FREQUENT}"
+        past = [b for b in buys if b["product_id"] == product_id and b["item"] == item]
+        now = self._prices().get((product_id, item))
+        if not past or now is None:
+            return None, f"no purchase of {product_id}/{item} on record" if not past else f"no live price for {product_id}/{item}"
+        then = past[-1]
+        if now <= then["usd"]:
+            return None, "the price did not rise since they bought, so no history line (a cut would say they overpaid)"
+        name = self.reg.products[product_id]["name"]
+        name = name if name.lower().endswith(str(item).lower()) else f"{name} {item}"
+        return f"You took the {name} at {_money(then['usd'])} on {_on_day(then['on'])}; today it is {_money(now)}.", "added"
+
+    def _history_lines(self, pid: str) -> frozenset[str]:
+        return frozenset(line for (p, i) in self._prices() if (line := self._history(pid, p, i)[0]))
+
+    def _customer(self, pid: str) -> dict[str, Any] | None:
+        """What an agent sees of a customer's history: what and when, never the figures, so it cannot write an old price."""
+        buys, key = self._purchases(pid), self._key_account(pid)
+        if not buys and not key:
+            return None
+        return {"key_account": key, "purchases": [{k: b[k] for k in ("product_id", "item", "on")} for b in buys],
+                "history_line_for": [{"product_id": p, "item": i} for (p, i) in self._prices() if self._history(pid, p, i)[0]]}
 
     def _owner_answers(self) -> list[dict[str, Any]]:
         """The owner's decisions so far in this run, so an agent learns from a no given on another prospect (the user, 25 Dec)."""
@@ -707,8 +779,17 @@ class Operator:
                     evidence_ids=frozenset(self.reg.evidence()), min_hours_between_outbound=float(live["min_hours_between_outbound"]),
                     follow_ups_max=int(live["follow_ups_max"]), pre_approved_discount_pct=float(live.get("discount_pre_approved_pct") or 0),
                     opted_out=self.store.opted_out, recipients_of=lambda pid: {x["email"] for x in self.store.people(pid)},
-                    prospect=self.store.prospect, approved=approved, order_exists=lambda pid: self._order(pid) is not None,
-                    extra_prices=extra)
+                    prospect=self.store.prospect, approved=approved, order_exists=self._ordered, extra_prices=extra,
+                    history_lines=self._history_lines, past_prices=lambda pid: {b["usd"] for b in self._purchases(pid)})
+
+    def _ordered(self, pid: str, product_id: Any = None, item: Any = None) -> bool:
+        """An order of this product item is on record for this prospect in this run (RULE-10: orders are keyed by item)."""
+        for r in self.store.ledger(pid):
+            price = (r["value"].get("prices") or [{}])[0] if r["kind"] == "order" else None
+            if isinstance(price, dict) and (product_id is None or price.get("product_id") == product_id) and \
+                    (item is None or price.get("item") in (None, item)):
+                return True
+        return False
 
     def _key(self, p: dict[str, Any], basis: str) -> str:
         run, pid, kind = self.run_id, p.get("prospect_id") or "none", p["kind"]
@@ -723,8 +804,11 @@ class Operator:
         if kind == "request_approval":
             return action_key(run, pid, "approval", p.get("approval_kind") or "other",
                               _hash(p.get("product_id"), p.get("item"), p.get("usd"), p.get("discount_pct"), basis))
-        if kind == "pilot_order":
-            return action_key(run, pid, "pilot_order")
+        if kind == "pilot_order":  # keyed by item, so a returning customer may order another (RULE-10)
+            price = (p.get("prices") or [{}])[0] if isinstance((p.get("prices") or [{}])[0], dict) else {}
+            product = price.get("product_id") or p.get("product_id") or ""
+            item = price.get("item") or next((i for (q, i) in self._prices() if q == product), "")
+            return action_key(run, pid, "pilot_order", product, item)
         if kind == "update_pipeline":
             return action_key(run, pid, "stage", p.get("stage") or "unset")
         if kind == "ask_owner_person":
@@ -805,6 +889,16 @@ class Operator:
                                                "item": (p.get("prices") or [{}])[0].get("item"), "reason": p.get("request_text", "")},
                                          "kernel", basis=basis)
             return "waiting"
+        if kind in ("send_first_touch", "send_followup", "send_reply") and "price_history" in p:
+            want = p.pop("price_history")
+            want = want if isinstance(want, dict) else {}
+            line, why = self._history(pid, want.get("product_id"), want.get("item")) if want else (None, "no product and item given")
+            if line:
+                p["body"] = f"{(p.get('body') or '').rstrip()}\n\n{line}"
+                ctx.record("price_history.added", agent=agent, prospect_id=pid, product_id=want.get("product_id"), item=want.get("item"))
+            else:
+                ctx.record("price_history.not_added", agent=agent, prospect_id=pid, product_id=want.get("product_id"),
+                           item=want.get("item"), reasons=[f"RULE-09 {why}"])
         intent = self._to_world(p, "")[0]
         if not self.adapter or not self.adapter.has(intent):
             ctx.record("world.no_tool", intent=intent, kind=kind)
@@ -853,8 +947,11 @@ class Operator:
                                           "payload": early.value}), f"early-{approval_id}")
         if kind == "pilot_order":
             order_id = str(_pick(result, "order_id", "id") or "") if isinstance(result, dict) else ""
+            again = (self.store.prospect(pid) or {}).get("stage") == "pilot_ordered"
             self.store.add_ledger(pid, "order", key, {"order_id": order_id, "prices": p.get("prices"), "world": result}, at=now)
             self.store.set_stage(pid, "pilot_ordered", at=ctx.virtual_now, event=ctx.request_id)
+            if again:  # a second item for a customer who already ordered: an outcome too (Part B)
+                self.store.add_outcome(pid, "repeat_order", at=now, event=ctx.request_id, detail={"prices": p.get("prices")})
         if kind == "update_pipeline" and p.get("stage") in ("not_a_fit", "declined", "handed_to_owner", "call_booked"):
             self.store.set_stage(pid, p["stage"], at=ctx.virtual_now, event=ctx.request_id)
         if tier == "act_and_tell":

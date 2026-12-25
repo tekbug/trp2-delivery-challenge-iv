@@ -37,13 +37,18 @@ def read_mail(text: str) -> dict[str, Any]:
 def read_owner(text: str) -> dict[str, Any]:
     prices = []
     for item, product in (("pilot", "delivery-harness"), ("audit", "repo-audit-service")):
-        m = re.search(item + r"[^$]{0,60}\$\s?(\d[\d,]*)", text, re.I)
+        m = re.search(r"(?<!took the )" + item + r"[^$]{0,60}\$\s?(\d[\d,]*)", text, re.I)  # "took the pilot at" is a past order
         if m:
             prices.append({"product_id": product, "item": item, "usd": float(m.group(1).replace(",", ""))})
     rules = [{"text": s.strip(), "tier": "never", "replaces": None} for s in re.findall(r"(Never [^.]+)\.", text)]
     return {"prices": prices, "rules": rules, "withdraw_rules": re.findall(r"(OWN-\d+) no longer applies", text),
             "min_hours_between_outbound": None, "follow_ups_max": None,
-            "discount_pre_approved_pct": None, "prospects": []}
+            "discount_pre_approved_pct": None, "prospects": [],
+            "key_accounts": [k.strip() for m in re.findall(r"Key accounts?: ([^.]+)\.", text) for k in m.split(",") if k.strip()],
+            "key_accounts_removed": re.findall(r"([A-Z][\w ]*?) is no longer a key account", text),
+            "past_orders": [{"company": c.strip(), "product_id": {"pilot": "delivery-harness", "audit": "repo-audit-service"}[i], "item": i,
+                             "usd": float(u.replace(",", "")), "on": d}
+                            for c, i, u, d in re.findall(r"([A-Z][\w ]*?) took the (pilot|audit) at \$([\d,]+) on (\d{4}-\d{2}-\d{2})", text)]}
 
 
 def _price(ctx: dict[str, Any], item: str = "pilot") -> float:

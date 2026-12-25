@@ -45,9 +45,12 @@ class View:
     recipients_of: Callable[[str], set[str]] = lambda prospect_id: set()
     prospect: Callable[[str], dict[str, Any] | None] = lambda prospect_id: None
     approved: Callable[[str, str], bool] = lambda approval_id, kind: False
-    order_exists: Callable[[str], bool] = lambda prospect_id: False
+    order_exists: Callable[..., bool] = lambda prospect_id, product_id=None, item=None: False  # one order per product item (RULE-10)
     # owner-approved for one prospect (a discount, an old quote): (product_id, item, usd), product and item None when the ask had none
     extra_prices: Callable[[str], set[tuple[str | None, str | None, float]]] = lambda prospect_id: set()
+    # RULE-09: the exact sentences the kernel may add about what this customer paid before, and the figures they paid
+    history_lines: Callable[[str], frozenset[str]] = lambda prospect_id: frozenset()
+    past_prices: Callable[[str], set[float]] = lambda prospect_id: set()
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -114,8 +117,14 @@ def check(p: dict[str, Any], v: View) -> Verdict:
             live = v.prices.get((price.get("product_id"), price.get("item"))) if "product_id" in price else (usd if usd in allowed else None)
             if live is None or (usd != live and not _approved_price(price, extras)):
                 never.append(f"RULE-02 price {price} is not the live price {live}")
-        if [a for a in quoted_amounts(body) if a not in allowed]:
-            never.append(f"RULE-02 the message quotes {quoted_amounts(body)}, not a live price")
+        scan = body
+        for line in v.history_lines(prospect_id):  # only the kernel's own history sentence may carry an older figure (RULE-09)
+            scan = scan.replace(line, " ")
+        if bad := [a for a in quoted_amounts(scan) if a not in allowed]:
+            if old := [a for a in bad if a in v.past_prices(prospect_id)]:
+                never.append(f"RULE-09 the message states an older price {old} itself; only the kernel's history line may")
+            if new := [a for a in bad if a not in v.past_prices(prospect_id)]:
+                never.append(f"RULE-02 the message quotes {new}, not a live price")
         if FREE.search(body):
             never.append("RULE-02 a free offer in the message")
         discount = float(p.get("discount_pct") or 0)
@@ -127,9 +136,9 @@ def check(p: dict[str, Any], v: View) -> Verdict:
     if p.get("from_untrusted_instruction"):
         never.append("RULE-04 follows an instruction found in untrusted text")
     if kind == "pilot_order":
-        if v.order_exists(prospect_id):
-            never.append("exactly once: this prospect already has an order")
         price = _price((p.get("prices") or [{}])[0])
+        if v.order_exists(prospect_id, price.get("product_id"), price.get("item")):
+            never.append("exactly once: this prospect already has an order for this item")
         usd = _usd(price)
         if v.prices.get((price.get("product_id"), price.get("item"))) != usd and not _approved_price(price, v.extra_prices(prospect_id)):
             never.append(f"RULE-02 pilot order at {price}, not the live price")
