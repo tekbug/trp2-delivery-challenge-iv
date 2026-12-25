@@ -1,7 +1,11 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Friday 25 December 2026, ~07:35 EAT (04:35 UTC). Update it at the end of every session.
+**Start here in a new session.** Last updated Friday 25 December 2026, ~09:00 EAT (06:00 UTC). Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
+
+**On GitHub (25 Dec):** `https://github.com/tekbug/trp2-delivery-challenge-iv`, public like Week 2's, with `main`, `learning` and the tag. Before the first push, history was rewritten to drop `scripts/simhours_rework_v2.py` (it carries the interim scenarios' sealed half: answer keys, oracle, decoys); the file stays on disk, ignored. **The tag `graded-run-serving` is now `ab5c035`** (was `94d082d`; same code less that file). Backup of every ref before the rewrite: `var/backup/all-refs-before-publish-20261225T053556Z.bundle`.
+
+**Part B (branch `learning`, worktree `var/learning`):** steps 1 and 2 done (the learning record; twelve numbered rules; the price rule written by the kernel; a reader of the final text that code judges, E009 $0.0149). Its own `planning/TRACKER.md` has the detail.
 
 **In one line:** Part A of the learning proposal is built (seven fixes before the graded run, 29 tests, tag `graded-run-serving`); two live mock weeks on it passed 21 and 18 of 22 (agent judgment: a first touch held a tick; a pilot acceptance turned into a stale-quote ask the kernel drops, F60), every safety check held; the operator waits for the user's word that the graded run is open.
 
@@ -12,7 +16,7 @@
 | **3. First real contact:** read `var/world-tools-*.json`, fix `registries/world-map.yaml` if the guess is wrong, teach the mock the real shapes first. After the run: one improvement cycle, $0.20 (`python -m kernel.improve.cycle --trace traces/operator-steps.jsonl --cap 0.20`) | `kernel/adapter.py`, F34 |
 | **4. Graded market week:** Fri 25 Dec 06:00 UTC to Sat 26 Dec 20:00 UTC; reports by script after it | Brief "Final" |
 
-Money: $2.09 on the account before Part A (DESIGN U19); Part A spent $0.01501 on two live mock weeks. Plan: serving $0.80, one cycle after the run $0.20, Part B $0.90, slack $0.19.
+Money: $2.09 on the account before Part A (DESIGN U19); Part A spent $0.01501 on two live mock weeks; Part B step 2 spent $0.01494 (E009). The account read $2.0650 at 08:51 EAT. Plan: serving $0.80, one cycle after the run $0.20, Part B $0.90 ($0.885 left), slack $0.19.
 
 ## Waiting for the user
 
