@@ -427,3 +427,17 @@ def test_no_agent_that_can_send_ever_sees_another_prospect_and_the_one_that_sees
             leaked = [m for m in marks if m in system + user]
             assert not leaked, (agent["id"], p["company"], leaked)
 
+
+def test_a_context_over_budget_drops_the_oldest_closed_rows_first_and_keeps_open_promises_and_the_newest():
+    from kernel.agents import Subject, compile_context
+    from kernel.improve import cases as evals
+    reg = registry.load()
+    case = next(c for c in evals.load_cases() if c["agent"] == "conversation")
+    _, live, prices = evals.case_view(case, reg)
+    rows = ([{"kind": "commitment", "status": "open", "due_at": "2027-01-07T00:00:00Z", "value": {"what": "OLDEST-OPEN-PROMISE"}}]
+            + [{"kind": "quote", "status": "superseded", "due_at": None, "value": {"note": f"row-{i:03d} " + "x" * 90}} for i in range(300)]
+            + [{"kind": "quote", "status": "superseded", "due_at": None, "value": {"note": "NEWEST-ROW"}}])
+    sub = Subject(prospect=case["subject"]["prospect"], people=case["subject"]["people"], ledger=rows)
+    _, user, tokens = compile_context(reg.agents["conversation"], reg, live, prices, sub, case["now"])
+    assert "OLDEST-OPEN-PROMISE" in user and "NEWEST-ROW" in user and "row-000" not in user and "row-299" in user
+    assert tokens <= reg.agents["conversation"]["budget_tokens"]

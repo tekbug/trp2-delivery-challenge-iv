@@ -182,6 +182,16 @@ class Subject:
     customer: dict[str, Any] | None = None  # a returning customer or key account: what and when they bought, never the figures
 
 
+def _cut(rows: list[Any]) -> list[Any]:
+    """Half of a list section, keeping the newest: rows come oldest first. In the ledger, closed rows go first, oldest first, so an open
+    promise or quote stays until only open rows are left (it was the newest half that went, 25 Dec)."""
+    closed = [i for i, r in enumerate(rows) if isinstance(r, dict) and r.get("status") not in (None, "open")]
+    if closed:
+        drop = set(closed[: max(1, len(closed) // 2)])
+        return [r for i, r in enumerate(rows) if i not in drop]
+    return rows[len(rows) // 2:]
+
+
 def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], prices: dict[tuple[str, str], float], s: Subject,
                     now: str) -> tuple[str, str, int]:
     """System prompt (stable, cacheable) and user prompt (this step), cut to the agent's token budget. Rules are never cut."""
@@ -243,7 +253,7 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
         if prio >= 8:
             break  # never cut the rules, prices, facts or evidence; a too-big step is logged by tokens_in
         if isinstance(value, list) and len(value) > 1:
-            sections = [(n, v[: len(v) // 2] if n == name else v, p) for n, v, p in sections]
+            sections = [(n, _cut(v) if n == name else v, p) for n, v, p in sections]
         else:
             sections = [x for x in sections if x[0] != name]
     return system, user, len(system + user) // 4
