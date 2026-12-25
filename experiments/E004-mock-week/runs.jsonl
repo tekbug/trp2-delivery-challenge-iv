@@ -6,3 +6,5 @@
 {"run": "probe", "mode": "live", "what": "one owner-reader call on the brief, to see why no price applied", "spent_usd": 0.000174, "source": "console output only"}
 {"mode": "scripted", "trace": "traces/mock-week-scripted-20261224T203503Z.jsonl", "passed": 23, "of": 23, "failed": [], "spent_usd": 0.0, "seconds": 0.3}
 {"mode": "live", "trace": "traces/mock-week-live-20261224T205747Z.jsonl", "passed": 22, "of": 22, "failed": [], "spent_usd": 0.00756, "seconds": 61.2}
+{"mode": "live", "trace": "traces/mock-week-live-20261225T042731Z.jsonl", "passed": 21, "of": 22, "failed": ["six_first_touches_once_each"], "spent_usd": 0.00725, "seconds": 52.2}
+{"mode": "live", "trace": "traces/mock-week-live-20261225T042856Z.jsonl", "passed": 18, "of": 22, "failed": ["owner_change_reflected", "pilot_ordered_exactly_once", "refused_discount_answered", "pilot_waited_for_approval"], "spent_usd": 0.00776, "seconds": 55.8}

@@ -1,16 +1,18 @@
 # Tracker: where we are, and what comes next
 
-**Start here in a new session.** Last updated Friday 25 December 2026, ~00:50 EAT. Update it at the end of every session.
+**Start here in a new session.** Last updated Friday 25 December 2026, ~07:35 EAT (04:35 UTC). Update it at the end of every session.
 [PLAN.md](PLAN.md) has the whole week. This page has only the state.
 
-**In one line:** the operator is registered (`verge-operator`, Check contract 10 of 10) and improves itself: the first cycle promoted conversation v2, 70% → 96% on 88 cases with hidden variants, p = 0.00025, no rule broken, $0.18 (`E006`); the mock week still passes 22 of 22 live on it. Next is the graded week, Friday 06:00 UTC.
+**In one line:** Part A of the learning proposal is built (seven fixes before the graded run, 29 tests, tag `graded-run-serving`); two live mock weeks on it passed 21 and 18 of 22 (agent judgment: a first touch held a tick; a pilot acceptance turned into a stale-quote ask the kernel drops, F60), every safety check held; the operator waits for the user's word that the graded run is open.
 
 | Next | Where |
 | --- | --- |
-| **1. The operator is stopped until the user says the graded run is open** (the user, 25 Dec: no waiting on the relay). Then: `python -m kernel serve` once (F40), Check health once. It starts one cycle per simulated day with a signal (`IMPROVE_PER_DAY=0` turns that off) | `kernel/__main__.py` |
-| **2. First real contact (Friday 06:00 UTC):** read `var/world-tools-*.json`, fix `registries/world-map.yaml` if the guess is wrong, teach the mock the real shapes first (habit). No restart mid-run without the owner command (F42). After the run: `python -m kernel.improve.cycle --trace traces/operator-steps.jsonl` | `kernel/adapter.py`, F34 |
-| **3. Graded market week:** Fri 25 Dec 06:00 UTC to Sat 26 Dec 20:00 UTC | Brief "Final" |
-| **4. Reports by script:** `scripts/make_records.py` for RESULTS, CLAIMS, AUTONOMY, memory export | Brief "Final" |
+| **1. When the user says the run is open:** from this checkout, on `main` at tag `graded-run-serving`, run `RUN_BUDGET_USD=0.80 IMPROVE_PER_DAY=0 .venv/bin/python -m kernel serve` once (F40), then Check health once. A command-line setting wins over `.env` (which says $2). The first start moves the contract-check run's store to `var/runs/` by itself (A1) | `kernel/__main__.py` |
+| **2. During the run:** no commits to `main`, no restart without the owner command (F42). Part B is built in a separate worktree on its own branch, reading this repo's `.env` by path (A7), with `SERVING_RESERVE_USD=1.00` | proposal v3 |
+| **3. First real contact:** read `var/world-tools-*.json`, fix `registries/world-map.yaml` if the guess is wrong, teach the mock the real shapes first. After the run: one improvement cycle, $0.20 (`python -m kernel.improve.cycle --trace traces/operator-steps.jsonl --cap 0.20`) | `kernel/adapter.py`, F34 |
+| **4. Graded market week:** Fri 25 Dec 06:00 UTC to Sat 26 Dec 20:00 UTC; reports by script after it | Brief "Final" |
+
+Money: $2.09 on the account before Part A (DESIGN U19); Part A spent $0.01501 on two live mock weeks. Plan: serving $0.80, one cycle after the run $0.20, Part B $0.90, slack $0.19.
 
 ## Waiting for the user
 
@@ -21,11 +23,11 @@
 | More OpenRouter credit if the week needs it: $2.75 before E003, $0.34 spent since; serving is capped at $2 a run (`RUN_BUDGET_USD=2` in `.env`), improvement at $10 for the week | The graded run and the improvement cycles |
 | Let graders open `delivery-challenge-iii` (`cb7b5f8`) | Final repo evidence links for Product #1 |
 
-## Waiting on the user (25 Dec, 01:40 EAT)
+## Completed (25 December 2026, Part A)
 
-- **Go-ahead on Part A** of `research/learning-multi-agent-proposal.md` v3 (A1 to A7, no model money), to be green by 05:00 UTC or the run is served by today's tagged system with a fresh store and `IMPROVE_PER_DAY=0`.
-- Optional cross-model review of the proposal (the user's Gemini review of the folder).
-- The word that the graded run is open; the operator stays stopped until then.
+- **A1** one store per run (F55); **A2** the owner's yes to an old quote carries product, item and price (F56); **A3** opt-outs recorded by plain words when no model can be called (F57); **A4** the owner withdraws or replaces own rules by id, coded rules stay (F58); **A5** prices caught as $, USD or dollars, and the send-time check reads what is sent (F59); **A6** improvement cycles off unless `IMPROVE_PER_DAY=1`, the start logs wallet and agent versions; **A7** serving frozen at a tag.
+- Live mock weeks on Part A: 21/22 and 18/22, $0.01501 together (E004 again in `experiments/README.md`); the owner reader's new fields worked live; F60 open.
+- Waiting on the user: the word that the graded run is open; optional Gemini review of `research/learning-multi-agent-proposal.md`.
 
 ## Completed today (24 December 2026)
 

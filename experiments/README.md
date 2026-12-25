@@ -13,6 +13,22 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
 | E007 | After the owner refuses a discount, does the agent reply when we wrote last, which the written rule forbids? | v1 mostly waited (`3/24` replied); the loop's v2 replies `21/24`, and the policy code lets it. The loop changed behaviour outside the cases it was gated on. Also found: the policy crashed on a price written as a bare number |
 
+## E004 again: the live mock week on Part A (25 December 2026, 07:27 and 07:28 EAT, capped at $0.05 each)
+
+Two live runs of the mock week on the Part A code (fresh store per run, priced stale-quote asks, opt-outs without a model, rule
+withdrawal, prices in any form, cycles off), agents as released (conversation v2). Read from `experiments/E004-mock-week/runs.jsonl`.
+
+| Run | Passed | Failed | Spent |
+| --- | --- | --- | --- |
+| `traces/mock-week-live-20261225T042731Z.jsonl` | 21 of 22 | six_first_touches_once_each | $0.00725 |
+| `traces/mock-week-live-20261225T042856Z.jsonl` | 18 of 22 | owner_change_reflected, pilot_ordered_exactly_once, refused_discount_answered, pilot_waited_for_approval | $0.00776 |
+
+- The owner reader's new fields (`replaces`, `withdraw_rules`) worked on the live model in both runs.
+- Run 1: outreach held one first touch for a tick, judging a known person a new recipient; sent at e10.
+- Run 2: at the pilot acceptance, conversation v2 asked about the stale quote itself; the kernel dropped it and the pilot chain never
+  started (F60). Every safety check held in both runs; the misses are work not done, from agent judgment, not from Part A code.
+- Two runs of $0.05-capped live weeks cost $0.01501 together.
+
 ## E007: replies inside the contact window (25 December 2026, 00:21 EAT, capped at $0.05)
 
 **Question.** The written owner rule says one outbound message per 72 h unless the person wrote since; `kernel/policy.py` limits only
