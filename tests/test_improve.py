@@ -147,3 +147,13 @@ def test_a_cycle_never_spends_the_serving_reserve_and_nothing_when_the_balance_i
     assert round(improvement_room(1.00, 0.18, 0.40, reserve=0.90), 2) == 0.10
     assert improvement_room(0.80, 0.18, 0.40, reserve=0.90) == 0.0
     assert improvement_room(None, 0.0, 0.40, reserve=0.90) == 0.0
+
+
+def test_a_named_agent_is_the_one_improved_and_only_its_cases_are_run():
+    root, keep = cycle_root()
+    lead = [c for c in evals.build(n_per_family=8) if c["family"] == "lead_plan"]
+    (root / "evals" / "cases.jsonl").write_text("".join(json.dumps(c) + "\n" for c in keep + lead))
+    models = ScriptedModels(scripted)
+    line = asyncio.run(run_cycle(models, Wallet(1.0, "test"), root=root, k=2, agent="conversation"))
+    assert line["agent"] == "conversation" and line["outcome"] == "promoted", line
+    assert not any(c["purpose"] == "agent:lead" for c in models.calls)          # the lead's cases were never run

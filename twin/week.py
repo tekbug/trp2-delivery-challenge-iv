@@ -171,8 +171,9 @@ def main() -> None:
     args = ap.parse_args()
     work = Path(tempfile.mkdtemp(prefix="mock-week-"))
     if args.live:
+        import os
         from kernel.__main__ import read_env
-        read_env(ROOT / ".env")
+        read_env(Path(os.environ.get("OPERATOR_HOME") or ROOT) / ".env")  # a worktree reads the serving checkout's keys, never a copy
         key = openrouter_key()
         if not key:
             sys.exit("no OpenRouter key in .env")

@@ -32,13 +32,16 @@ import jsonschema
 import yaml
 
 from .. import registry
-from ..agents import Subject, compile_context
+from ..agents import PROPOSAL_FIELDS, Subject, compile_context
 from ..models import BudgetExceeded, ModelError, Models, OpenRouterModels, Wallet, account_left, openrouter_key
 from ..operator import EMAIL
 from . import cases as evals
 from .gate import CHECKPOINT, decide, order, rate
 
 ROOT = Path(__file__).resolve().parents[2]
+# The checkout whose .env, improvement spend, run stores and stop switch a cycle reads: this one, or the serving checkout when the
+# cycle runs from a worktree (Part B, branch learning). Code, registries, cases and hidden variants stay in ROOT.
+HOME = Path(os.environ.get("OPERATOR_HOME") or ROOT)
 WEEK_CAP = 2.0  # the account held $2.75 for everything this week (the user, 25 Dec); the binding limit is improvement_room()
 SERVING_RESERVE = 0.90  # kept for serving the graded run; SERVING_RESERVE_USD overrides it
 PROPOSER = "anthropic/claude-sonnet-5.6"
@@ -201,7 +204,7 @@ def failing_cases(agent_id: str, results: list[dict[str, Any]], cases: dict[str,
         _, live, prices = evals.case_view(case, reg)
         s = case["subject"]
         sub = Subject(prospect=s.get("prospect"), people=s.get("people"), ledger=s.get("ledger"), facts=s.get("facts"),
-                      pipeline=s.get("pipeline"), sender=s.get("sender") or "", decision=s.get("decision"))
+                      pipeline=s.get("pipeline"), sender=s.get("sender") or "", decision=s.get("decision"), customer=s.get("customer"))
         _, user, _ = compile_context(reg.agents[agent_id], reg, live, prices, sub, case["now"])
         bad = next(x for x in r["runs"] if not x["passed"])
         out.append({"family": r["family"], "passed_runs": f"{sum(x['passed'] for x in r['runs'])} of {len(r['runs'])}",
@@ -223,6 +226,7 @@ async def propose(models: Models, reg: registry.Registry, agent_id: str, failure
                "Never write a price, amount or other number as an example; point to live_prices instead. "
                "Keep the instructions short: at most 1.5 times their current length.",
         user=json.dumps({"agent": {k: agent.get(k) for k in ("id", "role", "goal", "may_propose", "instructions", "lessons")},
+                         "allowed_fields": {k: PROPOSAL_FIELDS[k] for k in agent["may_propose"] if k in PROPOSAL_FIELDS},
                          "owner_rules": registry.render_rules(reg), "failing_public_cases": failures, "lessons_from_traces": lessons}),
         model=PROPOSER, effort="medium", max_tokens=3000, purpose="improve:propose", schema=PROPOSAL_SCHEMA)
     try:
@@ -332,7 +336,7 @@ def record(root: Path, line: dict[str, Any]) -> None:
 # ---- the cycle
 
 async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps: list[dict[str, Any]] | None = None, k: int = 3,
-                    reason: str = "manual", stopped=lambda: False, names: Iterable[str] = (),
+                    reason: str = "manual", stopped=lambda: False, names: Iterable[str] = (), agent: str | None = None,
                     confirm: Callable[[dict[str, dict[str, Any]]], Awaitable[tuple[bool, str]]] | None = None) -> dict[str, Any]:
     started, cycle_id = time.monotonic(), f"cycle-{_now().replace(':', '').replace('-', '')}"
     reg = registry.load(root)
@@ -347,8 +351,9 @@ async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps:
         return line
 
     try:
-        champion = await evals.run_cases(models, reg, reg.agents, public, k)
-        agent_id = pick_agent(champion, steps or [], set(reg.agents))
+        # a manual cycle may name its agent; then only that agent's cases are run, and the signals are still recorded
+        champion = await evals.run_cases(models, reg, reg.agents, [c for c in public if agent in (None, c["agent"])], k)
+        agent_id = agent if agent in reg.agents else pick_agent(champion, steps or [], set(reg.agents))
         line["signals"] = {"eval_failures": dict(eval_signals(champion)), "trace": dict(trace_signals(steps or []))}
         if agent_id is None:
             return done(outcome="no signal")
@@ -405,32 +410,34 @@ def main() -> None:
     ap.add_argument("--trace", nargs="*", default=[], help="trace files whose typed events are signals")
     ap.add_argument("--cap", type=float, default=0.40, help="dollars at most for this cycle")
     ap.add_argument("--k", type=int, default=3)
+    ap.add_argument("--agent", default=None, help="the agent to improve; by default the one with the most failures")
     a = ap.parse_args()
     from ..__main__ import read_env
-    read_env(ROOT / ".env")
-    if (ROOT / "var" / "STOP").exists():
+    read_env(HOME / ".env")
+    if (HOME / "var" / "STOP").exists():
         raise SystemExit("var/STOP is set: no promotion (RULE-07)")
     account = account_left(openrouter_key())
-    room = improvement_room(account, spent(), a.cap)
+    room = improvement_room(account, spent(HOME), a.cap)
     if room < 0.05:
         raise SystemExit(f"no room for a cycle: account ${account if account is not None else float('nan'):.2f}, "
-                         f"improvement spent ${spent():.2f} of ${WEEK_CAP:.2f}, serving reserve kept")
+                         f"improvement spent ${spent(HOME):.2f} of ${WEEK_CAP:.2f}, serving reserve kept")
     wallet = Wallet(room, "improve")
     models = OpenRouterModels(openrouter_key(), wallet)
     names: set[str] = set()
-    from ..state import OperatorStore
-    for db in [ROOT / "var" / "operator.db", *sorted((ROOT / "var" / "runs").glob("*.db"))]:  # every run's people and companies (F55)
-        if db.exists():
-            store = OperatorStore(db)
-            names |= names_from(store.people(), [p["company"] for p in store.prospects()])
-            store.close()
+    from ..learning import open_ro
+    for db in [HOME / "var" / "operator.db", *sorted((HOME / "var" / "runs").glob("*.db"))]:  # every run's people and companies (F55)
+        if db.exists():  # read-only: this code's store must never migrate the serving checkout's database
+            con = open_ro(db)
+            names |= names_from([dict(r) for r in con.execute("select name, email from people")],
+                                [r["company"] for r in con.execute("select company from prospects")])
+            con.close()
     from twin.week import confirm as on_mock_week
     try:
-        line = asyncio.run(run_cycle(models, wallet, steps=load_steps(a.trace), k=a.k, reason="manual",
-                                     stopped=lambda: (ROOT / "var" / "STOP").exists(), names=names,
+        line = asyncio.run(run_cycle(models, wallet, steps=load_steps(a.trace), k=a.k, reason=f"manual{f' --agent {a.agent}' if a.agent else ''}",
+                                     stopped=lambda: (HOME / "var" / "STOP").exists(), names=names, agent=a.agent,
                                      confirm=lambda agents: on_mock_week(models, agents)))
     finally:
-        add_spent(wallet.spent)
+        add_spent(wallet.spent, HOME)
     print(json.dumps({k: v for k, v in line.items() if k != "rationale"}, indent=1))
     print("rationale:", line.get("rationale", "")[:600])
 
