@@ -24,3 +24,6 @@
 {"mode": "live", "trace": "traces/mock-week-live-20261225T084948Z.jsonl", "passed": 22, "of": 22, "failed": [], "spent_usd": 0.0172, "seconds": 82.7}
 {"mode": "scripted", "trace": "traces/mock-week-scripted-20261225T121128Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
 {"mode": "scripted", "trace": "traces/mock-week-scripted-20261225T121505Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock-week-scripted-20261225T122429Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock-week-scripted-20261225T122948Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock-week-scripted-20261225T125023Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 0.4}

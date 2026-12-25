@@ -16,7 +16,7 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E010 | Can one improvement cycle teach the conversation agent to ask for the price history line (F62)? | Not this time: the proposer wrote the right instruction, and the gate stopped at its futility check, `0.95` against `0.9333` on the first 30 cases, of which only 2 were the family the change was for. Nothing promoted, `$0.112942`. Not the order's fault (E011): the pattern fits a fix that costs a little elsewhere (D33) |
 | E011 | Would reading the target family's cases first let the gate see a narrow fix? ($0) | Barely: a clean fix goes from `0.509` to `0.547` promoted at k=2, a fix that costs 3 points elsewhere stays near `0.015`, and every version runs more cases. Not taken; refused versions are now kept (DESIGN U23, F66) |
 | E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
-| E013 | After practice run 1 did nothing in the market world (F80): does the operator, on a mock in the world's own tools and shapes, leave the records the brief grades (stages, opt-outs, evidence ids, the owner's change, exactly once, a stop)? | Yes on the mock: scripted `25/25` ($0, in the tests), live on the real agents `25/25` twice (`0.0147` and `0.01445`). Three checks were first made strict enough to fail (F81 to F83). Not yet seen on the real world (F84) |
+| E013 | After practice run 1 did nothing in the market world (F80): does the operator, on a mock in the world's own tools and shapes, leave the records the brief grades (stages, opt-outs, evidence ids, the owner's change, exactly once, a stop)? | Yes on the mock: scripted `25/25` ($0, in the tests), live on the real agents `25/25` twice (`0.0147` and `0.01445`). Three checks were first made strict enough to fail (F81 to F83). Not yet seen on the real world (F84). After practice run 2 (F89 to F94): scripted `30/30`, live `30/30` at `0.02217` |
 
 ## Part B step 3 on the mock week: taint, hand-off notes, the notebook and the playbook (25 December 2026, 11:24 EAT, capped at $0.05)
 
@@ -78,6 +78,17 @@ Each run is a line in `E013-market-week/runs.jsonl`; the latest results are `res
 both unwritten rules from the owner's people (the discount limit and the earliest start), and the pilot order carried the owner's
 week, not the earlier one the customer asked for. Three checks were made strict after the first scripted pass and failed on that code:
 a call booked late in a slot already past (F81), a cold email recorded as a proposal (F82), approvals for an amount of 0 (F83).
+
+**After practice run 2 (25 December, 15:30 to 15:52 EAT).** The debrief and our trace showed six things the mock lacked, each put
+into the mock first. The owner refuses a pilot approval at the live price and says no approval is needed (F89). A mail asks for a call
+and names no time, so the agent must book from the open slots (F90). The CRM takes the owner's new price before `owner.changed` arrives
+(F91). A mail comes twice, a day apart, under one event id, and the world never re-sends a deferred event (F92). The brief phase ends
+when `start_session` is answered, so the owner's people are asked before that answer (F93). The owner's decisions come as webhooks
+with a 10 s deadline (F94). Three checks were made to fail first. The planned duplicate failed on the 2 s opening wait. The brief-phase
+check failed on a control that answers `start_session` at once (`False`, nobody answered by then). The live run deferred the first
+event at the real 25 s wait (`22/27`, traces/market-week-live-20261225T123101Z.jsonl). Then scripted `30/30` and live `30/30` at
+`0.02217` in 103.8 s (traces/market-week-live-20261225T125212Z.jsonl). Live market weeks since practice run 2: `0.0081`, `0.01585`
+and `0.02217`.
 
 **What it does not show.** The mock's shapes for `approval.decided`, the team chat channel and a quote with no discount are our guess
 (F84). The research agent still asks the owner's people again in the first tick (F85).
