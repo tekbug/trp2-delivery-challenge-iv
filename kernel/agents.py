@@ -133,6 +133,7 @@ class Subject:
     goal: dict[str, Any] | None = None
     sender: str = ""
     decision: dict[str, Any] | None = None  # the owner's answer that started this step
+    owner_answers: list[dict[str, Any]] | None = None  # every yes and no the owner gave in this run, newest last
 
 
 def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], prices: dict[tuple[str, str], float], s: Subject,
@@ -145,7 +146,9 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
         "Answer with one JSON object and nothing else: {\"proposals\": [ ... ], \"note\": \"one short sentence\"}. Each proposal is "
         "an object with \"kind\" and its fields. Allowed kinds and their fields:\n" + "\n".join(f"- {k}: {v}" for k, v in allowed.items()),
         "You only propose. The kernel checks every proposal against the owner's rules and may refuse it. Quote prices only from "
-        "live_prices. Cite evidence ids only in \"claims\", never in the message text, which the person reads."])
+        "live_prices. Cite evidence ids only in \"claims\", never in the message text, which the person reads. owner_answers, "
+        "when present, is what the owner already said yes or no to in this run: an ask the owner refused will be refused again "
+        "unless something material changed, so answer the person instead of asking again."])
     sections: list[tuple[str, Any, int]] = []  # (name, value, priority: lower is cut first)
     want = set(agent["context"])
     if "now" in want:
@@ -175,6 +178,8 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
         sections.append(("limits", {p["id"]: p["limits"] for p in reg.products.values()}, 8))
     if s.decision is not None:
         sections.append(("owner_decision", s.decision, 9))
+    if s.owner_answers and "request_approval" in agent["may_propose"]:
+        sections.append(("owner_answers", s.owner_answers[-10:], 8))
     if "order" in want and s.order is not None:
         sections.append(("order", s.order, 9))
     if "pipeline" in want and s.pipeline is not None:

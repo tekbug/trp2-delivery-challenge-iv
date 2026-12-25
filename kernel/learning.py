@@ -89,11 +89,23 @@ def credit(db: sqlite3.Connection, trace: list[dict[str, Any]] | None = None) ->
     return out
 
 
-def mistakes(trace: list[dict[str, Any]], days: dict[str, str]) -> list[dict[str, Any]]:
-    """Every refusal by the policy, and whether the same agent was refused under the same rule before in this run."""
+REASK = "asked again after the owner's no"
+
+
+def mistakes(trace: list[dict[str, Any]], days: dict[str, str], outs: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """Every refusal by the policy, and whether the same agent was refused under the same rule before in this run. Asking the owner
+    again for what the owner already refused (same kind, a discount as large or larger) is always a repeated mistake (the user,
+    25 Dec: agents learn to stop asking for what the owner turns down; asks the owner grants still earn credit)."""
+    nos = [(o["real_at"], o["detail"].get("kind"), float(o["detail"].get("discount_pct") or 0)) for o in outs or [] if o["outcome"] == "owner_refused"]
     seen, out = set(), []
     for s in trace:
         d = s["detail"]
+        if s["step"] == "policy" and d.get("kind") == "request_approval" and d.get("tier") in ("act", "act_and_tell") and d.get("asks"):
+            kind, pct = d["asks"].get("approval_kind"), float(d["asks"].get("discount_pct") or 0)
+            if any(at < s["at"] and k == kind and (kind != "discount" or pct >= no_pct) for at, k, no_pct in nos):
+                out.append({"agent": d.get("agent") or "?", "rule": REASK, "day": _day(s["event"], days), "event": s["event"],
+                            "prospect_id": d.get("prospect_id"), "repeated": True})
+            continue
         if s["step"] != "policy" or d.get("tier") != "never":
             continue
         reason = " ".join(d.get("reasons") or [])
@@ -132,7 +144,7 @@ def daily(db: sqlite3.Connection) -> list[dict[str, Any]]:
             r["versions"].add(d.get("agent_version"))
         elif s["step"] == "agent.wait":
             rows[(day, d.get("agent") or "?")]["waits"] += 1
-    for m in mistakes(trace, days):
+    for m in mistakes(trace, days, outcomes(db)):
         r = rows[(m["day"], m["agent"])]
         r["refused"] += 1
         r["repeated_mistakes"] += int(m["repeated"])

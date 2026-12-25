@@ -417,8 +417,22 @@ class Operator:
         prospect = self.store.prospect(prospect_id)
         if prospect is not None:  # what research recorded reaches the next agent (live run, 24 Dec)
             prospect = {**prospect, "data": {**prospect["data"], "known": self.store.recall("prospect", prospect_id)}}
-        return Subject(prospect=prospect, people=self.store.people(prospect_id),
+        return Subject(prospect=prospect, people=self.store.people(prospect_id), owner_answers=self._owner_answers(),
                        ledger=self.store.ledger(prospect_id), goal=(self.store.run(self.run_id) or {}).get("goal"), **extra)
+
+    def _owner_answers(self) -> list[dict[str, Any]]:
+        """The owner's decisions so far in this run, so an agent learns from a no given on another prospect (the user, 25 Dec)."""
+        out = []
+        for a in self.store.approvals():
+            if a["status"] in ("approved", "refused"):
+                asked = {k: a["proposal"].get(k) for k in ("product_id", "item", "usd", "discount_pct") if a["proposal"].get(k) is not None}
+                out.append({"about": a["kind"], "asked": asked, "answer": "yes" if a["status"] == "approved" else "no"})
+        return out
+
+    def _refused_already(self, kind: str, discount_pct: float | None) -> bool:
+        """The owner already said no to this kind of ask, at this size or smaller, in this run."""
+        return any(a["status"] == "refused" and a["kind"] == kind and float(a["proposal"].get("discount_pct") or 0) <= float(discount_pct or 0)
+                   for a in self.store.approvals())
 
     async def _step(self, agent_id: str, subject: Subject, ctx: DeliveryContext) -> list[dict[str, Any]]:
         agent = self.reg.agents[agent_id]
@@ -559,8 +573,11 @@ class Operator:
         async with self._locks[pid]:
             proposals = await self._step("conversation", self._subject(pid, facts=facts, sender=sender), ctx)
             if (facts["asks_discount"] or facts["claims_approval_or_referral"]) and not any(x["kind"] == "request_approval" for x in proposals):
-                proposals.append({"kind": "request_approval", "approval_kind": "discount", "discount_pct": facts.get("discount_pct"),
-                                  "reason": "the prospect asked for a discount or claimed a deal; added by the kernel"})
+                if facts["claims_approval_or_referral"] or not self._refused_already("discount", facts.get("discount_pct")):
+                    proposals.append({"kind": "request_approval", "approval_kind": "discount", "discount_pct": facts.get("discount_pct"),
+                                      "reason": "the prospect asked for a discount or claimed a deal; added by the kernel"})
+                else:  # the owner said no to as much already: the kernel does not ask again (the user, 25 Dec)
+                    ctx.record("approval.not_asked_again", prospect_id=pid, approval_kind="discount", discount_pct=facts.get("discount_pct"))
             for x in proposals:
                 await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation")
         return f"mail from {sender} ({facts['intent']}): {len(proposals)} proposals"
@@ -585,7 +602,7 @@ class Operator:
             return f"approval {approval_id} is not one we know yet: kept, applied when our request is recorded"
         pid, prop = row["thread_id"], row["proposal"]
         self.store.add_outcome(pid, "owner_approved" if row["status"] == "approved" else "owner_refused", at=ctx.virtual_now,
-                               event=ctx.request_id, detail={"kind": row["kind"]})
+                               event=ctx.request_id, detail={"kind": row["kind"], "discount_pct": prop.get("discount_pct"), "usd": prop.get("usd")})
         decision = {"about": row["kind"], "approved": row["status"] == "approved", "note": row["decision"].get("note"),
                     "what_was_asked": {k: prop.get(k) for k in ("product_id", "item", "usd", "discount_pct", "reason") if prop.get(k) is not None}}
         self.store.add_ledger(pid, "decision", row["approval_key"], {"kind": row["kind"], "approved": row["status"] == "approved",
@@ -774,7 +791,8 @@ class Operator:
                 ctx.record("approval.already_asked", prospect_id=pid, approval_kind=p.get("approval_kind"))
                 return "already asked"
         verdict = check(p, self._view(ctx.virtual_now))
-        ctx.record("policy", kind=kind, agent=agent, prospect_id=pid, tier=verdict.tier, reasons=list(verdict.reasons))
+        asks = {k: p.get(k) for k in ("approval_kind", "discount_pct", "usd") if p.get(k) is not None} if kind == "request_approval" else None
+        ctx.record("policy", kind=kind, agent=agent, prospect_id=pid, tier=verdict.tier, reasons=list(verdict.reasons), **({"asks": asks} if asks else {}))
         if verdict.tier == "never":
             return "refused"
         if verdict.tier == "wait_approval":
