@@ -29,3 +29,6 @@ interim/world/scenarios/*/sealed.yaml
 interim/world/scenarios/*/rubric.yaml
 
 .DS_Store
+
+# sealed-half content of the interim scenarios (answer keys, oracle, decoys): kept locally, never published
+scripts/simhours_rework_v2.py
