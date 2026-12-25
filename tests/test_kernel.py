@@ -498,3 +498,37 @@ def test_a_context_over_budget_drops_the_oldest_closed_rows_first_and_keeps_open
     _, user, tokens = compile_context(reg.agents["conversation"], reg, live, prices, sub, case["now"])
     assert "OLDEST-OPEN-PROMISE" in user and "NEWEST-ROW" in user and "row-000" not in user and "row-299" in user
     assert tokens <= reg.agents["conversation"]["budget_tokens"]
+
+
+def test_a_mail_deferred_by_a_model_error_is_handled_when_the_same_event_comes_again():
+    from kernel.models import ModelError
+    from twin.market import MockMarket
+    from twin.week import BRIEF, mail
+    calls = {"reader": 0}
+
+    def script(purpose, system, user):
+        if purpose == "reader:mail":
+            calls["reader"] += 1
+            if calls["reader"] == 1:
+                raise ModelError("provider down")
+        return answer(purpose, system, user)
+
+    market = MockMarket()
+
+    async def go(work):
+        op = _operator(script, market, work)
+        await op.start_session({"run_id": "r1", "brief": BRIEF, "goal": {"text": "x", "measure": "y"}, "virtual_now": "2027-01-04T08:00:00Z",
+                                "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}})
+        await asyncio.wait_for(op.ready.wait(), 10)
+        event = {"event_id": "m1", "kind": "mail.received", "virtual_now": "2027-01-05T11:00:00Z",
+                 "payload": mail("kit@halyard.example", "Do you build native iOS apps?", message_id="m-1")}
+        first, again = await op.deliver(event), await op.deliver(event)
+        other = await op.deliver({**event, "event_id": "m1-copy"})               # the same mail under another event: still once
+        for t in list(op._tasks):
+            t.cancel()
+        return first, again, other
+
+    first, again, other = asyncio.run(go(Path(tempfile.mkdtemp())))
+    assert first["status"] == "deferred" and again["status"] == "handled" and "already handled" not in again.get("summary", "")
+    assert "already handled under another event" in other.get("summary", "")
+    assert sum(1 for w in market.writes if w["tool"] == "mail_send" and w["args"]["recipient"] == "kit@halyard.example") == 1

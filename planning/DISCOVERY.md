@@ -3,6 +3,14 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D36 ★ "Safe to send again" was not safe: the mail was dropped the second time.** When a mail's reader hits a passing model
+error, the operator answers `deferred` with "temporary failure, safe to send again". We believed that. A fresh review of step 3,
+asked to break the new code, found the old code under it: the mail is claimed as seen before the reader runs, the claim does not
+say which event made it, so the same event sent again is answered "handled ... already handled under another event" and never
+replied to (F72). A test shows it on the committed code and passes on the fix. It has been on `main`, the serving version, since
+the kernel was written; no live run hit a model error on a mail. *So:* an answer that promises a retry is a claim like any other,
+and needs a test that retries.
+
 **D35 ★ Checking an interview answer against the code found a memory that was read and never written.** We would have said
 the ledger remembers our promises: the lead agent's pipeline rows have had a `commitment_due` field since the kernel was written,
 and `due_commitments` reads them. Nothing ever wrote a commitment row, so that field was false on every row of every run (F68). We

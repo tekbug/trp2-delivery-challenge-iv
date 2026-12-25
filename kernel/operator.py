@@ -641,8 +641,10 @@ class Operator:
         thread = str(_pick(p, "thread_id", "conversation_id", "in_reply_to") or "")
         message_id = str(_pick(p, "message_id", "mail_id", "id") or "")
         basis = message_id or _hash(sender, " ".join(body.lower().split()))
-        if not ctx.claim_once("mail.seen", basis):
-            return f"mail {basis} was already handled under another event"
+        if not ctx.claim_once("mail.seen", basis, value=ctx.request_id):
+            held = ctx.load_state("mail.seen", basis)  # the same event sent again after a deferral is ours to finish (review, 25 Dec)
+            if held is None or held.value != ctx.request_id:
+                return f"mail {basis} was already handled under another event"
         if not sender:
             return "mail with no sender address: kept, no action"
         person = self.store.person_by_email(sender)
