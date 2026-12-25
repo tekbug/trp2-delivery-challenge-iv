@@ -786,7 +786,8 @@ class Operator:
             return "no tool"
         key = self._key(p, basis if basis is not None else self._basis.get(ctx.request_id, ""))
         intent, args = self._to_world(p, key)
-        again = check(p, self._view(ctx.virtual_now))  # re-checked with live owner data right before the send
+        sent = {**p, **{k: args[k] for k in ("to", "subject", "body") if k in args}} if kind in SENDS else p
+        again = check(sent, self._view(ctx.virtual_now))  # what is sent, with live owner data, right before the send (proposal A5)
         if not again.allowed:
             ctx.record("policy.recheck_refused", kind=kind, reasons=list(again.reasons))
             return "refused at send"

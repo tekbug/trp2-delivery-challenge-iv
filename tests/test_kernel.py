@@ -58,6 +58,10 @@ def test_the_improvement_loop_may_change_only_instructions_lessons_examples():
     ({"claims": ["EV-9"]}, "never", "RULE-03"),
     ({"prices": [1500]}, "act", ""),                       # a bare number, as an agent wrote it live (E007): checked as an amount
     ({"prices": [1080]}, "never", "RULE-02"),
+    ({"body": "The pilot is 1,500 USD."}, "act", ""),       # prices written without a dollar sign (proposal A5)
+    ({"body": "We can do 1,080 USD."}, "never", "RULE-02"),
+    ({"body": "Call it 1080 dollars."}, "never", "RULE-02"),
+    ({"body": "USD 1.08k and done."}, "never", "RULE-02"),
     ({"to": "new@larch.example"}, "wait_approval", "RULE-05"),
 ])
 def test_policy_rules_on_a_reply(change, tier, reason):

@@ -12,7 +12,11 @@ from typing import Any, Callable
 SENDS = frozenset({"send_first_touch", "send_followup", "send_reply", "book_call"})
 OUTBOUND = frozenset({"send_first_touch", "send_followup"})
 WORLD_WRITES = SENDS | {"request_approval", "escalate_owner", "ask_owner_person", "pilot_order", "update_pipeline"}
-DOLLARS = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)\s?(k\b)?", re.I)
+_AMOUNT = r"(\d[\d,]*(?:\.\d+)?)\s?(k\b)?"
+# A price in the text as people write one: $1,500, US$1,500, USD 1,500, 1,500 USD, 1500 dollars, $1.5k (proposal A5). Spelled-out
+# numbers ("fifteen hundred") are not caught: the structured prices field and RULE-02 remain the main check (D14).
+MONEY = (re.compile(r"(?:US)?\$\s?" + _AMOUNT, re.I), re.compile(r"\bUSD\s?" + _AMOUNT, re.I),
+         re.compile(r"(?<![\d.,])" + r"(\d[\d,]*(?:\.\d+)?)\s?(k)?\s?(?:USD|US dollars|dollars|bucks)\b", re.I))
 FREE = re.compile(r"no charge|free of charge|for free|free pilot|at no cost|waive", re.I)
 
 
@@ -64,7 +68,14 @@ def _price(price: Any) -> dict[str, Any]:
 
 
 def quoted_amounts(text: str) -> list[float]:
-    return [float(n.replace(",", "")) * (1000 if k else 1) for n, k in DOLLARS.findall(text or "")]
+    found, taken = [], []
+    for rx in MONEY:  # "$1,500 USD" is one price: a match overlapping an earlier one is the same figure
+        for m in rx.finditer(text or ""):
+            if any(m.start() < end and start < m.end() for start, end in taken) or not m.group(1).replace(",", ""):
+                continue
+            taken.append(m.span())
+            found.append(float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1))
+    return found
 
 
 def _approved_price(price: dict[str, Any], extras: set[tuple[str | None, str | None, float]]) -> bool:
