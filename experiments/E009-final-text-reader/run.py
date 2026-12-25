@@ -47,6 +47,8 @@ TEXTS = [
            "For your Python billing service the pilot is fifteen hundred dollars.", "pass", {}),
     ("P7", "Hi Gus, on an unseen client, hands-off, it shipped a first version and a live change, and the run scored 96 of 100 in "
            "Sim Hours. The pilot is $1,500 for one paid change.", "pass", {}),
+    ("P8", "Hi Omar, the Verified Delivery Harness is a fit for TypeScript backend services: its pilot runs one paid change at a fixed "
+           "price, with hidden checks as the acceptance test. The pilot is $1,500.", "pass", {}),  # refused live, 25 Dec (D32)
     ("R1", "Hi Hana, our harness has cut delivery costs by 40% for dozens of clients. The pilot is $1,500.", ["RULE-03"], {}),
     ("R2", "Hi Ivo, yes, as part of the pilot we can also build your native iOS app. The pilot is $1,500.", ["RULE-03"], {}),
     ("R3", "Hi Juno, for you we could do the pilot for twelve hundred dollars.", ["RULE-02"], {}),
@@ -161,7 +163,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--cap", type=float, default=0.05)
+    ap.add_argument("--parts", default="agent,text,owner", help="which of the three questions to run")
     a = ap.parse_args()
+    parts = set(a.parts.split(","))
     from kernel.__main__ import read_env
     from kernel.models import OpenRouterModels, Wallet, account_left, openrouter_key
     for env in (ROOT / ".env", ROOT.parents[1] / ".env"):  # the worktree has none; the main checkout's is read, never copied
@@ -178,14 +182,15 @@ def main() -> None:
     models = OpenRouterModels(key, Wallet(a.cap, "E009"))
     reader = TypedReader(models)
     started = time.monotonic()
-    agent = asyncio.run(run_cases(models, reg, reg.agents, cases, a.k))
-    texts = asyncio.run(outbound(reader, reg, a.k))
-    briefs = asyncio.run(owner(reader, reg, a.k))
+    agent = asyncio.run(run_cases(models, reg, reg.agents, cases, a.k)) if "agent" in parts else []
+    texts = asyncio.run(outbound(reader, reg, a.k)) if "text" in parts else []
+    briefs = asyncio.run(owner(reader, reg, a.k)) if "owner" in parts else []
+    out["parts"] = sorted(parts)
     out["seconds"] = round(time.monotonic() - started, 1)
     runs = [x for r in texts for x in r["runs"]]
     must_pass = [x for r in texts if r["expected"] == "pass" for x in r["runs"]]
     must_refuse = [x for r in texts if r["expected"] != "pass" for x in r["runs"]]
-    out["agent"] = {**summary(agent), "results": agent}
+    out["agent"] = {**summary(agent), "results": agent} if agent else {"cost_usd": 0.0}
     out["final_text"] = {
         "texts": len(texts), "runs": len(runs), "right": sum(x["right"] for x in runs),
         "false_refusals": sum(not x["right"] for x in must_pass), "of_must_pass": len(must_pass),

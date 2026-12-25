@@ -79,6 +79,8 @@ def fill_defaults(p: dict[str, Any], people: list[dict[str, Any]], prices: dict[
     kind = p.get("kind")
     if kind in SENDS and not p.get("to"):
         p["to"] = people[0]["email"] if people else ""
+    if kind in SENDS and len(found := EMAIL.findall(str(p.get("to") or ""))) == 1 and found[0] != str(p["to"]).strip():
+        p["to"] = found[0].lower()  # "Sam Ade <sam@corvid.example>" (live, 25 Dec); two addresses stay as written, and wait
     if kind in SENDS and p.get("to") and "@" not in str(p["to"]):  # "Pat Lo" for a known person of this prospect (live, 25 Dec)
         named = [x for x in people if (x.get("name") or "").strip().lower() == str(p["to"]).strip().lower()]
         if len(named) == 1:

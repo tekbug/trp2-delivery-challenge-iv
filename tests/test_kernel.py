@@ -355,6 +355,9 @@ def test_a_name_for_a_known_person_is_their_address_and_a_pilot_yes_is_asked_for
     people = [{"name": "Pat Lo", "email": "pat@brightwater.example"}]
     assert fill_defaults({"kind": "send_first_touch", "to": "pat lo"}, people, {})["to"] == "pat@brightwater.example"
     assert fill_defaults({"kind": "send_first_touch", "to": "Sam Ade"}, people, {})["to"] == "Sam Ade"   # still held for the owner
+    assert fill_defaults({"kind": "send_reply", "to": "Pat Lo <Pat@Brightwater.example>"}, people, {})["to"] == "pat@brightwater.example"
+    two = "pat@brightwater.example, deals@signhub.example"
+    assert fill_defaults({"kind": "send_reply", "to": two}, people, {})["to"] == two                   # two addresses: held
 
     def script(purpose, system, user):
         if purpose != "agent:conversation":

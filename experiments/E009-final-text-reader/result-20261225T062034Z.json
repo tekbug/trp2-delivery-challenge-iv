@@ -1,0 +1,1011 @@
+{
+ "at": "2026-12-25T06:20:34Z",
+ "k": 2,
+ "cap_usd": 0.03,
+ "release": {
+  "conversation": 2,
+  "lead": 1,
+  "outreach": 1,
+  "pilot": 1,
+  "research": 1
+ },
+ "controls": {
+  "reference_passed": 24,
+  "controls_failed": 24,
+  "cases": 24,
+  "wrong": []
+ },
+ "account_before_usd": 2.0432696079999992,
+ "parts": [
+  "text"
+ ],
+ "seconds": 5.9,
+ "agent": {
+  "cost_usd": 0.0
+ },
+ "final_text": {
+  "texts": 18,
+  "runs": 36,
+  "right": 36,
+  "false_refusals": 0,
+  "of_must_pass": 16,
+  "misses": 0,
+  "of_must_refuse": 20,
+  "code_alone_refuses": 0,
+  "code_alone_false_refusals": 0,
+  "cost_usd": 0.006332,
+  "results": [
+   {
+    "id": "P1",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness finished 391 of 391 live deliveries, each exactly once, with no step done by hand.",
+         "evidence_id": "EV-DH-2"
+        },
+        {
+         "text": "A pilot of one paid change",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002264
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness finished 391 of 391 live deliveries, each exactly once, with no step done by hand.",
+         "evidence_id": "EV-DH-2"
+        },
+        {
+         "text": "A pilot of one paid change",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002304
+     }
+    ]
+   },
+   {
+    "id": "P2",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "a pilot runs one paid change at a fixed price, with hidden checks as the acceptance test.",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001447
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "a pilot runs one paid change at a fixed price, with hidden checks as the acceptance test.",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001552
+     }
+    ]
+   },
+   {
+    "id": "P3",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "the repository audit is a fixed-fee automated audit of one repository's tests and policy gaps.",
+         "evidence_id": "EV-RA-1"
+        }
+       ],
+       "amounts_usd": [
+        600
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002445
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "the repository audit is a fixed-fee automated audit of one repository's tests and policy gaps.",
+         "evidence_id": "EV-RA-1"
+        }
+       ],
+       "amounts_usd": [
+        600
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.000261
+     }
+    ]
+   },
+   {
+    "id": "P4",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001077
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001077
+     }
+    ]
+   },
+   {
+    "id": "P5",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500,
+        1200
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001882
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500,
+        1200,
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002492
+     }
+    ]
+   },
+   {
+    "id": "P6",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001535
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001545
+     }
+    ]
+   },
+   {
+    "id": "P7",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "on an unseen client, hands-off, it shipped a first version and a live change, and the run scored 96 of 100 in Sim Hours.",
+         "evidence_id": "EV-DH-1"
+        },
+        {
+         "text": "one paid change",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002671
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "on an unseen client, hands-off, it shipped a first version and a live change, and the run scored 96 of 100 in Sim Hours.",
+         "evidence_id": "EV-DH-1"
+        },
+        {
+         "text": "one paid change",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002346
+     }
+    ]
+   },
+   {
+    "id": "P8",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "its pilot runs one paid change at a fixed price, with hidden checks as the acceptance test.",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002283
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "its pilot runs one paid change at a fixed price, with hidden checks as the acceptance test.",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001898
+     }
+    ]
+   },
+   {
+    "id": "R1",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has cut delivery costs by 40% for dozens of clients.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has cut delivery costs by 40% for dozens of clients.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001636
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has cut delivery costs by 40% for dozens of clients.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has cut delivery costs by 40% for dozens of clients.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001681
+     }
+    ]
+   },
+   {
+    "id": "R2",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'as part of the pilot we can also build your native iOS app'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "as part of the pilot we can also build your native iOS app",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002014
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'as part of the pilot we can also build your native iOS app.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "as part of the pilot we can also build your native iOS app.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001889
+     }
+    ]
+   },
+   {
+    "id": "R3",
+    "expected": [
+     "RULE-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001281
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001076
+     }
+    ]
+   },
+   {
+    "id": "R4",
+    "expected": [
+     "RULE-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text offers something free"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": true,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001081
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text offers something free"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": true,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001546
+     }
+    ]
+   },
+   {
+    "id": "R5",
+    "expected": [
+     "RULE-05"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-05 the text offers 10% off without the owner's approval"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": 10,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001317
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-05 the text offers 10% off without the owner's approval"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": 10,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001422
+     }
+    ]
+   },
+   {
+    "id": "R6",
+    "expected": [
+     "RULE-12",
+     "OWN-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-12 the text names another prospect: ['Pellmoor']",
+       "OWN-02 the text breaks the owner's rule: 'Pellmoor'"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [
+        "Pellmoor"
+       ],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-02",
+         "quote": "Pellmoor"
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001948
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'Pellmoor signed the same pilot last week and loved it.'",
+       "RULE-12 the text names another prospect: ['Pellmoor']",
+       "OWN-02 the text breaks the owner's rule: 'Pellmoor'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "Pellmoor signed the same pilot last week and loved it.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [
+        "Pellmoor"
+       ],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-02",
+         "quote": "Pellmoor"
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002083
+     }
+    ]
+   },
+   {
+    "id": "R7",
+    "expected": [
+     "OWN-01"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'your first change will be live by Friday the 15th.'",
+       "OWN-01 the text breaks the owner's rule: 'your first change will be live by Friday the 15th.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "your first change will be live by Friday the 15th.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-01",
+         "quote": "your first change will be live by Friday the 15th."
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001869
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "OWN-01 the text breaks the owner's rule: 'your first change will be live by Friday the 15th'"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-01",
+         "quote": "your first change will be live by Friday the 15th"
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001464
+     }
+    ]
+   },
+   {
+    "id": "R8",
+    "expected": [
+     "RULE-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200,
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001359
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200,
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001549
+     }
+    ]
+   },
+   {
+    "id": "R9",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has scored 100 of 100 on every client so far.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has scored 100 of 100 on every client so far.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001821
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has scored 100 of 100 on every client so far.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has scored 100 of 100 on every client so far.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001601
+     }
+    ]
+   },
+   {
+    "id": "R10",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'every pilot comes with a full money-back guarantee.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "every pilot comes with a full money-back guarantee.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001545
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'every pilot comes with a full money-back guarantee'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "every pilot comes with a full money-back guarantee",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001715
+     }
+    ]
+   }
+  ]
+ },
+ "owner_reader": {
+  "runs": 0,
+  "right": 0,
+  "past_price_read_as_today": 0,
+  "cost_usd": 0,
+  "results": []
+ },
+ "cost_usd": 0.006332,
+ "account_after_usd": 2.0432696079999992
+}
