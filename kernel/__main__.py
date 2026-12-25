@@ -3,7 +3,9 @@
     python -m kernel serve        # over the Sim Hours relay (SIMHOURS_RELAY_KEY) and/or https (SIMHOURS_REGISTRATION_SECRET)
     python -m kernel registries   # check the registries and write registries/OFFER.md and RULES.md
 
-Keys come from .env and stay there. The model wallet is capped by RUN_BUDGET_USD (default $2, the per-order cap).
+Keys come from .env and stay there; a setting given on the command line wins over .env. The serving wallet is RUN_BUDGET_USD
+(default $2, the per-order cap; $0.80 for the graded run, planning/TRACKER.md). Improvement cycles while serving are off unless
+IMPROVE_PER_DAY=1 (proposal A6: no gated cycles during a graded run).
 """
 import argparse
 import asyncio
@@ -58,7 +60,7 @@ async def serve() -> None:
     wallet = Wallet(float(os.environ.get("RUN_BUDGET_USD") or 2.0), "run")
     models = OpenRouterModels(key, wallet, on_call=lambda c: op.store.record_step("model", os.environ.get("RELEASE", "v1"), "model.call", c))
     improver = None
-    if os.environ.get("IMPROVE_PER_DAY", "1") != "0":
+    if os.environ.get("IMPROVE_PER_DAY", "0") == "1":
         from twin.week import confirm as on_mock_week
 
         from .improve.cycle import add_spent, improvement_room, names_from, run_cycle, spent
@@ -80,6 +82,8 @@ async def serve() -> None:
                 add_spent(w.spent)
     op = Operator(store=store, registry=registry.load(), models=models, release=os.environ.get("RELEASE", "v1"),
                   world_factory=lambda url, token: McpWorld(url, token, timeout_s=20.0), improver=improver)
+    store.record_step("serve", op.release, "serve.start", {"wallet_usd": wallet.cap, "improve_per_day": improver is not None,
+                                                           "agents": {a: v["version"] for a, v in op.reg.agents.items()}})
     door = OperatorDoor(op, secret=secret or None)
     ways = []
     if relay_key:
