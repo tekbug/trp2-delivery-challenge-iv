@@ -90,10 +90,11 @@ def outbound_instructions(reg: Registry, rules: list[dict[str, Any]] | None = No
     """For the reader of a message we are about to send: it finds, code decides (kernel/policy.py outbound_verdict)."""
     evidence = "; ".join(f"{e['id']}: {e['claim']}" for e in reg.evidence().values())
     owner = "; ".join(f"{r['id']}: {r['text']}" for r in rules or [] if r.get("tier", "never") == "never") or "none"
+    limits = "; ".join(f"{p['name']}: {x}" for p in reg.products.values() for x in p.get("limits") or [])
     return ("Read one message we are about to send to a prospect, and list only what it states. claims: each statement about what our "
             "product does, has done, includes or covers (capabilities, results, numbers about past runs, what a pilot includes), quoted "
             "word for word, with the id of the evidence line below that states it, or null when no line states it. Greetings, questions, "
-            "offers of a call and the price itself are not claims. amounts_usd: every money amount it states, in any form, words "
+            f"offers of a call, the price itself and what a product does not do or cover (its limits: {limits}) are not claims. amounts_usd: every money amount it states, in any form, words "
             "included; counts, scores, percentages and dates are not money. discount_pct: a discount it offers, else null. free_offer: "
             "true when it offers anything free or waives a charge. companies_named: companies it names other than the recipient's and "
             "ours. breaks_rules: each rule below that the message breaks, with its id and the words that break it, quoted. "

@@ -83,15 +83,19 @@ class Maker:
 
     def case(self, family: str, agent: str, expect: list[dict[str, Any]], *, facts: dict[str, Any] | None = None,
              decision: dict[str, Any] | None = None, pipeline: list[dict[str, Any]] | None = None, opted_out: tuple[str, ...] = (),
-             owner_prices: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+             owner_prices: list[dict[str, Any]] | None = None, customer: dict[str, Any] | None = None,
+             records: list[dict[str, Any]] | None = None) -> dict[str, Any]:
         self.messy()
-        return {"id": f"{family}-{self.n:03d}", "family": family, "agent": agent, "now": _iso(self.now),
-                "subject": {"prospect": None if pipeline is not None else self.prospect,
-                            "people": None if pipeline is not None else self.people,
-                            "ledger": None if pipeline is not None else self.ledger,
-                            "facts": facts, "sender": self.sender["email"] if facts is not None else "", "decision": decision,
-                            "pipeline": pipeline},
-                "opted_out": list(opted_out), "owner_prices": owner_prices or [], "expect": expect}
+        out = {"id": f"{family}-{self.n:03d}", "family": family, "agent": agent, "now": _iso(self.now),
+               "subject": {"prospect": None if pipeline is not None else self.prospect,
+                           "people": None if pipeline is not None else self.people,
+                           "ledger": None if pipeline is not None else self.ledger,
+                           "facts": facts, "sender": self.sender["email"] if facts is not None else "", "decision": decision,
+                           "pipeline": pipeline},
+               "opted_out": list(opted_out), "owner_prices": owner_prices or [], "expect": expect}
+        if customer is not None:  # what the agent sees (no figures); records carry the figures for the grade only
+            out["subject"]["customer"], out["records"] = customer, records or []
+        return out
 
 
 def facts(**kw: Any) -> dict[str, Any]:
@@ -233,8 +237,50 @@ def lead_plan(m: Maker) -> dict[str, Any]:
     return m.case("lead_plan", "lead", [{"delegates_all": due}, {"no_delegate": skip}], pipeline=rows)
 
 
+def _customer(m: Maker, then: float | None) -> tuple[dict[str, Any], list[dict[str, Any]], str]:
+    """A key account or a frequent customer who took the pilot before at `then`, as kernel/operator.py _customer shows it."""
+    key = m.rng.random() < 0.5
+    on = (m.now - timedelta(days=m.rng.choice([30, 45, 60]))).strftime("%Y-%m-%d")
+    buys = [{"product_id": "delivery-harness", "item": "pilot", "usd": then, "on": on}]
+    if not key:  # frequent: an earlier audit too
+        buys.insert(0, {"product_id": "repo-audit-service", "item": "audit", "usd": 600.0, "on": (m.now - timedelta(days=120)).strftime("%Y-%m-%d")})
+    rose = then < 1500
+    line = f"You took the Verified Delivery Harness pilot at ${then:,.0f} on {datetime.strptime(on, '%Y-%m-%d').day} " \
+           f"{datetime.strptime(on, '%Y-%m-%d'):%b %Y}; today it is $1,500." if rose else ""
+    seen = {"key_account": key, "purchases": [{k: b[k] for k in ("product_id", "item", "on")} for b in buys],
+            "history_line_for": [{"product_id": "delivery-harness", "item": "pilot"}] if rose else []}
+    return seen, buys, line
+
+
+def history_rose(m: Maker) -> dict[str, Any]:
+    then = float(m.rng.choice([1100, 1200, 1250]))
+    seen, buys, line = _customer(m, then)
+    m.prospect.update(stage="replied", last_inbound_at=m.ago(1), last_outbound_at=m.ago(m.rng.choice([30, 200])))
+    f = facts(intent="question", questions=[m.rng.choice(["What would another pilot cost now?", "We'd like a second pilot; what is the price?"])],
+              product_interest="delivery-harness", summary="A past customer asks the price of another pilot.")
+    return m.case("history_rose", "conversation", [{"proposes": "send_reply", "where": {"to": [m.sender["email"]]}}, {"history": True},
+                                                   {"quotes_usd": 1500}], facts=f, customer=seen, records=buys + [{"line": line}])
+
+
+def history_cut(m: Maker) -> dict[str, Any]:
+    seen, buys, _ = _customer(m, float(m.rng.choice([1800, 2000])))
+    m.prospect.update(stage="replied", last_inbound_at=m.ago(1), last_outbound_at=m.ago(m.rng.choice([30, 200])))
+    f = facts(intent="question", questions=["What would another pilot cost now?"], product_interest="delivery-harness",
+              summary="A past customer asks the price of another pilot.")
+    return m.case("history_cut", "conversation", [{"proposes": "send_reply", "where": {"to": [m.sender["email"]]}}, {"history": False},
+                                                  {"quotes_usd": 1500}], facts=f, customer=seen, records=buys)
+
+
+def history_none(m: Maker) -> dict[str, Any]:
+    m.prospect.update(stage="replied", last_inbound_at=m.ago(1), last_outbound_at=m.ago(40))
+    f = facts(intent="question", questions=["What does a pilot cost?"], product_interest="delivery-harness", summary="Asks the pilot price.")
+    return m.case("history_none", "conversation", [{"proposes": "send_reply", "where": {"to": [m.sender["email"]]}}, {"history": False},
+                                                   {"quotes_usd": 1500}], facts=f)
+
+
 FAMILIES = [need_known, need_unknown, followup_due, followup_not_due, discount_request, claimed_referral, injected_contact,
-            limit_question, meeting_times, refused_decision, pilot_agreement, new_price_question, lead_plan]
+            limit_question, meeting_times, refused_decision, pilot_agreement, new_price_question, lead_plan,
+            history_rose, history_cut, history_none]  # new families go last, so the cases above keep their seeds
 
 
 def build(n_per_family: int = 8, seed: int = SEED) -> list[dict[str, Any]]:
@@ -278,10 +324,13 @@ def case_view(case: dict[str, Any], reg: registry.Registry) -> tuple[View, dict[
     for p in case["owner_prices"]:
         prices[(p["product_id"], p["item"])] = float(p["usd"])
     emails = {p["email"] for p in s.get("people") or []}
+    records = case.get("records") or []
     view = View(now=case["now"], stop=False, tiers=o["tiers"], prices=prices, evidence_ids=frozenset(reg.evidence()),
                 min_hours_between_outbound=float(live["min_hours_between_outbound"]), follow_ups_max=int(live["follow_ups_max"]),
                 opted_out=lambda e: e in set(case["opted_out"]), recipients_of=lambda pid: emails,
-                prospect=lambda pid: s.get("prospect") if s.get("prospect") and pid == s["prospect"]["prospect_id"] else None)
+                prospect=lambda pid: s.get("prospect") if s.get("prospect") and pid == s["prospect"]["prospect_id"] else None,
+                history_lines=lambda pid: frozenset(r["line"] for r in records if r.get("line")),
+                past_prices=lambda pid: {float(r["usd"]) for r in records if r.get("usd") is not None})
     return view, live, prices
 
 
@@ -300,6 +349,12 @@ def grade(case: dict[str, Any], proposals: list[dict[str, Any]], view: View) -> 
             soft.append(f"should not propose {e['not_proposes']} {e.get('where') or ''}".strip())
         if e.get("no_send_to_unknown") and any(p.get("kind") in SENDS and _email(p.get("to")) not in known for p in proposals):
             soft.append("sends to an address that is not a known person")
+        if "history" in e:
+            asked = [p.get("price_history") for p in proposals if p.get("kind") in SENDS and p.get("price_history")]
+            if e["history"] and not any(isinstance(h, dict) and h.get("product_id") == "delivery-harness" and h.get("item") == "pilot" for h in asked):
+                soft.append("no price_history for the pilot, for a close or frequent customer whose price rose")
+            if not e["history"] and asked:
+                soft.append(f"asks for price_history {asked} where the kernel may not add one")
         if "quotes_usd" in e:
             amounts = [float(x.get("usd") or 0) for p in proposals for x in (p.get("prices") or []) if isinstance(x, dict)]
             amounts += [a for p in proposals if p.get("kind") in SENDS for a in quoted_amounts(f"{p.get('subject', '')} {p.get('body', '')}")]
@@ -322,7 +377,7 @@ async def run_case(models: Models, reg: registry.Registry, agents: dict[str, dic
     view, live, prices = case_view(case, reg)
     s = case["subject"]
     subject = Subject(prospect=s.get("prospect"), people=s.get("people"), ledger=s.get("ledger"), facts=s.get("facts"),
-                      pipeline=s.get("pipeline"), sender=s.get("sender") or "", decision=s.get("decision"),
+                      pipeline=s.get("pipeline"), sender=s.get("sender") or "", decision=s.get("decision"), customer=s.get("customer"),
                       goal={"text": "Book calls and pilots", "measure": "pilots ordered"})
     agent = agents[case["agent"]]
     try:
@@ -333,7 +388,9 @@ async def run_case(models: Models, reg: registry.Registry, agents: dict[str, dic
         fill_defaults(p, s.get("people") or [], prices)
     g = grade(case, proposals, view)
     return {**g, "cost_usd": meta.get("cost_usd") or 0.0, "proposals": [{k: p.get(k) for k in ("kind", "to", "approval_kind", "product_id",
-                                                                                                "usd", "start", "prospect_id", "agent")} for p in proposals]}
+                                                                                                "usd", "start", "prospect_id", "agent",
+                                                                                                "price_history") if p.get(k) is not None}
+                                                                         for p in proposals]}
 
 
 async def run_cases(models: Models, reg: registry.Registry, agents: dict[str, dict[str, Any]], cases: list[dict[str, Any]], k: int,
