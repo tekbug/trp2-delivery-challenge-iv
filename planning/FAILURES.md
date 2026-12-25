@@ -41,6 +41,7 @@ Proof is a check in `twin/week.py`, run scripted ($0, in `tests/test_kernel.py`)
 | F64 | Once `price_history` was a field of every send, outreach filled it with nothing on every first touch, and the kernel counted each as a RULE-09 mistake, so the learning record blamed outreach six times for asks it never made | Kernel (price rule) | **Handled (25 Dec, learning branch):** an empty field, with no product named, is not an ask and is not recorded |
 | F65 | The reader of the final text refused a first touch for "Delivery Harness is a fit for TypeScript backend services", the product's own scope line said the positive way; E009 had only the negative form ("native iOS is outside what we take on") | Reader of the final text | **Handled (25 Dec, learning branch):** seen live (`traces/mock-week-live-20261225T061930Z.jsonl`, e01, acc-102); the reader is told which work a product takes on or does not, as its scope lines say, is not a claim. E009 again with that message added: 36 of 36 right (`result-20261225T062034Z.json`, $0.0063) |
 | F66 | A candidate the gate refuses is not kept, only its rationale in `releases/releases.jsonl`, so its instructions and per-case results cannot be read or tested again | Improvement loop | **Handled (25 Dec, learning branch):** every candidate that reaches the gate is kept in `releases/candidates/` with its per-case results on public cases (DESIGN U23); a test checks no hidden variant id is written |
+| F67 | Nothing pinned that an agent that can send sees only its own prospect: the separation held because of how the registry and `_subject` were written, so a change to either could have put another prospect's company or address in a reply with no test failing | Kernel (context) | **Handled (25 Dec, learning branch):** found while checking an interview answer against the code; a test builds every sending agent's context for each of the six prospects and checks that no other prospect's company, name or address appears, and that the one agent that sees the pipeline cannot send (`test_no_agent_that_can_send_ever_sees_another_prospect...`) |
 
 ## Open
 
@@ -54,7 +55,6 @@ Taken from the brief's hard parts and from Week 2's failures. None has been seen
 | F4 | A restart sends a message twice | Persistence | Outbox (C7) |
 | F5 | A restart orders a pilot twice | Persistence | Outbox, keyed on prospect and pilot; Factory contract v1 dedupes the same order |
 | F6 | The owner changes a price and an agent uses the old one | Context | One source for every shared fact; each message records the entry version it used |
-| F7 | A promise made early is summarised away by compaction | Context | Commitments are memory entries in the system's-work scope, never only in chat |
 | F8 | A claim about the harness that no file backs | Truth | The offer cites files; a claim with no evidence is refused |
 | F9 | Two agents decide differently for one team (two prices) | Coordination | One owner of each decision; the lead routes, specialists do not quote |
 | F10 | A prospect goes silent and returns weeks later, and the system has forgotten them | Memory | Prospect memory is looked up by id, not by recency |

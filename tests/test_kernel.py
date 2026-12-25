@@ -386,3 +386,44 @@ def test_a_name_for_a_known_person_is_their_address_and_a_pilot_yes_is_asked_for
     assert len(asks) == 1 and float(asks[0]["details"]["usd"]) == 1500                 # at the live price, asked once
     names = [r["step"] for r in op.store.db.execute("select step from steps order by id")]
     assert "approval.added_by_kernel" in names and "price_history.not_added" not in names
+
+
+def _operator(script, market, work):
+    from kernel.models import ScriptedModels
+    from kernel.operator import Operator
+    from kernel.state import OperatorStore
+    return Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(script),
+                    world_factory=lambda url, token: market, root=work)
+
+
+def test_no_agent_that_can_send_ever_sees_another_prospect_and_the_one_that_sees_them_all_cannot_send():
+    from kernel.agents import compile_context
+    from kernel.operator import SENDS
+    from twin.market import MockMarket
+    from twin.week import BRIEF
+    reg = registry.load()
+    senders = [a for a in reg.agents.values() if set(a["may_propose"]) & set(SENDS)]
+    assert senders and not any("pipeline" in a["context"] for a in senders)
+    assert all(not set(a["may_propose"]) & set(SENDS) for a in reg.agents.values() if "pipeline" in a["context"])
+
+    async def go(work):
+        op = _operator(answer, MockMarket(), work)
+        await op.start_session({"run_id": "r1", "brief": BRIEF, "goal": {"text": "x", "measure": "y"}, "virtual_now": "2027-01-04T08:00:00Z",
+                                "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}})
+        await asyncio.wait_for(op.ready.wait(), 10)
+        for t in list(op._tasks):
+            t.cancel()
+        return op
+
+    op = asyncio.run(go(Path(tempfile.mkdtemp())))
+    prospects = op.store.prospects()
+    assert len(prospects) >= 2
+    for p in prospects:
+        others = [q for q in prospects if q["prospect_id"] != p["prospect_id"]]
+        marks = [q["company"] for q in others] + [x for q in others for person in op.store.people(q["prospect_id"])
+                                                  for x in (person["email"], person.get("name")) if x]
+        for agent in senders:
+            system, user, _ = compile_context(agent, reg, op._live(), op._prices(), op._subject(p["prospect_id"]), "2027-01-05T09:00:00Z")
+            leaked = [m for m in marks if m in system + user]
+            assert not leaked, (agent["id"], p["company"], leaked)
+
