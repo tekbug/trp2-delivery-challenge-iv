@@ -124,7 +124,8 @@ cost per outcome, notebook and playbook growth (added, confirmed, retired), the 
 
 1. Outcomes joined to actions, forecasts scored, the daily record. ($0, scripted mock) **Done 25 Dec on branch `learning` (DESIGN U20).**
 2. Rules as a constitution (at least ten numbered rules with owner, scope, source, fallback), claims checked on the final text by an
-   outbound reader whose findings code compares with evidence, the price rule, cases on both sides. (about $0.03)
+   outbound reader whose findings code compares with evidence, the price rule, cases on both sides. (about $0.03) **Done 25 Dec on branch `learning`
+   (DESIGN U21, U22; E009: $0.015).**
 3. Taint, hand-off notes, credit, the curator, notebook and playbook, one context builder. ($0 scripted, one live mock week $0.01)
 4. Simulated prospects that react: seeded personas with hidden needs, budgets and objections, growing toward the brief's 30
    prospects and a silent returner, on the cheap model. (our estimate about $0.05)

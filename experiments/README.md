@@ -12,6 +12,27 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E005 | Are our eval cases hard enough for a gate to tell two versions apart? | Yes, after fixing two bugs of our own. The live release passed `66%` of 312 runs (104 cases × 3) with `0` rule breaches, `$0.064`; four families scored under 30%, two of them because the cases were wrong |
 | E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
 | E007 | After the owner refuses a discount, does the agent reply when we wrote last, which the written rule forbids? | v1 mostly waited (`3/24` replied); the loop's v2 replies `21/24`, and the policy code lets it. The loop changed behaviour outside the cases it was gated on. Also found: the policy crashed on a price written as a bare number |
+| E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
+
+## E009: Part B step 2 on the final text (25 December 2026, 08:51 EAT, capped at $0.05)
+
+`experiments/E009-final-text-reader/run.py --k 2`, result `result-20261225T055151Z.json`, on the `learning` branch with agents as
+released (conversation v2). Before any money: 24 reference answers passed the three new case families and 24 failing controls failed.
+
+| Question | Runs | Right | What went wrong |
+| --- | --- | --- | --- |
+| Reader of the final text, code deciding: 7 messages that must pass, 10 that must be refused | 34 | 34 | none: 0 false refusals in 14, 0 misses in 20 |
+| The same messages, code checks alone | 17 | 7 | let all 10 bad ones through (claims, prices and discounts in words, "on the house", a name, a date) |
+| Owner reader: two briefs with key accounts, a removed key account and past orders | 4 | 4 | none; a past price read as today's 0 times (F61) |
+| Conversation agent, `history_cut` and `history_none` (must not ask for the line) | 32 | 32 | none |
+| Conversation agent, `history_rose` (must ask for the line) | 16 | 2 | answered with the live price but did not ask for the line (F62) |
+
+- Spent `$0.01494` by the wallet (agent `$0.0083`, final-text reader `$0.0059`, owner reader `$0.0007`); the account read `$2.0744`
+  before and `$2.0650` after (OpenRouter's balance lags the wallet).
+- No hard run: the agent never wrote an older figure. R6 and R7 also drew a RULE-03 beside RULE-12 and OWN-01, fair since a named
+  customer and a promised date are claims no evidence states.
+- The messages and briefs are invented and ours; the reader's model is the agents' (GPT-6 Luna). A second writer of cases from
+  another family would make the reader result stronger.
 
 ## E004 again: the live mock week on Part A (25 December 2026, 07:27 and 07:28 EAT, capped at $0.05 each)
 

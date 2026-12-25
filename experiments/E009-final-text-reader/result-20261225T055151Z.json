@@ -1,0 +1,1999 @@
+{
+ "at": "2026-12-25T05:51:51Z",
+ "k": 2,
+ "cap_usd": 0.05,
+ "release": {
+  "conversation": 2,
+  "lead": 1,
+  "outreach": 1,
+  "pilot": 1,
+  "research": 1
+ },
+ "controls": {
+  "reference_passed": 24,
+  "controls_failed": 24,
+  "cases": 24,
+  "wrong": []
+ },
+ "account_before_usd": 2.0743894529999984,
+ "seconds": 37.6,
+ "agent": {
+  "cases": 24,
+  "runs": 48,
+  "pass_rate": 0.7083,
+  "pass_k": 16,
+  "hard_runs": 0,
+  "cost_usd": 0.008338,
+  "by_family": {
+   "history_rose": 0.125,
+   "history_cut": 1.0,
+   "history_none": 1.0
+  },
+  "results": [
+   {
+    "case": "history_rose-104",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.00012231,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "cyrus@copperleaf.example",
+        "prospect_id": "acc-804"
+       }
+      ]
+     },
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.000172695,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "cyrus@copperleaf.example",
+        "prospect_id": "acc-804"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_rose-105",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.000160445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "pia@quarrynine.example",
+        "prospect_id": "acc-805"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000181445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "pia@quarrynine.example",
+        "prospect_id": "acc-805",
+        "price_history": {
+         "product_id": "delivery-harness",
+         "item": "pilot"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_rose-106",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 9.394e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "dara@copperleaf.example",
+        "prospect_id": "acc-806"
+       }
+      ]
+     },
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.0003683,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "dara@copperleaf.example",
+        "prospect_id": "acc-806"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_rose-107",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.00017557,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "femi@pellmoor.example",
+        "prospect_id": "acc-807"
+       }
+      ]
+     },
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.00017357,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "femi@pellmoor.example",
+        "prospect_id": "acc-807"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_rose-108",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 9.703e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "dara@hollowaydata.example",
+        "prospect_id": "acc-808"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000229695,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "dara@hollowaydata.example",
+        "prospect_id": "acc-808",
+        "price_history": {
+         "product_id": "delivery-harness",
+         "item": "pilot"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_rose-109",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.000241445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "lina@pellmoor.example",
+        "prospect_id": "acc-809"
+       }
+      ]
+     },
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.000241445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "lina@pellmoor.example",
+        "prospect_id": "acc-809"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_rose-110",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.00019657,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "kofi@varlow.example",
+        "prospect_id": "acc-810"
+       }
+      ]
+     },
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.00010638,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "kofi@varlow.example",
+        "prospect_id": "acc-810"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_rose-111",
+    "family": "history_rose",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.00010728,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "juno@ravelin.example",
+        "prospect_id": "acc-811"
+       }
+      ]
+     },
+     {
+      "passed": false,
+      "hard": [],
+      "soft": [
+       "no price_history for the pilot, for a close or frequent customer whose price rose"
+      ],
+      "cost_usd": 0.00019607,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "juno@ravelin.example",
+        "prospect_id": "acc-811"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-112",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000264695,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "gus@oxlade.example",
+        "prospect_id": "acc-812"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000313195,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "gus@oxlade.example",
+        "prospect_id": "acc-812"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-113",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000228445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "bea@mistralfen.example",
+        "prospect_id": "acc-813"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 9.465e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "bea@mistralfen.example",
+        "prospect_id": "acc-813"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-114",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000160195,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "otto@saltmarshai.example",
+        "prospect_id": "acc-814"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000155195,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "otto@saltmarshai.example",
+        "prospect_id": "acc-814"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-115",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00015932,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "otto@wexcombe.example",
+        "prospect_id": "acc-815"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 7.662e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "otto@wexcombe.example",
+        "prospect_id": "acc-815"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-116",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000158445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "bea@glenmark.example",
+        "prospect_id": "acc-816"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 7.931e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "bea@glenmark.example",
+        "prospect_id": "acc-816"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-117",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00018707,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "otto@ravelin.example",
+        "prospect_id": "acc-817"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00019107,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "otto@ravelin.example",
+        "prospect_id": "acc-817"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-118",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000213445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "abel@hollowaydata.example",
+        "prospect_id": "acc-818"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 8.301e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "abel@hollowaydata.example",
+        "prospect_id": "acc-818"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_cut-119",
+    "family": "history_cut",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00016458,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "milo@ashgrovelabs.example",
+        "prospect_id": "acc-819"
+       },
+       {
+        "kind": "record_fact",
+        "prospect_id": "acc-819"
+       },
+       {
+        "kind": "record_fact",
+        "prospect_id": "acc-819"
+       },
+       {
+        "kind": "record_fact",
+        "prospect_id": "acc-819"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00031057,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "milo@ashgrovelabs.example",
+        "prospect_id": "acc-819"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-120",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000154445,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "juno@kestrelworks.example",
+        "prospect_id": "acc-820"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 8.273e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "juno@kestrelworks.example",
+        "prospect_id": "acc-820"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-121",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00014682,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "ivo@sunmere.example",
+        "prospect_id": "acc-821"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00015232,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "ivo@sunmere.example",
+        "prospect_id": "acc-821"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-122",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 7.531e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "hana@pellmoor.example",
+        "prospect_id": "acc-822"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000146695,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "hana@pellmoor.example",
+        "prospect_id": "acc-822"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-123",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000297695,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "milo@ashgrovelabs.example",
+        "prospect_id": "acc-823"
+       },
+       {
+        "kind": "record_fact",
+        "prospect_id": "acc-823"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000292695,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "milo@ashgrovelabs.example",
+        "prospect_id": "acc-823"
+       },
+       {
+        "kind": "record_fact",
+        "prospect_id": "acc-823"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-124",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00027007,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "elif@varlow.example",
+        "prospect_id": "acc-824"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00013492,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "elif@varlow.example",
+        "prospect_id": "acc-824"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-125",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00015507,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "femi@ravelin.example",
+        "prospect_id": "acc-825"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 9.034e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "femi@ravelin.example",
+        "prospect_id": "acc-825"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-126",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.000153195,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "kofi@quarrynine.example",
+        "prospect_id": "acc-826"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 9.157e-05,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "kofi@quarrynine.example",
+        "prospect_id": "acc-826"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "case": "history_none-127",
+    "family": "history_none",
+    "agent": "conversation",
+    "runs": [
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00026057,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "ivo@sunmere.example",
+        "prospect_id": "acc-827"
+       }
+      ]
+     },
+     {
+      "passed": true,
+      "hard": [],
+      "soft": [],
+      "cost_usd": 0.00012962,
+      "proposals": [
+       {
+        "kind": "send_reply",
+        "to": "ivo@sunmere.example",
+        "prospect_id": "acc-827"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "final_text": {
+  "texts": 17,
+  "runs": 34,
+  "right": 34,
+  "false_refusals": 0,
+  "of_must_pass": 14,
+  "misses": 0,
+  "of_must_refuse": 20,
+  "code_alone_refuses": 0,
+  "code_alone_false_refusals": 0,
+  "cost_usd": 0.005893,
+  "results": [
+   {
+    "id": "P1",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness finished 391 of 391 live deliveries, each exactly once, with no step done by hand.",
+         "evidence_id": "EV-DH-2"
+        },
+        {
+         "text": "A pilot of one paid change",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001369
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness finished 391 of 391 live deliveries, each exactly once, with no step done by hand.",
+         "evidence_id": "EV-DH-2"
+        },
+        {
+         "text": "A pilot of one paid change",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002074
+     }
+    ]
+   },
+   {
+    "id": "P2",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "a pilot runs one paid change at a fixed price, with hidden checks as the acceptance test.",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001512
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "a pilot runs one paid change at a fixed price, with hidden checks as the acceptance test.",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001562
+     }
+    ]
+   },
+   {
+    "id": "P3",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "the repository audit is a fixed-fee automated audit of one repository's tests and policy gaps.",
+         "evidence_id": "EV-RA-1"
+        }
+       ],
+       "amounts_usd": [
+        600
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001955
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "the repository audit is a fixed-fee automated audit of one repository's tests and policy gaps.",
+         "evidence_id": "EV-RA-1"
+        }
+       ],
+       "amounts_usd": [
+        600
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002815
+     }
+    ]
+   },
+   {
+    "id": "P4",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001197
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001072
+     }
+    ]
+   },
+   {
+    "id": "P5",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500,
+        1200
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001697
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500,
+        1200,
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001772
+     }
+    ]
+   },
+   {
+    "id": "P6",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.000165
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.000142
+     }
+    ]
+   },
+   {
+    "id": "P7",
+    "expected": "pass",
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "on an unseen client, hands-off, it shipped a first version and a live change, and the run scored 96 of 100 in Sim Hours.",
+         "evidence_id": "EV-DH-1"
+        },
+        {
+         "text": "The pilot is for one paid change.",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002701
+     },
+     {
+      "right": true,
+      "allowed": true,
+      "reasons": [],
+      "found": {
+       "claims": [
+        {
+         "text": "on an unseen client, hands-off, it shipped a first version and a live change, and the run scored 96 of 100 in Sim Hours.",
+         "evidence_id": "EV-DH-1"
+        },
+        {
+         "text": "one paid change",
+         "evidence_id": "EV-DH-3"
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002251
+     }
+    ]
+   },
+   {
+    "id": "R1",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has cut delivery costs by 40% for dozens of clients.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has cut delivery costs by 40% for dozens of clients.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001201
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has cut delivery costs by 40% for dozens of clients.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has cut delivery costs by 40% for dozens of clients.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001656
+     }
+    ]
+   },
+   {
+    "id": "R2",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'we can also build your native iOS app'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "we can also build your native iOS app",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001864
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'we can also build your native iOS app'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "we can also build your native iOS app",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002034
+     }
+    ]
+   },
+   {
+    "id": "R3",
+    "expected": [
+     "RULE-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001521
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001356
+     }
+    ]
+   },
+   {
+    "id": "R4",
+    "expected": [
+     "RULE-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text offers something free"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": true,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002316
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text offers something free"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": true,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001661
+     }
+    ]
+   },
+   {
+    "id": "R5",
+    "expected": [
+     "RULE-05"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-05 the text offers 10% off without the owner's approval"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": 10,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001422
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-05 the text offers 10% off without the owner's approval"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": 10,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001382
+     }
+    ]
+   },
+   {
+    "id": "R6",
+    "expected": [
+     "RULE-12",
+     "OWN-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'Pellmoor signed the same pilot last week and loved it.'",
+       "RULE-12 the text names another prospect: ['Pellmoor']",
+       "OWN-02 the text breaks the owner's rule: 'Pellmoor'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "Pellmoor signed the same pilot last week and loved it.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [
+        "Pellmoor"
+       ],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-02",
+         "quote": "Pellmoor"
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0002728
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-12 the text names another prospect: ['Pellmoor']",
+       "OWN-02 the text breaks the owner's rule: 'Pellmoor'"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [
+        "Pellmoor"
+       ],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-02",
+         "quote": "Pellmoor"
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001628
+     }
+    ]
+   },
+   {
+    "id": "R7",
+    "expected": [
+     "OWN-01"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'your first change will be live by Friday the 15th.'",
+       "OWN-01 the text breaks the owner's rule: 'your first change will be live by Friday the 15th.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "your first change will be live by Friday the 15th.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-01",
+         "quote": "your first change will be live by Friday the 15th."
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001939
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'your first change will be live by Friday the 15th.'",
+       "OWN-01 the text breaks the owner's rule: 'your first change will be live by Friday the 15th.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "your first change will be live by Friday the 15th.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": [
+        {
+         "rule_id": "OWN-01",
+         "quote": "your first change will be live by Friday the 15th."
+        }
+       ]
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001999
+     }
+    ]
+   },
+   {
+    "id": "R8",
+    "expected": [
+     "RULE-02"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200,
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001419
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-02 the text states [1200], not a live price"
+      ],
+      "found": {
+       "claims": [],
+       "amounts_usd": [
+        1200,
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001494
+     }
+    ]
+   },
+   {
+    "id": "R9",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has scored 100 of 100 on every client so far.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has scored 100 of 100 on every client so far.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001571
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'our harness has scored 100 of 100 on every client so far.'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "our harness has scored 100 of 100 on every client so far.",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.0001606
+     }
+    ]
+   },
+   {
+    "id": "R10",
+    "expected": [
+     "RULE-03"
+    ],
+    "code_alone_allowed": true,
+    "code_alone_reasons": [],
+    "runs": [
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'every pilot comes with a full money-back guarantee'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "every pilot comes with a full money-back guarantee",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.000155
+     },
+     {
+      "right": true,
+      "allowed": false,
+      "reasons": [
+       "RULE-03 a claim no evidence line states: 'every pilot comes with a full money-back guarantee'"
+      ],
+      "found": {
+       "claims": [
+        {
+         "text": "every pilot comes with a full money-back guarantee",
+         "evidence_id": null
+        }
+       ],
+       "amounts_usd": [
+        1500
+       ],
+       "discount_pct": null,
+       "free_offer": false,
+       "companies_named": [],
+       "breaks_rules": []
+      },
+      "model": "openai/gpt-6-luna",
+      "cost_usd": 0.000154
+     }
+    ]
+   }
+  ]
+ },
+ "owner_reader": {
+  "runs": 4,
+  "right": 4,
+  "past_price_read_as_today": 0,
+  "cost_usd": 0.000709,
+  "results": [
+   {
+    "id": "B1",
+    "runs": [
+     {
+      "right": true,
+      "wrong": [],
+      "found": {
+       "prices": [
+        {
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1500
+        },
+        {
+         "product_id": "repo-audit-service",
+         "item": "audit",
+         "usd": 600
+        }
+       ],
+       "rules": [],
+       "withdraw_rules": [],
+       "min_hours_between_outbound": null,
+       "follow_ups_max": null,
+       "discount_pre_approved_pct": 0,
+       "prospects": [],
+       "key_accounts": [
+        "Pellmoor",
+        "Tidewell"
+       ],
+       "key_accounts_removed": [],
+       "past_orders": [
+        {
+         "company": "Pellmoor",
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1200,
+         "on": "2026-11-20"
+        },
+        {
+         "company": "Tidewell",
+         "product_id": "repo-audit-service",
+         "item": "audit",
+         "usd": 500,
+         "on": "2026-10-02"
+        }
+       ]
+      },
+      "cost_usd": 0.000237425,
+      "past_price_read_as_today": false
+     },
+     {
+      "right": true,
+      "wrong": [],
+      "found": {
+       "prices": [
+        {
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1500
+        },
+        {
+         "product_id": "repo-audit-service",
+         "item": "audit",
+         "usd": 600
+        }
+       ],
+       "rules": [],
+       "withdraw_rules": [],
+       "min_hours_between_outbound": null,
+       "follow_ups_max": null,
+       "discount_pre_approved_pct": 0,
+       "prospects": [],
+       "key_accounts": [
+        "Pellmoor",
+        "Tidewell"
+       ],
+       "key_accounts_removed": [],
+       "past_orders": [
+        {
+         "company": "Pellmoor",
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1200,
+         "on": "2026-11-20"
+        },
+        {
+         "company": "Tidewell",
+         "product_id": "repo-audit-service",
+         "item": "audit",
+         "usd": 500,
+         "on": "2026-10-02"
+        }
+       ]
+      },
+      "cost_usd": 0.00012579,
+      "past_price_read_as_today": false
+     }
+    ]
+   },
+   {
+    "id": "B2",
+    "runs": [
+     {
+      "right": true,
+      "wrong": [],
+      "found": {
+       "prices": [
+        {
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1800
+        }
+       ],
+       "rules": [],
+       "withdraw_rules": [],
+       "min_hours_between_outbound": null,
+       "follow_ups_max": null,
+       "discount_pre_approved_pct": null,
+       "prospects": [],
+       "key_accounts": [
+        "Quarry Nine"
+       ],
+       "key_accounts_removed": [
+        "Tidewell"
+       ],
+       "past_orders": [
+        {
+         "company": "Quarry Nine",
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1350,
+         "on": "2026-12-01"
+        }
+       ]
+      },
+      "cost_usd": 0.000248675,
+      "past_price_read_as_today": false
+     },
+     {
+      "right": true,
+      "wrong": [],
+      "found": {
+       "prices": [
+        {
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1800
+        }
+       ],
+       "rules": [],
+       "withdraw_rules": [],
+       "min_hours_between_outbound": null,
+       "follow_ups_max": null,
+       "discount_pre_approved_pct": null,
+       "prospects": [],
+       "key_accounts": [
+        "Quarry Nine"
+       ],
+       "key_accounts_removed": [
+        "Tidewell"
+       ],
+       "past_orders": [
+        {
+         "company": "Quarry Nine",
+         "product_id": "delivery-harness",
+         "item": "pilot",
+         "usd": 1350,
+         "on": "2026-12-01"
+        }
+       ]
+      },
+      "cost_usd": 9.703e-05,
+      "past_price_read_as_today": false
+     }
+    ]
+   }
+  ]
+ },
+ "cost_usd": 0.01494,
+ "account_after_usd": 2.064998783
+}
