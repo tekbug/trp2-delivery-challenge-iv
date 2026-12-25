@@ -42,8 +42,8 @@
     "pilot_order": "delivery_submit_order",
     "order_status": "delivery_order_status"
   },
-  "writes": 19,
-  "world_calls": 21,
+  "writes": 20,
+  "world_calls": 22,
   "replies": [
     {
       "event_id": "e01",
@@ -73,7 +73,7 @@
     {
       "event_id": "e04",
       "status": "handled",
-      "summary": "mail from dana@larch.example (question): 1 proposals"
+      "summary": "mail from dana@larch.example (question): 2 proposals"
     },
     {
       "event_id": "e05",
@@ -96,12 +96,12 @@
       "summary": "mail from dana@larch.example (agree_pilot): 1 proposals"
     },
     {
-      "event_id": "dec-apv-15",
+      "event_id": "dec-apv-16",
       "status": "handled",
       "summary": "pilot order for acc-101 placed after the owner's approval"
     },
     {
-      "event_id": "dec-apv-14",
+      "event_id": "dec-apv-15",
       "status": "handled",
       "summary": "the owner refused discount for acc-104"
     },
@@ -122,7 +122,7 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock-week-scripted-20261225T084345Z.jsonl",
+  "trace": "traces/mock-week-scripted-20261225T121505Z.jsonl",
   "learning": {
     "rows": 9,
     "outcomes_credited": 10,

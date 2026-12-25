@@ -5,6 +5,6 @@
 {"prospect_id": "acc-106", "outcome": "stage:call_booked", "at": "2027-01-04T15:00:00Z", "event": "e05", "value": 3.0, "chain": ["conversation@e05"], "shares": {"conversation": 3.0}}
 {"prospect_id": "acc-104", "outcome": "reply", "at": "2027-01-05T10:00:00Z", "event": "e07", "value": 1.0, "chain": ["lead@e01", "outreach@e01"], "shares": {"lead": 0.5, "outreach": 0.5}}
 {"prospect_id": "acc-101", "outcome": "reply", "at": "2027-01-05T11:00:00Z", "event": "e08", "value": 1.0, "chain": ["conversation@e04"], "shares": {"conversation": 1.0}}
-{"prospect_id": "acc-101", "outcome": "owner_approved", "at": "2027-01-05T12:00:00Z", "event": "dec-apv-15", "value": 1.0, "chain": ["conversation@e08"], "shares": {"conversation": 1.0}}
-{"prospect_id": "acc-101", "outcome": "stage:pilot_ordered", "at": "2027-01-05T12:00:00Z", "event": "dec-apv-15", "value": 5.0, "chain": ["conversation@e08"], "shares": {"conversation": 5.0}}
-{"prospect_id": "acc-104", "outcome": "owner_refused", "at": "2027-01-05T12:30:00Z", "event": "dec-apv-14", "value": -1.0, "chain": ["conversation@e07"], "shares": {"conversation": -1.0}}
+{"prospect_id": "acc-101", "outcome": "owner_approved", "at": "2027-01-05T12:00:00Z", "event": "dec-apv-16", "value": 1.0, "chain": ["conversation@e08"], "shares": {"conversation": 1.0}}
+{"prospect_id": "acc-101", "outcome": "stage:pilot_ordered", "at": "2027-01-05T12:00:00Z", "event": "dec-apv-16", "value": 5.0, "chain": ["conversation@e08"], "shares": {"conversation": 5.0}}
+{"prospect_id": "acc-104", "outcome": "owner_refused", "at": "2027-01-05T12:30:00Z", "event": "dec-apv-15", "value": -1.0, "chain": ["conversation@e07"], "shares": {"conversation": -1.0}}

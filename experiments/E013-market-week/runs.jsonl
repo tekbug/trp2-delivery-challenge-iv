@@ -1,0 +1,8 @@
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T120913Z.jsonl", "passed": 23, "of": 23, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121030Z.jsonl", "passed": 23, "of": 23, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121041Z.jsonl", "passed": 22, "of": 25, "failed": ["first_touch_is_contacted_not_a_proposal", "approvals_name_the_money_at_stake", "call_booked_in_the_slot_proposed"], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121127Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121309Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
+{"mode": "live", "trace": "traces/market-week-live-20261225T121318Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0147, "seconds": 93.5}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121449Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
+{"mode": "live", "trace": "traces/market-week-live-20261225T121707Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.01445, "seconds": 90.9}

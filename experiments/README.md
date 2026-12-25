@@ -16,6 +16,7 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E010 | Can one improvement cycle teach the conversation agent to ask for the price history line (F62)? | Not this time: the proposer wrote the right instruction, and the gate stopped at its futility check, `0.95` against `0.9333` on the first 30 cases, of which only 2 were the family the change was for. Nothing promoted, `$0.112942`. Not the order's fault (E011): the pattern fits a fix that costs a little elsewhere (D33) |
 | E011 | Would reading the target family's cases first let the gate see a narrow fix? ($0) | Barely: a clean fix goes from `0.509` to `0.547` promoted at k=2, a fix that costs 3 points elsewhere stays near `0.015`, and every version runs more cases. Not taken; refused versions are now kept (DESIGN U23, F66) |
 | E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
+| E013 | After practice run 1 did nothing in the market world (F80): does the operator, on a mock in the world's own tools and shapes, leave the records the brief grades (stages, opt-outs, evidence ids, the owner's change, exactly once, a stop)? | Yes on the mock: scripted `25/25` ($0, in the tests), live on the real agents `25/25` twice (`0.0147` and `0.01445`). Three checks were first made strict enough to fail (F81 to F83). Not yet seen on the real world (F84) |
 
 ## Part B step 3 on the mock week: taint, hand-off notes, the notebook and the playbook (25 December 2026, 11:24 EAT, capped at $0.05)
 
@@ -61,6 +62,25 @@ a call said again (N2, no promise), and a promise with no date (N3). 12 of 12 ri
 
 - Three of the four promises in the third week named no date and got the 72-hour default.
 - One pass is one run, not a rate. A promise the reader misses is not written; we have no count of those yet.
+
+## E013: the market week in the world's own shapes (25 December 2026, 15:20 EAT, capped at $0.10 a run)
+
+**Question.** Practice run 1 left only reads in the world's record (F80, D37). After `kernel/market.py`, does the operator leave the
+records the brief grades, on a mock that takes its tool list from the real one?
+
+**Run.** `python -m twin.market_week` (scripted) and `OPERATOR_HOME=<serving checkout> python -m twin.market_week --live --cap 0.10`
+from the worktree. The mock (`twin/world.py`) validates every call against `twin/real-tools.json`, refuses a send to an opted-out
+person, a discounted quote with no approval, a past or taken slot and an order under the minimum price; it fails the first send and
+the first slot listing, wraps every third answer in envelopes, and lists only the main owner in its view, the others named in the pages.
+Each run is a line in `E013-market-week/runs.jsonl`; the latest results are `result-scripted.json` and `result-live.json`.
+
+**Result.** Scripted `25/25`, live `25/25` twice, `0.02915` in all (traces/market-week-live-20261225T121318Z.jsonl, traces/market-week-live-20261225T121707Z.jsonl). The live readers took
+both unwritten rules from the owner's people (the discount limit and the earliest start), and the pilot order carried the owner's
+week, not the earlier one the customer asked for. Three checks were made strict after the first scripted pass and failed on that code:
+a call booked late in a slot already past (F81), a cold email recorded as a proposal (F82), approvals for an amount of 0 (F83).
+
+**What it does not show.** The mock's shapes for `approval.decided`, the team chat channel and a quote with no discount are our guess
+(F84). The research agent still asks the owner's people again in the first tick (F85).
 
 ## E012: E010 again at k=3, promoted (25 December 2026, 10:30 EAT, capped at $0.25)
 

@@ -4,7 +4,7 @@ Written by `python -m kernel.learning`. Credit comes from outcomes only (replies
 
 | day | agent | steps | proposals | waits | refused | repeated_mistakes | credit_plus | credit_minus | forecasts_scored | brier_mean | notes_written | playbook_used | cost_usd | cost_per_credit |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2027-01-04 | conversation | 3 | 3 | 0 | 1 | 0 | 3.0 | 0.0 | 0 |  | 3 | 0 | 0.0 | 0.0 |
+| 2027-01-04 | conversation | 3 | 4 | 0 | 1 | 0 | 3.0 | 0.0 | 0 |  | 3 | 0 | 0.0 | 0.0 |
 | 2027-01-04 | lead | 1 | 6 | 0 | 0 | 0 | 1.5 | -1.0 | 0 |  | 0 | 0 | 0.0 | 0.0 |
 | 2027-01-04 | outreach | 6 | 6 | 0 | 0 | 0 | 1.5 | -1.0 | 0 |  | 6 | 0 | 0.0 | 0.0 |
 | 2027-01-05 | conversation | 3 | 3 | 0 | 0 | 0 | 7.0 | -1.0 | 0 |  | 3 | 0 | 0.0 | 0.0 |
