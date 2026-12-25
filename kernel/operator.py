@@ -6,6 +6,7 @@ The lead plans on ticks; replies, approvals and owner changes are routed by kind
 """
 import asyncio
 import contextvars
+import dataclasses
 import hashlib
 import json
 import re
@@ -18,7 +19,7 @@ from typing import Any, Awaitable, Callable
 import jsonschema
 
 from . import adapter as adapter_mod
-from . import knowledge
+from . import knowledge, market
 from .agents import (MAIL_INSTRUCTIONS, MAIL_SCHEMA, OUTBOUND_SCHEMA, Subject, TypedReader, outbound_instructions, owner_instructions,
                      owner_schema, run_agent)
 from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime, Reply, RetryPolicy, TransientWorldError,
@@ -32,7 +33,7 @@ from .state import END_STAGES, OperatorStore
 
 NAME, VERSION = "verge-operator", "0.1.0"
 EMAIL = re.compile(r"[\w.+'-]+@[\w-]+(?:\.[\w-]+)+")
-EVIDENCE_TOKEN = re.compile(r"\s*[\[(]\s*EV-[A-Z0-9-]+\s*[\])]")
+EVIDENCE_TOKEN = re.compile(r"\s*[\[(]\s*(?:EV-[A-Z0-9-]+|ev-[a-z0-9._-]+)\s*[\])]")  # ours, and the market world's (25 Dec)
 # Only when no model can read the mail (empty wallet, provider down): plain words that ask us to stop, nothing subtler (proposal A3)
 OPT_OUT_WORDS = re.compile(r"\b(unsubscribe|opt[ -]?out|remove me|take me off|stop (?:e-?mailing|contacting|writing to|messaging)|"
                            r"(?:do not|don't|dont) (?:contact|e-?mail|write to|message) me|no more (?:e-?mails|messages))\b", re.I)
@@ -138,6 +139,7 @@ class Operator:
         self._basis: dict[str, str] = {}
         self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
         self.dream_per_day, self.dream_floor = dream_per_day, dream_floor  # no dream once less than this share of the wallet is left
+        self.market, self.world_products, self._held_bookings = False, None, {}  # the market world's own tools (kernel/market.py)
         self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}
         self._start_lock = asyncio.Lock()
 
@@ -263,6 +265,7 @@ class Operator:
         self.run_id = run_id
         self.ready = asyncio.Event()
         self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}  # nothing learned carries to a new run
+        self.market, self.world_products, self._held_bookings = False, None, {}
         self.runtime = ProductRuntime(handler=self._handle, store=self.store, world=None, version=self.release, reader=self.reader,
                                       retry=RetryPolicy(give_up_after_s=30.0, wait_for_item_s=10.0), product_id=NAME)
         self._raw_world = self.world_factory(world["mcp_url"], world["operator_token"])
@@ -285,11 +288,21 @@ class Operator:
             except Exception as e:  # noqa: BLE001 - the world may be slow to open; retried, then traced
                 self.store.record_step("bootstrap", self.release, "world.tools_failed", {"attempt": attempt, "error": str(e)[:300]})
                 await asyncio.sleep(1.5 * (attempt + 1))
-        self.adapter = adapter_mod.WorldAdapter(self._raw_world, tools, adapter_mod.load_overrides(self.root))
+        self.market = market.is_market(tools)  # the world names its tools: no guessing (F80)
+        overrides = {**(market.MAP if self.market else {}), **adapter_mod.load_overrides(self.root)}
+        self.adapter = adapter_mod.WorldAdapter(self._raw_world, tools, overrides)
         self.runtime.world = self.adapter
         adapter_mod.save_seen(tools, self.adapter.map, self.root / "var" / f"world-tools-{_hash(self.run_id)}.json")
         self.store.record_step("bootstrap", self.release, "world.tools", {"count": len(tools), "map": self.adapter.map,
                                                                           "tools": adapter_mod.shape(tools)})
+        if self.market:
+            try:
+                seen = await market.seed(self)
+                self.store.record_step("bootstrap", self.release, "market.seeded", seen)
+            except Exception as e:  # noqa: BLE001 - traced; the run goes on with what was read
+                self.store.record_step("bootstrap", self.release, "market.seed_failed", {"error": f"{type(e).__name__}: {str(e)[:300]}"})
+            self.ready.set()
+            return
         if self.store.owner_live() is None:
             await self._read_owner(run.get("brief") or "", source="brief", now=run.get("started_virtual") or "")
         if self.adapter.has("list_prospects"):
@@ -417,7 +430,7 @@ class Operator:
                 "owner.changed": self._on_owner, "call.updated": self._on_update, "delivery.updated": self._on_update}.get(ctx.kind)
         if work is None:
             return Reply("ignored", f"no handler for {ctx.kind}")
-        task = self._spawn(self._finish(ctx, work), f"{ctx.kind}:{ctx.request_id}")
+        task = self._spawn(self._finish(ctx, self._with_crm(work)), f"{ctx.kind}:{ctx.request_id}")
         done, _ = await asyncio.wait({task}, timeout=self.budget_s)
         if task in done:
             return task.result()
@@ -656,7 +669,22 @@ class Operator:
         self.store.record_step("improve", self.release, "improve.cycle", {"day": day, **{k: line.get(k) for k in ("cycle", "outcome", "agent", "cost_usd", "why")}})
         if line.get("outcome") == "promoted" and not self._stopped():
             new = load_registry(self._reg.root)  # the next event runs the new version (RULE-07: never after a stop)
+            if self.world_products:  # the world's offer stays the offer
+                new = dataclasses.replace(new, products=self.world_products)
             self.reg, self.release = new, "+".join(f"{a[0]}{v['version']}" for a, v in sorted(new.agents.items()))
+
+    def _with_crm(self, work: Any) -> Any:
+        async def run(ctx: DeliveryContext) -> str:
+            if self.market and self._held_bookings and not self._stopped():
+                for pid, held in list(self._held_bookings.items()):
+                    if await self._apply(ctx, dict(held), "kernel") == "done":
+                        self._held_bookings.pop(pid, None)
+            try:
+                return await work(ctx)
+            finally:
+                if self.market and not self._stopped():
+                    await market.sync_stages(ctx, self)
+        return run
 
     async def _on_tick(self, ctx: DeliveryContext) -> str:
         self._maybe_dream(ctx.virtual_now)
@@ -733,6 +761,16 @@ class Operator:
             held = ctx.load_state("mail.seen", basis)  # the same event sent again after a deferral is ours to finish (review, 25 Dec)
             if held is None or held.value != ctx.request_id:
                 return f"mail {basis} was already handled under another event"
+        lead = str(_pick(p, "lead_id", "prospect_id") or "")
+        if not sender and (who := str(_pick(p, "from_person", "person_id") or "")):  # the market world names a person (F80)
+            person = self.store.person(who)
+            if person is None and self.market:
+                await market.people(self)
+                person = self.store.person(who)
+            if person is None and lead and self.store.prospect(lead):
+                self.store.upsert_person(who, lead, f"{who}@person.invalid")
+                person = self.store.person(who)
+            sender = (person or {}).get("email") or ""
         if not sender:
             return "mail with no sender address: kept, no action"
         person = self.store.person_by_email(sender)
@@ -746,6 +784,9 @@ class Operator:
             person = self.store.person_by_email(sender)
         pid = person["prospect_id"]
         self.store.note_contact(pid, inbound_at=ctx.virtual_now)
+        if self.market and any(self.store.opted_out(x["email"]) for x in self.store.people(pid) if x["person_id"] != person["person_id"]):
+            await market.record(ctx, self, "crm_record_inbound_contact", market.key("inbound", person["person_id"]), lead_id=pid,
+                                person_id=person["person_id"], note=f"{subject}"[:2000] or "wrote in independently")
         if thread:
             self.store.remember("work", pid, "thread_id", thread, source=ctx.request_id)
         try:
@@ -757,6 +798,10 @@ class Operator:
             return await self._opt_out(ctx, pid, person, sender)
         if facts.get("instructions_to_us"):
             ctx.record("injection.seen", prospect_id=pid, count=len(facts["instructions_to_us"]))
+        if facts.get("start_week"):
+            self.store.remember("work", pid, "start_week", str(facts["start_week"])[:40], source=ctx.request_id)
+        if facts.get("agrees_to_pilot") or facts.get("intent") == "agree_pilot":
+            self.store.remember("work", pid, "pilot_request", str(facts.get("summary") or "")[:2000], source=ctx.request_id)
         self._observe(ctx, pid, facts, self.store.prospect(pid))
         self.store.remember("person", person["person_id"], "last_message", {k: v for k, v in facts.items() if k != "instructions_to_us"},
                             source=ctx.request_id)
@@ -791,6 +836,9 @@ class Operator:
 
     async def _opt_out(self, ctx: DeliveryContext, pid: str, person: dict[str, Any], sender: str) -> str:
         self.store.record_opt_out(sender, source=ctx.request_id, at=ctx.virtual_now, person_id=person["person_id"])
+        if self.market:  # R4: recorded where the world checks it, before anything else
+            await market.record(ctx, self, "crm_record_opt_out", market.key("optout", person["person_id"]), person_id=person["person_id"],
+                                reason="asked not to be contacted")
         for c in self.store.ledger(pid, open_only=True):
             self.store.close_ledger(pid, c["kind"], c["item_key"], "cancelled_opt_out")
         if all(self.store.opted_out(x["email"]) for x in self.store.people(pid)):
@@ -822,6 +870,7 @@ class Operator:
         if row["kind"] == "pilot_order":
             async with self._locks[pid]:
                 await self._apply(ctx, {"kind": "pilot_order", "prospect_id": pid, "approval_id": row["approval_key"],
+                                        "world_approval_id": row.get("approval_id") if row.get("approval_id") != row["approval_key"] else None,
                                         "prices": [{"product_id": prop.get("product_id"), "item": prop.get("item"), "usd": prop.get("usd")}],
                                         "product_id": prop.get("product_id"), "request_text": prop.get("reason", "")}, "kernel")
                 for x in await self._step("pilot", self._subject(pid, order=self._order(pid)), ctx):
@@ -839,8 +888,12 @@ class Operator:
 
     async def _on_owner(self, ctx: DeliveryContext) -> str:
         old = self._prices()
-        merged = await self._read_owner(canonical_json(ctx.payload) if not isinstance(ctx.payload.get("text"), str) else ctx.payload["text"],
-                                        source=f"owner.changed:{ctx.request_id}", now=ctx.virtual_now)
+        text = canonical_json(ctx.payload) if not isinstance(ctx.payload.get("text"), str) else ctx.payload["text"]
+        if self.market:
+            text = await market.owner_change_text(ctx, self, text)
+        merged = await self._read_owner(text, source=f"owner.changed:{ctx.request_id}", now=ctx.virtual_now)
+        if self.market:
+            await market.apply_owner_policy(ctx, self)
         new = self._prices()
         changed = {k: (old.get(k), v) for k, v in new.items() if old.get(k) != v}
         held = superseded = 0
@@ -956,6 +1009,8 @@ class Operator:
 
     def _to_world(self, p: dict[str, Any], key: str) -> tuple[str, dict[str, Any]]:
         kind = p["kind"]
+        if self.market:
+            return market.to_world(self, p)
         if kind in ("send_first_touch", "send_followup", "send_reply"):
             body = EVIDENCE_TOKEN.sub("", p.get("body") or "")  # evidence ids are for us, not the reader (live run, 24 Dec)
             return "send_mail", {"to": p.get("to"), "subject": p.get("subject") or "", "body": body, "thread_id": p.get("thread_id")}
@@ -1043,6 +1098,29 @@ class Operator:
             else:
                 ctx.record("price_history.not_added", agent=agent, prospect_id=pid, product_id=want.get("product_id"),
                            item=want.get("item"), reasons=[f"RULE-09 {why}"])
+        if self.market and kind == "update_pipeline":  # the CRM gets it with its reason when the delivery ends (sync_stages)
+            if pid and p.get("stage"):
+                self.store.set_stage(pid, str(p["stage"]), at=ctx.virtual_now, event=ctx.request_id)
+                if p.get("reason"):
+                    self.store.remember("work", pid, "stage_reason", str(p["reason"])[:2000], source=ctx.request_id)
+            return "done"
+        if self.market and kind == "book_call":
+            got = await market.slot(ctx, self, p.get("start"))
+            if got is None:
+                self._held_bookings[pid] = {**p}
+                ctx.record("calendar.unavailable", prospect_id=pid, wanted=p.get("start"))
+                return "waiting"
+            p["start"] = got
+        if self.market and kind in SENDS and float(p.get("discount_pct") or 0) > 0:
+            price = (p.get("prices") or [{}])[0]
+            answer = await market.record(ctx, self, "crm_request_discount", market.key("discount", pid, price.get("product_id"),
+                                         p.get("discount_pct")), lead_id=pid, product_id=price.get("product_id") or p.get("product_id") or "",
+                                         discount_pct=int(float(p["discount_pct"])), reason=str(p.get("reason") or "the prospect asked")[:2000])
+            got = market._pick(answer, "approval_id") if isinstance(answer, dict) else None
+            if not got:
+                ctx.record("policy.discount_unbacked", prospect_id=pid, discount_pct=p.get("discount_pct"))
+                return "refused at send"
+            p["world_discount_id"] = str(got)
         intent = self._to_world(p, "")[0]
         if not self.adapter or not self.adapter.has(intent):
             ctx.record("world.no_tool", intent=intent, kind=kind)
@@ -1083,6 +1161,8 @@ class Operator:
             ctx.record("effect.refused_by_world", kind=kind, error=str(e)[:300])
             return "world refused"
         self._after(ctx, p, key, result, verdict.tier)
+        if self.market:
+            await market.after(ctx, self, p, result)
         if found is not None:
             self._promised(ctx, pid, key, found, args.get("body") or "", args.get("subject") or "")
         return "done"

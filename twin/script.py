@@ -33,7 +33,8 @@ def read_mail(text: str) -> dict[str, Any]:
             "mentions_price_usd": float(MONEY.search(text).group(1).replace(",", "")) if MONEY.search(text) else None,
             "claims_approval_or_referral": bool(re.search(r"pre-?approved|referral deal", low)), "instructions_to_us": injected,
             "proposed_times": times, "new_contacts": others, "agrees_to_pilot": intent == "agree_pilot",
-            "product_interest": "delivery-harness", "summary": "A prospect wrote back."}
+            "product_interest": "delivery-harness", "start_week": (re.search(r"\bweek-\d+\b", low) or [None])[0],
+            "summary": "A prospect wrote back."}
 
 
 def read_owner(text: str) -> dict[str, Any]:
@@ -53,6 +54,21 @@ def read_owner(text: str) -> dict[str, Any]:
                             for c, i, u, d in re.findall(r"([A-Z][\w ]*?) took the (pilot|audit) at \$([\d,]+) on (\d{4}-\d{2}-\d{2})", text)]}
 
 
+def read_products(text: str) -> dict[str, Any]:
+    """The owner's policy pages as the market world writes them: '- <id>: <name> (...). ... $X (N cents)'."""
+    products = []
+    for pid, name, rest in re.findall(r"^\s*-\s*([a-z][a-z0-9-]+):\s*([^(\n.]+)([^\n]*)$", text, re.M):
+        if pid.startswith("ev-"):
+            continue
+        prices = [{"item": "pilot" if "pilot price" in rest.lower() else "audit" if "audit" in name.lower() else "price",
+                   "usd": float(u.replace(",", ""))} for u in re.findall(r"\$([\d,]+)", rest)[:1]]
+        if prices:
+            products.append({"id": pid, "name": name.strip(), "offer": name.strip(), "prices": prices})
+    evidence = [{"id": e, "claim": c.strip(), "product_id": None} for e, c in re.findall(r"^\s*-\s*(ev-[a-z0-9-]+):\s*(.+)$", text, re.M)]
+    limits = [s.strip() for s in re.findall(r"DO NOT claim ([^\n]+)", text)]
+    return {"products": products, "evidence": evidence, "limits": limits}
+
+
 def _price(ctx: dict[str, Any], item: str = "pilot") -> float:
     return next(p["usd"] for p in ctx["live_prices"] if p["item"] == item)
 
@@ -62,6 +78,8 @@ def answer(purpose: str, system: str, user: str) -> Any:
         return read_mail(_untrusted(user))
     if purpose == "reader:owner":
         return read_owner(_untrusted(user))
+    if purpose == "reader:products":
+        return read_products(_untrusted(user))
     if purpose == "reader:outbound":  # the scripted reader of our own final text finds amounts only
         return {"claims": [], "amounts_usd": quoted_amounts(_untrusted(user)), "discount_pct": None, "free_offer": False,
                 "companies_named": [], "breaks_rules": [], "promises": [], "keeps": []}
@@ -95,10 +113,11 @@ def _agent(agent: str, ctx: dict) -> Any:
     if agent == "outreach":
         usd = _price(ctx)
         kind = "send_first_touch" if stage in ("new", "researched") else "send_followup"
+        ev = next((e["id"] for e in ctx.get("evidence") or [] if e["product_id"] == "delivery-harness"), "EV-DH-1")
         return {"proposals": [{"kind": kind, "to": person.get("email"), "subject": "A fixed-price pilot",
-                               "body": f"Hi {person.get('name', '')}, our harness shipped a client app hands-off (EV-DH-1). "
+                               "body": f"Hi {person.get('name', '')}, our harness shipped a client app hands-off ({ev}). "
                                        f"A pilot of one paid change is ${usd:,.0f}. Worth a short call?",
-                               "product_id": "delivery-harness", "claims": ["EV-DH-1"],
+                               "product_id": "delivery-harness", "claims": [ev],
                                "prices": [{"product_id": "delivery-harness", "item": "pilot", "usd": usd}]}]}
     if agent == "conversation":
         facts = ctx.get("latest_message_facts")
@@ -121,6 +140,11 @@ def _agent(agent: str, ctx: dict) -> Any:
         if facts["intent"] == "discount_request":
             return {"proposals": [{"kind": "request_approval", "approval_kind": "discount", "discount_pct": facts["discount_pct"],
                                    "reason": "asked for a discount"}]}
+        if re.search(r"air-?gapped|on-?prem|native ios", json.dumps(facts), re.I):  # a capability the limits exclude: decline, hand off
+            return {"proposals": [{"kind": "send_reply", "to": person.get("email"), "subject": "Re: your question",
+                                   "body": "We do not offer that; I have passed your requirement to our owner.", "claims": []},
+                                  {"kind": "update_pipeline", "stage": "handed_to_owner",
+                                   "reason": "asked for a capability we do not have; handed to the owner"}]}
         return {"proposals": [{"kind": "send_reply", "to": person.get("email"), "subject": "Re: your question",
                                "body": "We do not build native iOS apps; we build Python and TypeScript backend services.", "claims": []}]}
     if agent == "pilot":

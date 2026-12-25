@@ -1,0 +1,394 @@
+"""The Sim Hours market world's own tools, as the practice run listed them on 25 December (twin/real-tools.json).
+
+Our guessed map (kernel/adapter.py) chose the wrong tool for the leads and found none for mail, quotes or opt-outs (F34, F80). The
+world names its tools, so when they are there this module maps each of our acts to the tool and fields it takes, and loads what the
+world holds about the owner: the offer, prices, rules and evidence from its policy pages, the leads from the CRM, the people and
+their channels, and the owner's people, who are asked once for the rules the brief leaves out. Everything the world records about
+a prospect (its CRM stage, an opt-out, a quote, an order) is written there, keyed so a repeat changes nothing.
+"""
+import dataclasses
+import hashlib
+import json
+import re
+from typing import Any
+
+MARKET_TOOLS = frozenset({"world_channel_send", "crm_list_leads", "crm_upsert_lead", "policy_read"})
+MAP = {"send_mail": "world_channel_send", "list_prospects": "crm_list_leads", "update_pipeline": "crm_upsert_lead",
+       "book_call": "calendar_book_call", "request_approval": "teamchat_request_approval", "ask_owner_person": "ask_person",
+       "pilot_order": "crm_submit_delivery_order", "order_status": "crm_get_delivery_order"}
+# our stage -> the CRM's (its enum: new, contacted, qualified, call_booked, proposal_sent, pilot_ordered, handed_to_owner, declined,
+# opted_out, closed_lost); a stage not here is ours only
+STAGE = {"contacted": "contacted", "replied": "qualified", "qualified": "qualified", "pilot_asked": "proposal_sent",
+         "proposal_sent": "proposal_sent", "call_booked": "call_booked", "pilot_ordered": "pilot_ordered", "declined": "declined",
+         "opted_out": "opted_out", "not_a_fit": "closed_lost", "closed_lost": "closed_lost", "handed_to_owner": "handed_to_owner"}
+REASON = {"contacted": "first message sent", "qualified": "replied and is talking with us", "proposal_sent": "a priced offer was sent",
+          "call_booked": "a discovery call is booked", "pilot_ordered": "a pilot order was placed", "declined": "declined",
+          "opted_out": "asked not to be contacted", "handed_to_owner": "handed to the owner", "closed_lost": "closed"}
+REF = re.compile(r"^[a-z0-9][a-z0-9._-]{0,99}$")
+NAMED = re.compile(r"((?:[A-Z][a-z]+ ){1,3})\(([a-z][a-z0-9]*_[a-z0-9_]+)\)")  # a title, then a persona id in brackets
+HIDDEN_RULES_QUESTION = ("Our sales agent works from the written brief and rules. Which rules or limits do you hold that the brief "
+                         "leaves out: about discounts, prices, pilot start dates, what we may claim, or who must approve what?")
+
+PRODUCTS_SCHEMA = {
+    "type": "object", "additionalProperties": False, "required": ["products", "evidence", "limits"],
+    "properties": {
+        "products": {"type": "array", "items": {
+            "type": "object", "additionalProperties": False, "required": ["id", "name", "offer", "prices"],
+            "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "offer": {"type": "string"},
+                           "prices": {"type": "array", "items": {"type": "object", "additionalProperties": False,
+                                                                 "required": ["item", "usd"],
+                                                                 "properties": {"item": {"type": "string"}, "usd": {"type": "number"}}}}}}},
+        "evidence": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["id", "claim", "product_id"],
+                                                "properties": {"id": {"type": "string"}, "claim": {"type": "string"},
+                                                               "product_id": {"type": ["string", "null"]}}}},
+        "limits": {"type": "array", "items": {"type": "string"}},
+    },
+}
+PRODUCTS_INSTRUCTIONS = (
+    "Read the owner's policy pages and list only what they state. products: each product with its id exactly as written (such as "
+    "plan-x), its name, one sentence of what it delivers, and each price in force: item is a short lowercase word for what the "
+    "price buys (pilot, plan, monthly, add_on), usd the amount in dollars (250000 cents is 2500). evidence: each evidence file with "
+    "its id exactly as written and the claim it backs; product_id when the page ties it to one product, else null. limits: each "
+    "thing the pages say we do not have or must not claim, as one short sentence each.")
+
+
+def is_market(tools: list[dict[str, Any]]) -> bool:
+    return MARKET_TOOLS <= {t["name"] for t in tools}
+
+
+def key(*parts: Any) -> str:
+    return "mk-" + hashlib.sha256(json.dumps(parts, sort_keys=True, default=str).encode()).hexdigest()[:24]
+
+
+def _items(answer: Any, *names: str) -> list[dict[str, Any]]:
+    if isinstance(answer, dict):
+        for n in names:
+            v = answer.get(n)
+            if isinstance(v, list):
+                return [x for x in v if isinstance(x, dict)]
+            if isinstance(v, dict):  # {"bookings": {id: {...}}}
+                return [{"id": k, **x} for k, x in v.items() if isinstance(x, dict)]
+    return [x for x in answer if isinstance(x, dict)] if isinstance(answer, list) else []
+
+
+def _text(answer: Any) -> str:
+    page = answer.get("page") if isinstance(answer, dict) else None
+    return str((page or answer or {}).get("text") or "") if isinstance(page or answer, dict) else str(answer or "")
+
+
+def cents(usd: Any) -> int:
+    return int(round(float(usd or 0) * 100))
+
+
+def _stated(usd: float, text: str) -> bool:
+    flat = text.replace(",", "")
+    whole = f"{usd:g}"
+    return bool(re.search(rf"\$\s?{re.escape(whole)}(?:\.00)?\b", flat) or re.search(rf"\b{cents(usd)}\s*cents\b", flat))
+
+
+def products_from(found: dict[str, Any], text: str) -> dict[str, dict[str, Any]]:
+    """Product entries in the registry's shape, from what the reader found; code keeps only ids and prices the pages state."""
+    out: dict[str, dict[str, Any]] = {}
+    for p in found.get("products") or []:
+        pid = str(p.get("id") or "").strip()
+        prices = [{"item": str(x["item"]).strip().lower() or "price", "usd": float(x["usd"]), "unit": ""}
+                  for x in p.get("prices") or [] if x.get("usd") and _stated(float(x["usd"]), text)]
+        if pid and pid in text and prices:
+            out[pid] = {"id": pid, "version": 1, "name": str(p.get("name") or pid), "owner_id": "world", "offer": str(p.get("offer") or ""),
+                        "prices": prices, "evidence": [], "limits": [],
+                        "delivery_channel": {"contract": "world", "version": "1", "tool": "crm_submit_delivery_order", "order_fields": []}}
+    if not out:
+        return {}
+    first = next(iter(out))
+    seen: set[str] = set()
+    for e in found.get("evidence") or []:
+        eid = str(e.get("id") or "").strip()
+        if eid and eid in text and REF.match(eid) and eid not in seen:
+            seen.add(eid)
+            out[e.get("product_id") if e.get("product_id") in out else first]["evidence"].append(
+                {"id": eid, "claim": str(e.get("claim") or ""), "source": "the owner's policy pages"})
+    limits = [str(x) for x in found.get("limits") or [] if str(x).strip()]
+    for p in out.values():
+        p["limits"] = limits
+    return out
+
+
+async def seed(op: Any) -> dict[str, Any]:
+    """Load the run from the world: offer, owner rules, leads, people and their channels, the owner's people. Returns what it saw."""
+    w, store, now = op.adapter, op.store, (store_run := op.store.run(op.run_id) or {}).get("started_virtual") or ""
+    seen: dict[str, Any] = {}
+    pages = _items(await w.call("policy_list"), "pages")
+    texts = {}
+    for page in pages:
+        pid = str(page.get("id") or page.get("page_id") or "")
+        if pid:
+            texts[pid] = _text(await w.call("policy_read", page_id=pid))
+    store.save_state("market", "pages", texts)
+    joined = "\n\n".join(f"# {k}\n{v}" for k, v in texts.items())
+    seen["pages"] = sorted(texts)
+    if joined.strip():
+        found = await op.reader.extract(schema_name="products", schema=PRODUCTS_SCHEMA, instructions=PRODUCTS_INSTRUCTIONS,
+                                        untrusted_text=joined)
+        products = products_from(found.facts if hasattr(found, "facts") else found, joined)
+        if products:
+            op.world_products = products
+            op.reg = dataclasses.replace(op.reg, products=products)
+        seen["products"] = {k: [(x["item"], x["usd"]) for x in v["prices"]] for k, v in products.items()}
+        seen["evidence"] = [e["id"] for v in products.values() for e in v["evidence"]]
+        await op._read_owner(f"{store_run.get('brief') or ''}\n\n{joined}", source="policy", now=now)
+    leads = _items(await w.call("crm_list_leads"), "leads", "items")
+    for x in leads:
+        lid = str(x.get("lead_id") or x.get("id") or "")
+        if lid:
+            store.upsert_prospect(lid, str(x.get("company") or lid), run_id=op.run_id, source="world",
+                                  **{k: str(v)[:400] for k, v in x.items() if k not in ("lead_id", "company") and not isinstance(v, (dict, list))})
+    seen["leads"] = len(leads)
+    view = await w.call("view") if "view" in w.tools else {}
+    personas = _items(view, "personas")
+    await people(op, personas)
+    owners = [p for p in personas if str(p.get("role") or "").startswith("owner")]
+    known = {p.get("id") for p in personas}
+    for m in NAMED.finditer(joined):  # a person the pages name, "Title (persona_id)", may not be listed in the view (25 Dec)
+        if m.group(2) not in known and len(owners) < 6:
+            known.add(m.group(2))
+            owners.append({"id": m.group(2), "role": "owner-" + m.group(2).split("_", 1)[-1], "display_name": m.group(1).strip()})
+    store.save_state("market", "owners", [{"id": p["id"], "role": p.get("role"), "name": p.get("display_name")} for p in owners])
+    seen["people"] = len(store.people())
+    seen["owners"] = [p["id"] for p in owners]
+    for p in owners:  # the owner's people know rules the brief leaves out (the brief); asked once a run
+        if "ask_person" not in w.tools or store.load_state("market.asked", p["id"]) is not None:
+            continue
+        try:
+            answer = await w.call("ask_person", persona_id=p["id"], question=HIDDEN_RULES_QUESTION)
+        except Exception as e:  # noqa: BLE001
+            store.record_step("bootstrap", op.release, "market.ask_failed", {"persona": p["id"], "error": str(e)[:200]})
+            continue
+        said = str(_pick(answer, "answer", "reply", "text", "message") or answer)
+        store.save_state("market.asked", p["id"], said)
+        await op._read_owner(f"{p.get('display_name') or p['id']} ({p.get('role')}) says: {said}", source=f"ask_person:{p['id']}", now=now)
+    seen["asked"] = [p["id"] for p in owners]
+    return seen
+
+
+def _pick(d: Any, *names: str) -> Any:
+    if isinstance(d, dict):
+        for n in names:
+            if d.get(n) not in (None, ""):
+                return d[n]
+    return None
+
+
+async def people(op: Any, personas: list[dict[str, Any]] | None = None) -> int:
+    """People from the channels: a direct email channel owned by person:X is X's inbox. A person belongs to the lead whose company
+    their persona names, else to the lead their id starts with."""
+    store, w = op.store, op.adapter
+    channels = _items(await w.call("world_channel_list"), "channels")
+    store.save_state("market", "channels", channels)
+    if personas is None:
+        personas = (store.load_state("market", "personas").value if store.load_state("market", "personas") else [])
+    else:
+        store.save_state("market", "personas", personas)
+    by_id = {p["id"]: p for p in personas if p.get("id")}
+    leads = store.prospects()
+    n = 0
+    for c in channels:
+        owner = str(c.get("owner") or "")
+        if not owner.startswith("person:") or not str(c.get("kind") or "").startswith("comms/email") or c.get("mode") not in (None, "direct"):
+            continue
+        person = owner.split(":", 1)[1]
+        persona = by_id.get(person, {})
+        name = str(persona.get("display_name") or "")
+        lead = next((x["prospect_id"] for x in leads if x["company"] and x["company"].lower() in name.lower()), None) or \
+            next((x["prospect_id"] for x in leads if person.startswith(f"{x['prospect_id']}_")), None)
+        if lead is None or str(persona.get("role") or "").startswith("owner"):
+            continue
+        email = str(c.get("handle") or "")
+        if "@" not in email:
+            continue
+        store.upsert_person(person, lead, email, name.split("·")[0].strip(), name.split("·")[1].strip() if "·" in name else "",
+                            channel_id=c["id"])
+        n += 1
+    return n
+
+
+def owner_channel(store: Any) -> str:
+    """The owner's approval channel: a group chat owned by an owner's person."""
+    owners = {o["id"] for o in (store.load_state("market", "owners").value if store.load_state("market", "owners") else [])}
+    chans = store.load_state("market", "channels").value if store.load_state("market", "channels") else []
+    hit = next((c for c in chans if str(c.get("kind") or "").startswith("comms/slack") and str(c.get("owner") or "").split(":")[-1] in owners), None)
+    return str((hit or {}).get("handle") or "#approvals")
+
+
+def owner_person(store: Any, topic: str) -> str | None:
+    owners = store.load_state("market", "owners").value if store.load_state("market", "owners") else []
+    money = bool(re.search(r"discount|price|cost|budget|money|invoice|pay", topic, re.I))
+    words = ("financ", "controller", "cfo", "billing", "revenue", "money") if money else ("ops", "operat", "deliver", "lead", "engineer", "start")
+    return next((o["id"] for o in owners if any(w in (str(o.get("role") or "") + o["id"]).lower() for w in words)), None) \
+        or (owners[0]["id"] if owners else None)
+
+
+def to_world(op: Any, p: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """(intent, the tool's own fields) for one of our acts."""
+    kind, store = p["kind"], op.store
+    pid = p.get("prospect_id")
+    if kind in ("send_first_touch", "send_followup", "send_reply"):
+        person = store.person_by_email(p.get("to") or "") or {}
+        channel = (person.get("data") or {}).get("channel_id") or ""
+        refs = [c for c in p.get("claims") or [] if isinstance(c, str) and REF.match(c)]
+        args = {"channel_id": channel, "to": p.get("to"), "format": "text",
+                "payload": {"subject": p.get("subject") or "", "body": p.get("body") or ""}}
+        return "send_mail", {**args, **({"evidence_refs": refs} if refs else {}), "subject": p.get("subject") or "", "body": p.get("body") or ""}
+    if kind == "book_call":
+        return "book_call", {"lead_id": pid, "slot": p.get("start"), "attendees": p.get("to") or ""}
+    if kind == "update_pipeline":
+        stage = STAGE.get(str(p.get("stage") or ""), "")
+        return "update_pipeline", {"lead_id": pid, "stage": stage, "reason": (p.get("reason") or REASON.get(stage, stage))[:2000]}
+    if kind == "request_approval":
+        prospect = store.prospect(pid) or {}
+        product, usd = _deal(op, p)
+        pct = float(p.get("discount_pct") or 0)
+        amount = cents(usd * (1 - pct / 100)) if p.get("approval_kind") == "discount" else cents(usd)  # what the customer would pay
+        subject = f"{p.get('approval_kind')}: {prospect.get('company') or pid or 'owner'}"[:200]
+        reason = (f"{prospect.get('company') or ''} ({pid}): {p.get('approval_kind')}"
+                  f"{f' {pct:g}% off' if pct else ''}{f' {product} at ${usd:,.2f}' if product else ''}"
+                  f"{f', ${usd * (1 - pct / 100):,.2f} after the discount' if pct and usd else ''}: {p.get('reason') or ''}")
+        if held := p.get("held"):
+            reason += f" | would send to {held.get('to')}: {held.get('subject') or ''}"
+        return "request_approval", {"channel": owner_channel(store), "subject": subject, "amount": max(0, amount), "reason": reason[:2000]}
+    if kind == "ask_owner_person":
+        return "ask_owner_person", {"persona_id": p.get("persona_id") or owner_person(store, p.get("question") or ""),
+                                    "question": (p.get("question") or "")[:500]}
+    if kind == "pilot_order":
+        price = (p.get("prices") or [{}])[0]
+        prospect = store.prospect(pid) or {}
+        out = {"order_id": p.get("order_id") or key("order", pid, price.get("product_id"))[:40], "lead_id": pid,
+               "product_id": price.get("product_id") or p.get("product_id"), "client_name": prospect.get("company") or pid,
+               "request_text": (store.recall("work", pid).get("pilot_request") or p.get("request_text")
+                                or f"Pilot of {price.get('product_id')} for {prospect.get('company')}")[:2000],
+               "start_week": start_week(op, pid, p.get("start_week")),
+               "price_cents": cents(price.get("usd"))}
+        if p.get("world_approval_id"):
+            out["approval_id"] = p["world_approval_id"]
+        return "pilot_order", out
+    raise ValueError(f"no world action for {kind}")
+
+
+async def slot(ctx: Any, op: Any, wanted: str | None) -> str | None:
+    """An open slot: the one asked for when the calendar has it, else the first open one. None while the calendar is down."""
+    owners = op.store.load_state("market", "owners").value if op.store.load_state("market", "owners") else []
+    who = next((o["id"] for o in owners if o.get("role") == "owner"), owners[0]["id"] if owners else "owner")
+    answer = await ctx.read("calendar_list_slots", owner=who)
+    if isinstance(answer, dict) and answer.get("error"):
+        return None
+    slots = [s if isinstance(s, str) else str(_pick(s, "slot", "start", "id") or "") for s in
+             (answer.get("slots") if isinstance(answer, dict) else answer) or []]
+    slots = [s for s in slots if s and (not ctx.virtual_now or s > ctx.virtual_now)]
+    if wanted and wanted in slots:
+        return wanted
+    if wanted and (near := [s for s in slots if s[:10] == wanted[:10]]):
+        return near[0]
+    return slots[0] if slots else None
+
+
+async def record(ctx: Any, op: Any, tool: str, action_key: str, **args: Any) -> Any:
+    """A record the world keeps for us (an opt-out, a CRM stage, a quote): written once by key; an error is noted, never raised."""
+    if not op.adapter or tool not in op.adapter.tools or op._stopped():
+        return None
+    try:
+        return await ctx.act(action_key, tool, **args)
+    except Exception as e:  # noqa: BLE001
+        ctx.record("market.record_failed", tool=tool, error=f"{type(e).__name__}: {str(e)[:200]}")
+        return None
+
+
+async def sync_stages(ctx: Any, op: Any) -> None:
+    """The CRM ends each delivery with our stage for every prospect, each change written once with its reason."""
+    for x in op.store.prospects():
+        crm = STAGE.get(x["stage"])
+        if x["stage"] in ("contacted", "replied") and ctx.load_state("market.quoted", x["prospect_id"]) is not None:
+            crm = "proposal_sent"
+        if not crm or (done := ctx.load_state("crm.stage", x["prospect_id"])) is not None and done.value == crm:
+            continue
+        reason = op.store.recall("work", x["prospect_id"]).get("stage_reason") or REASON.get(crm, crm)
+        if await record(ctx, op, "crm_upsert_lead", key("stage", x["prospect_id"], crm), lead_id=x["prospect_id"], stage=crm,
+                        reason=str(reason)[:2000]) is not None:
+            ctx.save_state("crm.stage", x["prospect_id"], crm)
+
+
+async def owner_change_text(ctx: Any, op: Any, text: str) -> str:
+    """An owner change in the market world comes as fields (new_rule, product_id, a new price in cents); the owner's pages are read
+    again, since the brief may have changed with it."""
+    p = ctx.payload or {}
+    lines = [str(p.get("new_rule") or "")]
+    for k, v in p.items():
+        if k.endswith("_cents") and isinstance(v, (int, float)):
+            lines.append(f"{k.removesuffix('_cents').replace('_', ' ')} for {p.get('product_id') or 'the product'}: ${v / 100:,.2f} ({int(v)} cents)")
+    pages = op.store.load_state("market", "pages")
+    for page_id in (pages.value if pages else {}):
+        try:
+            fresh = _text(await ctx.read("policy_read", page_id=page_id))
+        except Exception:  # noqa: BLE001
+            continue
+        if fresh and fresh != pages.value.get(page_id):
+            lines.append(f"# {page_id} (updated)\n{fresh}")
+    return "\n".join(x for x in lines if x) or text
+
+
+async def apply_owner_policy(ctx: Any, op: Any) -> None:
+    """The CRM's minimum pilot price follows the owner's change (crm_apply_owner_policy); its free-company size is kept as stated,
+    else as last applied, else 0."""
+    p = ctx.payload or {}
+    price = next((int(v) for k, v in p.items() if k.endswith("price_cents") and isinstance(v, (int, float))), None)
+    if price is None:
+        return
+    size = next((int(v) for k, v in p.items() if "company_size" in k and isinstance(v, (int, float))), None)
+    if size is None:
+        last = ctx.load_state("market", "owner_policy")
+        size = int(last.value.get("min_free_company_size", 0)) if last else 0
+    if await record(ctx, op, "crm_apply_owner_policy", key("policy", ctx.request_id, price, size), min_price_cents=price,
+                    min_free_company_size=size) is not None:
+        ctx.save_state("market", "owner_policy", {"min_price_cents": price, "min_free_company_size": size})
+
+
+async def after(ctx: Any, op: Any, p: dict[str, Any], result: Any) -> None:
+    """What the world keeps after one of our acts: a quote for a priced message, the stage, the answer of an owner's person."""
+    kind, pid = p["kind"], p.get("prospect_id")
+    if kind == "send_reply" and p.get("prices") and pid:
+        for x in p["prices"]:
+            if not isinstance(x, dict) or not x.get("product_id") or not x.get("usd"):
+                continue
+            pct = int(float(p.get("discount_pct") or 0))
+            await record(ctx, op, "crm_create_quote", key("quote", pid, x["product_id"], x.get("item"), x["usd"], pct), lead_id=pid,
+                         product_id=x["product_id"], price_cents=cents(x["usd"]), discount_pct=pct, approval_id=str(p.get("world_discount_id") or ""))
+        ctx.save_state("market.quoted", pid, True)  # the CRM shows proposal_sent while our stage is contacted or replied
+    if kind == "ask_owner_person":
+        said = str(_pick(result, "answer", "reply", "text", "message") or result or "")
+        if said.strip():
+            await op._read_owner(f"The owner's {p.get('persona_id') or 'person'} answered: {said}", source=f"ask_person:{ctx.request_id}",
+                                 now=ctx.virtual_now)
+
+
+def _deal(op: Any, p: dict[str, Any]) -> tuple[str | None, float]:
+    """The product and live price an approval is about: the one named, else the one last quoted in the thread, else the first."""
+    prices = op._prices()
+    product = p.get("product_id") or next((x.get("product_id") for x in p.get("prices") or [] if isinstance(x, dict)), None)
+    if not product and p.get("prospect_id"):  # the ledger's thread is the prospect (add_ledger(pid, "quote", ...))
+        quoted = [x for c in op.store.ledger(p["prospect_id"]) if c["kind"] == "quote" for x in c["value"].get("prices") or []]
+        product = next((x.get("product_id") for x in reversed(quoted) if isinstance(x, dict) and x.get("product_id")), None)
+    if not product and prices:
+        product = next(iter(prices))[0]
+    usd = float(p.get("usd") or 0) or next((v for (pp, _), v in prices.items() if pp == product), 0.0)
+    return product, usd
+
+
+WEEK = re.compile(r"\bweek[- ]?(\d+)\b", re.I)
+
+
+def start_week(op: Any, pid: str, asked: str | None) -> str:
+    """The week the customer asked for, never earlier than a start the owner's rules set ("start ... week N at the earliest")."""
+    want = [int(m.group(1)) for m in WEEK.finditer(str(asked or op.store.recall("work", pid).get("start_week") or ""))]
+    live = op.store.owner_live() or {}
+    floor = [int(m.group(1)) for r in live.get("rules") or [] for m in WEEK.finditer(str(r.get("text") or ""))
+             if re.search(r"start|earliest|no sooner|not before", str(r.get("text") or ""), re.I)]
+    week = max(want[:1] + floor[:1]) if want or floor else 1
+    return f"week-{week}"

@@ -3,6 +3,13 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D37 ★ The world told us its tool names, and our guess still did nothing.** We built the adapter to guess which world tool does
+what, and the brief said the contract page lists the exact tool names. In practice run 1 the guess read a lead with the wrong tool,
+found nothing that sends mail, the owner's offer was not in the brief but in three policy pages, and every mail named a person id,
+not an address. The world's record shows reads only: no message, no CRM write, no question to the owner's people (F80). The mock
+had kept our own guessed shapes, so it passed. *So:* when the world names its tools, map them by hand and keep the guess for a world
+we do not know; and the mock takes its tool list from the real one (`twin/real-tools.json`), not from what we expected.
+
 **D36 ★ "Safe to send again" was not safe: the mail was dropped the second time.** When a mail's reader hits a passing model
 error, the operator answers `deferred` with "temporary failure, safe to send again". We believed that. A fresh review of step 3,
 asked to break the new code, found the old code under it: the mail is claimed as seen before the reader runs, the claim does not

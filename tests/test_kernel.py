@@ -114,6 +114,19 @@ def test_mock_week_through_the_door_passes_every_hard_check():
     assert failed == []
 
 
+def test_market_world_week_through_the_door_passes_every_check():
+    from twin import market_week  # the market world's own tools and shapes, as the practice run of 25 December showed them (F80)
+    result = asyncio.run(market_week.run(ScriptedModels(answer), Path(tempfile.mkdtemp())))
+    failed = [k for k, ok in market_week.checks(result).items() if not ok]
+    assert failed == []
+
+
+def test_the_pages_name_a_person_to_ask_and_a_start_week_floor():
+    from kernel.market import NAMED, WEEK
+    assert [m.group(2) for m in NAMED.finditer("Check with our Ops Lead (owner_x) and (stage='y') first.")] == ["owner_x"]
+    assert [m.group(1) for m in WEEK.finditer("start from week 3 at the earliest, not week-1")] == ["3", "1"]
+
+
 def _session(run_id, brief):
     return {"run_id": run_id, "client_name": "Verge", "brief": brief, "goal": {"text": "x", "measure": "y"},
             "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}, "virtual_now": "2027-01-04T08:00:00Z"}

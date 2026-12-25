@@ -127,6 +127,10 @@ class OperatorStore(ProductStore):
         rows = self.db.execute("select * from people where prospect_id = coalesce(?, prospect_id) order by person_id", (prospect_id,))
         return [{**dict(r), "data": json.loads(r["data_json"])} for r in rows]
 
+    def person(self, person_id: str) -> dict[str, Any] | None:
+        row = self.db.execute("select * from people where person_id = ?", (person_id,)).fetchone()
+        return {**dict(row), "data": json.loads(row["data_json"])} if row else None
+
     def person_by_email(self, email: str) -> dict[str, Any] | None:
         row = self.db.execute("select * from people where email = ?", ((email or "").strip().lower(),)).fetchone()
         return {**dict(row), "data": json.loads(row["data_json"])} if row else None
