@@ -1,0 +1,428 @@
+{
+ "agent": "conversation",
+ "public_cases": 88,
+ "hidden_cases": 33,
+ "trials_per_cell": 1000,
+ "seed": 25,
+ "checkpoint": 30,
+ "order_seed": 128,
+ "paired": true,
+ "sets": {
+  "weak family history_rose (E010), k=2": {
+   "A/A (no change)": {
+    "random_order": {
+     "promoted": 0.002,
+     "mean_challenger_cases": 65.9,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.002,
+     "mean_challenger_cases": 80.8,
+     "weak_family_cases_in_first_30": 9.8
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.4,
+    "families_shown": 2.52
+   },
+   "narrow fix": {
+    "random_order": {
+     "promoted": 0.509,
+     "mean_challenger_cases": 107.7,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.547,
+     "mean_challenger_cases": 121.0,
+     "weak_family_cases_in_first_30": 10.0
+    },
+    "only_target_first_promoted": 49,
+    "only_random_order_promoted": 11,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.2,
+    "families_shown": 2.44
+   },
+   "narrow fix, others -3 points": {
+    "random_order": {
+     "promoted": 0.015,
+     "mean_challenger_cases": 76.0,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.013,
+     "mean_challenger_cases": 120.6,
+     "weak_family_cases_in_first_30": 9.9
+    },
+    "only_target_first_promoted": 2,
+    "only_random_order_promoted": 4,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.4,
+    "families_shown": 2.48
+   },
+   "narrow fix, others -6 points": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 49.4,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 119.5,
+     "weak_family_cases_in_first_30": 9.7
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.4,
+    "families_shown": 2.58
+   },
+   "half fix (weak family to 0.7)": {
+    "random_order": {
+     "promoted": 0.135,
+     "mean_challenger_cases": 90.5,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.153,
+     "mean_challenger_cases": 118.1,
+     "weak_family_cases_in_first_30": 9.8
+    },
+    "only_target_first_promoted": 24,
+    "only_random_order_promoted": 6,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.3,
+    "families_shown": 2.52
+   },
+   "harmful -5pp (E002)": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 33.2,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 51.4,
+     "weak_family_cases_in_first_30": 9.8
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.4,
+    "families_shown": 2.51
+   }
+  },
+  "weak family history_rose (E010), k=3": {
+   "A/A (no change)": {
+    "random_order": {
+     "promoted": 0.003,
+     "mean_challenger_cases": 71.2,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.003,
+     "mean_challenger_cases": 83.9,
+     "weak_family_cases_in_first_30": 8.9
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 3.08
+   },
+   "narrow fix": {
+    "random_order": {
+     "promoted": 0.71,
+     "mean_challenger_cases": 114.3,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.741,
+     "mean_challenger_cases": 121.0,
+     "weak_family_cases_in_first_30": 9.1
+    },
+    "only_target_first_promoted": 41,
+    "only_random_order_promoted": 10,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 2.96
+   },
+   "narrow fix, others -3 points": {
+    "random_order": {
+     "promoted": 0.016,
+     "mean_challenger_cases": 80.0,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.02,
+     "mean_challenger_cases": 120.4,
+     "weak_family_cases_in_first_30": 9.1
+    },
+    "only_target_first_promoted": 6,
+    "only_random_order_promoted": 2,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 2.99
+   },
+   "narrow fix, others -6 points": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 49.5,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 119.8,
+     "weak_family_cases_in_first_30": 9.1
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 2.96
+   },
+   "half fix (weak family to 0.7)": {
+    "random_order": {
+     "promoted": 0.201,
+     "mean_challenger_cases": 99.9,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.228,
+     "mean_challenger_cases": 119.9,
+     "weak_family_cases_in_first_30": 9.0
+    },
+    "only_target_first_promoted": 30,
+    "only_random_order_promoted": 3,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 17.1,
+    "families_shown": 3.07
+   },
+   "harmful -5pp (E002)": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 32.8,
+     "weak_family_cases_in_first_30": 2.0
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 49.8,
+     "weak_family_cases_in_first_30": 9.1
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 2.94
+   }
+  },
+  "weak family any of the 11, k=2": {
+   "A/A (no change)": {
+    "random_order": {
+     "promoted": 0.002,
+     "mean_challenger_cases": 67.1,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.001,
+     "mean_challenger_cases": 79.4,
+     "weak_family_cases_in_first_30": 10.1
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 1,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.3,
+    "families_shown": 2.46
+   },
+   "narrow fix": {
+    "random_order": {
+     "promoted": 0.509,
+     "mean_challenger_cases": 111.2,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.548,
+     "mean_challenger_cases": 121.0,
+     "weak_family_cases_in_first_30": 10.1
+    },
+    "only_target_first_promoted": 49,
+    "only_random_order_promoted": 10,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.3,
+    "families_shown": 2.46
+   },
+   "narrow fix, others -3 points": {
+    "random_order": {
+     "promoted": 0.014,
+     "mean_challenger_cases": 85.7,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.017,
+     "mean_challenger_cases": 120.8,
+     "weak_family_cases_in_first_30": 10.1
+    },
+    "only_target_first_promoted": 3,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.3,
+    "families_shown": 2.4
+   },
+   "narrow fix, others -6 points": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 61.9,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 120.5,
+     "weak_family_cases_in_first_30": 10.1
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.4,
+    "families_shown": 2.47
+   },
+   "half fix (weak family to 0.7)": {
+    "random_order": {
+     "promoted": 0.15,
+     "mean_challenger_cases": 94.2,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.168,
+     "mean_challenger_cases": 118.8,
+     "weak_family_cases_in_first_30": 10.0
+    },
+    "only_target_first_promoted": 23,
+    "only_random_order_promoted": 5,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.3,
+    "families_shown": 2.5
+   },
+   "harmful -5pp (E002)": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 33.5,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 49.8,
+     "weak_family_cases_in_first_30": 10.1
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 11.0,
+    "families_shown": 2.41
+   }
+  },
+  "weak family any of the 11, k=3": {
+   "A/A (no change)": {
+    "random_order": {
+     "promoted": 0.012,
+     "mean_challenger_cases": 71.7,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.013,
+     "mean_challenger_cases": 85.2,
+     "weak_family_cases_in_first_30": 9.3
+    },
+    "only_target_first_promoted": 2,
+    "only_random_order_promoted": 1,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 3.02
+   },
+   "narrow fix": {
+    "random_order": {
+     "promoted": 0.675,
+     "mean_challenger_cases": 114.3,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.704,
+     "mean_challenger_cases": 121.0,
+     "weak_family_cases_in_first_30": 9.5
+    },
+    "only_target_first_promoted": 40,
+    "only_random_order_promoted": 11,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.8,
+    "families_shown": 2.94
+   },
+   "narrow fix, others -3 points": {
+    "random_order": {
+     "promoted": 0.013,
+     "mean_challenger_cases": 88.6,
+     "weak_family_cases_in_first_30": 2.8
+    },
+    "target_first": {
+     "promoted": 0.011,
+     "mean_challenger_cases": 120.8,
+     "weak_family_cases_in_first_30": 9.2
+    },
+    "only_target_first_promoted": 2,
+    "only_random_order_promoted": 4,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 17.0,
+    "families_shown": 3.06
+   },
+   "narrow fix, others -6 points": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 60.7,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 119.6,
+     "weak_family_cases_in_first_30": 9.4
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 17.0,
+    "families_shown": 3.02
+   },
+   "half fix (weak family to 0.7)": {
+    "random_order": {
+     "promoted": 0.225,
+     "mean_challenger_cases": 102.7,
+     "weak_family_cases_in_first_30": 2.7
+    },
+    "target_first": {
+     "promoted": 0.256,
+     "mean_challenger_cases": 120.0,
+     "weak_family_cases_in_first_30": 9.3
+    },
+    "only_target_first_promoted": 37,
+    "only_random_order_promoted": 6,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 2.99
+   },
+   "harmful -5pp (E002)": {
+    "random_order": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 34.0,
+     "weak_family_cases_in_first_30": 2.8
+    },
+    "target_first": {
+     "promoted": 0.0,
+     "mean_challenger_cases": 46.2,
+     "weak_family_cases_in_first_30": 9.3
+    },
+    "only_target_first_promoted": 0,
+    "only_random_order_promoted": 0,
+    "weak_family_shown": 1.0,
+    "champion_failing_public_runs": 16.9,
+    "families_shown": 2.99
+   }
+  }
+ }
+}

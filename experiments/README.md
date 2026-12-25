@@ -12,8 +12,51 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E005 | Are our eval cases hard enough for a gate to tell two versions apart? | Yes, after fixing two bugs of our own. The live release passed `66%` of 312 runs (104 cases × 3) with `0` rule breaches, `$0.064`; four families scored under 30%, two of them because the cases were wrong |
 | E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
 | E007 | After the owner refuses a discount, does the agent reply when we wrote last, which the written rule forbids? | v1 mostly waited (`3/24` replied); the loop's v2 replies `21/24`, and the policy code lets it. The loop changed behaviour outside the cases it was gated on. Also found: the policy crashed on a price written as a bare number |
-| E010 | Can one improvement cycle teach the conversation agent to ask for the price history line (F62)? | Not this time: the proposer wrote the right instruction, and the gate stopped at its futility check, `0.95` against `0.9333` on the first 30 cases, of which only 2 were the family the change was for. Nothing promoted, `$0.112942`. The futility stop cannot see a fix aimed at one family (D33) |
+| E010 | Can one improvement cycle teach the conversation agent to ask for the price history line (F62)? | Not this time: the proposer wrote the right instruction, and the gate stopped at its futility check, `0.95` against `0.9333` on the first 30 cases, of which only 2 were the family the change was for. Nothing promoted, `$0.112942`. Not the order's fault (E011): the pattern fits a fix that costs a little elsewhere (D33) |
+| E011 | Would reading the target family's cases first let the gate see a narrow fix? ($0) | Barely: a clean fix goes from `0.509` to `0.547` promoted at k=2, a fix that costs 3 points elsewhere stays near `0.015`, and every version runs more cases. Not taken; refused versions are now kept (DESIGN U23, F66) |
 | E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
+
+## E011: reading the target family first, at $0 (25 December 2026, 09:45 EAT, no model money)
+
+**Question.** After E010, we said the gate's futility stop hid a narrow fix (2 target cases in its 30) and built a change that puts
+the cases of the families the proposer was shown failing first. Does that change let the gate see a narrow fix, and what does it cost?
+
+**Run.** `python experiments/E011-gate-target-first/run.py` through the real `order` and `decide` (`kernel/improve/gate.py`), 1000
+paired trials a cell (seed 25): the same pool, champion runs and challenger runs feed both orders. The real ids (88 public
+conversation cases, 33 hidden with fresh-seed ids), the real seed (128), `failing_cases`' choice of what the proposer sees, the
+champion's runs reused for that choice and for the gate. Pool calibrated to E010: 11.3 failing champion runs, 2.4 families shown.
+A first, unpaired version of the script was broken by a fresh reviewer (12 findings: unpaired noise larger than the effect, the
+wrong seed and ids, a fix with no side effects that cannot produce E010's stop, pools unlike the agent, runs counted as cases) and
+replaced; `result.json` is the rebuilt one.
+
+**Result** (weak family `history_rose`, as in E010; promoted, with mean challenger cases in brackets; discordant = trials where
+only target-first / only random order promoted):
+
+| Version | k | Random order (the code) | Target first | Discordant |
+| --- | --- | --- | --- | --- |
+| A/A (no change) | 2 | `0.002` (65.9) | `0.002` (80.8) | 0 / 0 |
+| A/A (no change) | 3 | `0.003` (71.2) | `0.003` (83.9) | 0 / 0 |
+| narrow fix | 2 | `0.509` (107.7) | `0.547` (121.0) | 49 / 11 |
+| narrow fix | 3 | `0.710` (114.3) | `0.741` (121.0) | 41 / 10 |
+| narrow fix, others -3 points | 2 | `0.015` (76.0) | `0.013` (120.6) | 2 / 4 |
+| narrow fix, others -3 points | 3 | `0.016` (80.0) | `0.020` (120.4) | 6 / 2 |
+| narrow fix, others -6 points | 2 | `0.000` (49.4) | `0.000` (119.5) | 0 / 0 |
+| narrow fix, others -6 points | 3 | `0.000` (49.5) | `0.000` (119.8) | 0 / 0 |
+| half fix (weak family to 0.7) | 2 | `0.135` (90.5) | `0.153` (118.1) | 24 / 6 |
+| half fix (weak family to 0.7) | 3 | `0.201` (99.9) | `0.228` (119.9) | 30 / 3 |
+| harmful -5pp (E002) | 2 | `0.000` (33.2) | `0.000` (51.4) | 0 / 0 |
+| harmful -5pp (E002) | 3 | `0.000` (32.8) | `0.000` (49.8) | 0 / 0 |
+
+- The weak family's cases among the first 30: 2.0 under the real order, about 9 to 10 target first. With the weak family any of
+  the 11, the gaps are the same size (`result.json`, second set).
+- No-change (A/A) versions are promoted at 0.2% to 1.3% under both orders; the futility check can only remove promotions, so the
+  order cannot raise this above the test's own rate.
+
+**What it means.** Reading the target first buys 2 to 4 points on a fix that changes nothing else, nothing on one that costs 3 points
+elsewhere, and 20 to 60% more challenger cases on every version, good or bad. The limit is the final test: a perfect fix of 11 cases
+in 121 is promoted about half the time at k=2 and 71% at k=3. Not taken (DESIGN U23). What the gate needed in E010 was the refused
+version itself, to see which kind of fix it was; every version that reaches the gate is now kept (F66). E010's pattern, 2 losses
+outside the target and worse on hidden variants, fits a fix with a small cost everywhere else, which this gate refuses under any order.
 
 ## E010: one cycle on the learning branch, aimed at the price history line (25 December 2026, 09:22 EAT, capped at $0.20)
 
@@ -26,15 +69,16 @@ one cycle propose a fix, and does the gate promote it for that reason?
 $0.14) under the cap. The cycle wrote its line to `releases/releases.jsonl` (`cycle-20261225T062239Z`).
 
 **Result** (read from `releases/releases.jsonl`):
-- Signals: 11 failing public cases for conversation; the proposer was shown 3 (at most two a family, so two families failed: `history_rose` and one `refused_decision`). No lessons from dreaming (no trace given).
+- Signals: 11 failing champion runs on conversation's 88 public cases (176 runs; `eval_signals` counts runs, corrected 25 Dec after review); the proposer was shown 3 failing cases (at most two a family, so two families failed: `history_rose` and one `refused_decision`). So `history_rose` passed about 6 of 16 here, against 2 of 16 in E009, a difference within the noise of 16 runs. No lessons from dreaming (no trace given).
 - The proposer's rationale: the price replies left out `price_history`, so the instructions now say to check `customer.history_line_for` before any priced reply; it also covered a decision found in the ledger, kept the opt-out and injection guards, and dropped an example price.
 - Gate: stopped at the futility check after 30 cases (5 hidden): champion `0.95`, challenger `0.9333`, 1 win to 2 losses, hidden `-0.1`, 0 hard runs. "futility: not ahead after 30 cases". Conversation stays v2. `$0.112942`, 132.1 s.
 - The 30 cases the futility check reads came from the seeded order over all 121 of the agent's cases (88 public, 33 hidden): 2 of them were `history_rose`, of 11 in all.
 
 **What it means.** The proposer found the cause from three failures and wrote the instruction we would have written. The gate never
 asked whether it worked: at the checkpoint the target family was 2 cases in 30, so the verdict was the noise of k=2 on the other
-28. The futility stop was measured on edits that move many families (E002); a fix aimed at one family is invisible to it (D33). The
-refused candidate is not kept, only its rationale, so it cannot be looked at again (F66).
+28. We read that as the futility stop hiding a narrow fix; E011 says the order costs a clean fix only a few points, and that a fix
+which lowers every other case by 3 points almost never passes either way, which fits E010's 2 losses and its 0.1 deficit on the
+hidden variants. The refused candidate was not kept, only its rationale, so which it was cannot be checked (F66, now kept).
 
 Part B money after this: about $0.742 of its $0.90 (E009, three mock weeks, the reader rerun and this cycle).
 
