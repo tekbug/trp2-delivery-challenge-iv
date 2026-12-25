@@ -434,7 +434,8 @@ def main():
     key = load_key()
     wallet = Wallet(args.cap)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    trace = {"path": REPO / "traces" / f"E003-{'smoke' if args.smoke else 'full'}-{stamp}.jsonl", "lock": threading.Lock()}
+    (REPO / "traces" / "mock").mkdir(parents=True, exist_ok=True)
+    trace = {"path": REPO / "traces" / "mock" / f"E003-{'smoke' if args.smoke else 'full'}-{stamp}.jsonl", "lock": threading.Lock()}
     cases = CASES[3:4] if args.smoke else CASES
     runs = 1 if args.smoke else args.runs
     # run 1 of every case and model first, then run 2, then run 3: if the cap stops us, every model has whole runs

@@ -15,7 +15,7 @@ products the owner registers. The first product is our Week 2 delivery harness (
 | [releases/](releases/) | One line per improvement cycle, promoted or not |
 | [research/](research/) | Notes from primary sources, each with its links |
 | [experiments/](experiments/) | Small runs that settle a question, with the results their scripts wrote |
-| [traces/](traces/) | One line per event of each run, with secrets hidden |
+| [traces/](traces/) | One line per event of each run, with secrets hidden: `mock/` (our mock world), `practice/` (practice runs on Sim Hours), `live/` (the graded week); see its README |
 | [records/](records/) | The only part of the reports a person writes |
 | [twin/](twin/) | Our mock market world, a scripted model, and the mock week (`python -m twin.week`) |
 

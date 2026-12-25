@@ -1,6 +1,6 @@
 """One improvement cycle (DESIGN U15, C9), run only when there is a signal and only from its own wallet ($10 for the week).
 
-    python -m kernel.improve.cycle [--trace traces/x.jsonl ...] [--cap 0.40] [--k 3]
+    python -m kernel.improve.cycle [--trace traces/mock/x.jsonl ...] [--cap 0.40] [--k 3]
 
 1. Signals: the champion's failures on the public eval cases, and typed events from run traces (policy refusals, waits, dropped
    proposals). Message text is never read here.

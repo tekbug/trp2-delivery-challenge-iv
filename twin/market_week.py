@@ -229,8 +229,8 @@ def main() -> None:
            "spent_usd": round(wallet.spent, 5) if wallet else 0.0, "seconds": round(time.monotonic() - started, 1),
            "writes": len(w.writes), "world_calls": len(w.calls), "stages": {k: v["stage"] for k, v in w.leads.items()},
            "replies": [{k: v for k, v in x.items() if k in ("event_id", "status", "summary", "stop", "missing")} for x in r["replies"]]}
-    trace = ROOT / "traces" / f"market-week-{out['mode']}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.jsonl"
-    trace.parent.mkdir(exist_ok=True)
+    trace = ROOT / "traces" / "mock" / f"market-week-{out['mode']}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}.jsonl"
+    trace.parent.mkdir(parents=True, exist_ok=True)
     trace.write_text("\n".join(json.dumps(s, default=str) for s in r["steps"]) + "\n")
     out["trace"] = str(trace.relative_to(ROOT))
     result = ROOT / "experiments" / "E013-market-week" / f"result-{out['mode']}.json"

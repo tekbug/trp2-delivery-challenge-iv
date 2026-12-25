@@ -136,5 +136,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/market-week-scripted-20261225T154143Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261225T154143Z.jsonl"
 }

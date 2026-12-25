@@ -317,6 +317,6 @@
   }
  },
  "complete": true,
- "trace": "traces/E003-full-20261224T192025Z.jsonl",
+ "trace": "traces/mock/E003-full-20261224T192025Z.jsonl",
  "regraded_from_trace": true
 }

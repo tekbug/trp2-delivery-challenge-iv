@@ -35,7 +35,7 @@ whether it worked (D28). Credit comes only from changes of state, never from one
 | Part B on the mock | $0.90 (`SERVING_RESERVE_USD=1.00` while building, so building can never touch the run's money) |
 | Slack | $0.19 |
 
-Serving estimate: the 18-event mock week cost $0.007459 (`traces/mock-week-confirm-20261225.json`), so $0.80 covers about 100 mock
+Serving estimate: the 18-event mock week cost $0.007459 (`traces/mock/mock-week-confirm-20261225.json`), so $0.80 covers about 100 mock
 weeks of traffic. The real market's size is unknown; that is the margin [5].
 
 ## 2. Part A: before the graded run (opens Fri 25 Dec 06:00 UTC, 09:00 EAT)

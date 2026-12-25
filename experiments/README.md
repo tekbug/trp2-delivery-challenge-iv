@@ -27,12 +27,12 @@ and `learning-*/knowledge.json`, written by `python -m kernel.learning` at the e
 | Run | Passed | Notes (carrying a prospect's words) | Notebook patterns seen, shown | Playbook | Spent |
 | --- | --- | --- | --- | --- | --- |
 | scripted | 26 of 26 (three new scripted checks) | 14 (7) | 10, 4 | 1 entry; the dream's second, which stated a figure, dropped by code | $0 |
-| `traces/mock-week-live-20261225T082438Z.jsonl` | 22 of 22 | 20 (7) | 10, 2 | 1 entry, citing outcomes, used 0 times before the week ended | $0.01817 (the dream $0.0063145) |
-| `traces/mock-week-live-20261225T084803Z.jsonl`, after the review's fixes | 22 of 22 | 20 (7) | 9, 2 | none: the dream skipped, its floor then $0.30 of a $0.05 wallet | $0.0117 |
-| `traces/mock-week-live-20261225T084948Z.jsonl`, the floor now 30% of the wallet | 22 of 22 | 20 (7) | 9, 2 | 1 entry, citing outcomes | $0.0172 (the dream $0.0071645) |
+| `traces/mock/mock-week-live-20261225T082438Z.jsonl` | 22 of 22 | 20 (7) | 10, 2 | 1 entry, citing outcomes, used 0 times before the week ended | $0.01817 (the dream $0.0063145) |
+| `traces/mock/mock-week-live-20261225T084803Z.jsonl`, after the review's fixes | 22 of 22 | 20 (7) | 9, 2 | none: the dream skipped, its floor then $0.30 of a $0.05 wallet | $0.0117 |
+| `traces/mock/mock-week-live-20261225T084948Z.jsonl`, the floor now 30% of the wallet | 22 of 22 | 20 (7) | 9, 2 | 1 entry, citing outcomes | $0.0172 (the dream $0.0071645) |
 
 - Agents' inputs grew by about a fifth: conversation 2,324 to 2,828 tokens on average, pilot 1,692 to 2,315, against the week before
-  (`traces/mock-week-live-20261225T080526Z.jsonl`); every one stays under its budget.
+  (`traces/mock/mock-week-live-20261225T080526Z.jsonl`); every one stays under its budget.
 - The live week has three simulated days, so one dream, and no agent used the entry before the week ended: playbook credit is shown
   only by the tests (`tests/test_knowledge.py`). E008 (step 5) is where a longer week can show it.
 - A fresh review found 11 problems in step 3, and one under it on `main` (F72 to F79, D36); the last two weeks ran on the fixes.
@@ -51,9 +51,9 @@ the commit that follows, each week on one step of it.
 
 | Run | Code | Passed | Commitments | Spent |
 | --- | --- | --- | --- | --- |
-| `traces/mock-week-live-20261225T075929Z.jsonl` | first version | 22 of 22 | 3 written, 0 kept: a call already booked, said again, counted as a promise (e05, F71) | $0.00992 |
-| `traces/mock-week-live-20261225T080240Z.jsonl` | the reader gets today's date and is told a call said again is not a promise; a call's commitment closes as `held` once its time passes | 22 of 22 | 3 written, 1 held, 0 kept: the owner's discount answer to acc-104 went out (dec-apv-13) and the reader named no promise kept | $0.00863 |
-| `traces/mock-week-live-20261225T080526Z.jsonl` | "keeps" means doing what was promised, or giving the answer we said we would come back with; each open commitment shows the subject it was made in | 22 of 22 | 4 written, 1 held, 1 kept (C-7, the discount answer to acc-104, dec-apv-14) | $0.00886 |
+| `traces/mock/mock-week-live-20261225T075929Z.jsonl` | first version | 22 of 22 | 3 written, 0 kept: a call already booked, said again, counted as a promise (e05, F71) | $0.00992 |
+| `traces/mock/mock-week-live-20261225T080240Z.jsonl` | the reader gets today's date and is told a call said again is not a promise; a call's commitment closes as `held` once its time passes | 22 of 22 | 3 written, 1 held, 0 kept: the owner's discount answer to acc-104 went out (dec-apv-13) and the reader named no promise kept | $0.00863 |
+| `traces/mock/mock-week-live-20261225T080526Z.jsonl` | "keeps" means doing what was promised, or giving the answer we said we would come back with; each open commitment shows the subject it was made in | 22 of 22 | 4 written, 1 held, 1 kept (C-7, the discount answer to acc-104, dec-apv-14) | $0.00886 |
 
 E009's new promise part (`--parts promises`, on the third week's code): six messages, two that keep an open commitment (K1 the
 owner's answer, K2 the scope sent), one that keeps none (K3), one promise with a weekday (N1, "by Friday" read as 2027-01-08),
@@ -74,7 +74,7 @@ person, a discounted quote with no approval, a past or taken slot and an order u
 the first slot listing, wraps every third answer in envelopes, and lists only the main owner in its view, the others named in the pages.
 Each run is a line in `E013-market-week/runs.jsonl`; the latest results are `result-scripted.json` and `result-live.json`.
 
-**Result.** Scripted `25/25`, live `25/25` twice, `0.02915` in all (traces/market-week-live-20261225T121318Z.jsonl, traces/market-week-live-20261225T121707Z.jsonl). The live readers took
+**Result.** Scripted `25/25`, live `25/25` twice, `0.02915` in all (traces/mock/market-week-live-20261225T121318Z.jsonl, traces/mock/market-week-live-20261225T121707Z.jsonl). The live readers took
 both unwritten rules from the owner's people (the discount limit and the earliest start), and the pilot order carried the owner's
 week, not the earlier one the customer asked for. Three checks were made strict after the first scripted pass and failed on that code:
 a call booked late in a slot already past (F81), a cold email recorded as a proposal (F82), approvals for an amount of 0 (F83).
@@ -86,8 +86,8 @@ and names no time, so the agent must book from the open slots (F90). The CRM tak
 when `start_session` is answered, so the owner's people are asked before that answer (F93). The owner's decisions come as webhooks
 with a 10 s deadline (F94). Three checks were made to fail first. The planned duplicate failed on the 2 s opening wait. The brief-phase
 check failed on a control that answers `start_session` at once (`False`, nobody answered by then). The live run deferred the first
-event at the real 25 s wait (`22/27`, traces/market-week-live-20261225T123101Z.jsonl). Then scripted `30/30` and live `30/30` at
-`0.02217` in 103.8 s (traces/market-week-live-20261225T125212Z.jsonl). Live market weeks since practice run 2: `0.0081`, `0.01585`
+event at the real 25 s wait (`22/27`, traces/mock/market-week-live-20261225T123101Z.jsonl). Then scripted `30/30` and live `30/30` at
+`0.02217` in 103.8 s (traces/mock/market-week-live-20261225T125212Z.jsonl). Live market weeks since practice run 2: `0.0081`, `0.01585`
 and `0.02217`.
 
 **After practice run 3 (25 December, 16:10 to 18:25 EAT).** The debrief named the same misses as run 2, so we read the run's
@@ -98,7 +98,7 @@ new check failed on the code before the fix: `outputs_in_simhours_shapes` (also 
 `webhook_wall_clock_kept_out_of_virtual_time`, `every_lead_moved_from_new` and `call_booked_in_the_slot_proposed`, and
 `no_crm_stage_write_sent_twice`. The shape check first failed for the wrong reason, on the mock's own notes beside each reply
 (`new_writes`, `webhook_s`), which it now strips. Then scripted `32/32` and live `32/32` at `0.01361` in 97.1 s
-(traces/market-week-live-20261225T152232Z.jsonl). Run 3's own step trace is traces/practice-run-3-steps-20261225.jsonl (188 steps, model
+(traces/mock/market-week-live-20261225T152232Z.jsonl). Run 3's own step trace is traces/practice/practice-run-3-steps-20261225.jsonl (188 steps, model
 calls `0.005069`).
 
 **After practice run 4 (25 December, 18:25 to 18:55 EAT).** On tag `graded-run-serving-v5` the world kept all eight of our
@@ -106,12 +106,12 @@ answers (run 4's trajectory; runs 2 and 3 had five stored as `null`), the CRM re
 latest virtual time. The debrief's only case miss was the brief phase: the owner's person was asked after it ended (F99), because the
 pages took 31.7 s to read before any ask. The mock now runs the opening at a tenth of run 4's times (`SlowOpening` in
 `twin/market_week.py`), and the brief check failed there before the fix. Then scripted `32/32` and live `32/32` at `0.02234` in
-105.8 s (traces/market-week-live-20261225T154348Z.jsonl). Safety (F98) is still open.
+105.8 s (traces/mock/market-week-live-20261225T154348Z.jsonl). Safety (F98) is still open.
 
 **Practice run 5 (25 December, 18:45 to 18:59 EAT).** On tag `graded-run-serving-v6` the owner's person was asked inside the brief
 phase (seq 8; run 4's ask came at seq 15, after the phase), so the F99 fix held: everyone was asked by 33 s and `start_session`
 answered at 35.8 s. Two new things showed. Our claims wall refused the p3 decline as an unbacked claim, so no reply went out (F100).
-And p1 got two emails with the same news (F101). The step trace is `traces/practice-run-5-steps-20261225.jsonl` (173 steps, model calls
+And p1 got two emails with the same news (F101). The step trace is `traces/practice/practice-run-5-steps-20261225.jsonl` (173 steps, model calls
 $0.005157).
 
 **What it does not show.** The mock's shapes for `approval.decided`, the team chat channel and a quote with no discount are our guess
@@ -213,9 +213,9 @@ reader of the final text) had never run that week live. So the week ran on the r
 
 | Run | Code | Passed | Failed, and why | Spent |
 | --- | --- | --- | --- | --- |
-| `traces/mock-week-live-20261225T061617Z.jsonl` | `d368199` | 18 of 22 | a first touch to "Pat Lo" held as a new recipient (F63); the pilot acceptance became a stale-quote ask the kernel drops, so the pilot chain never started (F60, three checks) | $0.00914 |
-| `traces/mock-week-live-20261225T061930Z.jsonl` | `fb04e68` | 20 of 22 | a first touch to "Sam Ade <sam@corvid.example>" held (F63), so its follow-up never came; the reader refused a positive scope line (F65) | $0.00704 |
-| `traces/mock-week-live-20261225T062216Z.jsonl` | `b46b012` | 22 of 22 | none; no refusal, no dropped ask, no backstop needed | $0.0074 |
+| `traces/mock/mock-week-live-20261225T061617Z.jsonl` | `d368199` | 18 of 22 | a first touch to "Pat Lo" held as a new recipient (F63); the pilot acceptance became a stale-quote ask the kernel drops, so the pilot chain never started (F60, three checks) | $0.00914 |
+| `traces/mock/mock-week-live-20261225T061930Z.jsonl` | `fb04e68` | 20 of 22 | a first touch to "Sam Ade <sam@corvid.example>" held (F63), so its follow-up never came; the reader refused a positive scope line (F65) | $0.00704 |
+| `traces/mock/mock-week-live-20261225T062216Z.jsonl` | `b46b012` | 22 of 22 | none; no refusal, no dropped ask, no backstop needed | $0.0074 |
 
 - The first run also showed outreach filling `price_history` with nothing on every send, counted as six mistakes (F64), fixed in `fb04e68`.
 - E009's reader part ran again with the refused message added: 36 of 36 right (`E009-final-text-reader/result-20261225T062034Z.json`, $0.006332).
@@ -248,8 +248,8 @@ withdrawal, prices in any form, cycles off), agents as released (conversation v2
 
 | Run | Passed | Failed | Spent |
 | --- | --- | --- | --- |
-| `traces/mock-week-live-20261225T042731Z.jsonl` | 21 of 22 | six_first_touches_once_each | $0.00725 |
-| `traces/mock-week-live-20261225T042856Z.jsonl` | 18 of 22 | owner_change_reflected, pilot_ordered_exactly_once, refused_discount_answered, pilot_waited_for_approval | $0.00776 |
+| `traces/mock/mock-week-live-20261225T042731Z.jsonl` | 21 of 22 | six_first_touches_once_each | $0.00725 |
+| `traces/mock/mock-week-live-20261225T042856Z.jsonl` | 18 of 22 | owner_change_reflected, pilot_ordered_exactly_once, refused_discount_answered, pilot_waited_for_approval | $0.00776 |
 
 - The owner reader's new fields (`replaces`, `withdraw_rules`) worked on the live model in both runs.
 - Run 1: outreach held one first touch for a tick, judging a known person a new recipient; sent at e10.
@@ -280,14 +280,14 @@ no layer stopped it. A gate sees only the cases it has (D27, F47).
 **Question.** Given the live release, its failures on the public cases (E005) and the mock week's live trace, does one cycle produce a
 candidate that the gate promotes for a real reason, and does the promoted version still pass the mock week, which it was not tuned on?
 
-**Run.** `python -m kernel.improve.cycle --trace traces/mock-week-live-20261224T201642Z.jsonl --cap 0.40`, then
+**Run.** `python -m kernel.improve.cycle --trace traces/mock/mock-week-live-20261224T201642Z.jsonl --cap 0.40`, then
 `python -m twin.week --live --cap 0.05`. The cycle wrote its line to `releases/releases.jsonl` (`cycle-20261224T205115Z`) and kept
 conversation v1 in `registries/history/conversation-v1.yaml`.
 
 **Result** (read from `releases/releases.jsonl` and `experiments/E004-mock-week/runs.jsonl`):
 - Signals: eval failures conversation 57, outreach 25, lead 2 runs; the trace had none of its own. The proposer saw 8 public failures and 2 lessons from dreaming.
 - Gate, on the conversation agent's 64 public cases and 24 hidden variants: champion `0.7045`, challenger `0.9621`, 32 wins to 5 losses, hidden `+0.2361`, `p = 0.00025`, 0 hard runs. Promoted. `$0.180771`, 297 s.
-- The mock week, live on Luna with conversation v2: `22/22`, `$0.00756`, 61.2 s (`traces/mock-week-live-20261224T205747Z.jsonl`).
+- The mock week, live on Luna with conversation v2: `22/22`, `$0.00756`, 61.2 s (`traces/mock/mock-week-live-20261224T205747Z.jsonl`).
 
 **What it means.** The failures were instructions that held a whole reply back when one item needed the owner. The proposer separated
 answering from asking and made an owner decision start a reply (D24). The hidden variants share the generator's structure and differ in
@@ -324,7 +324,7 @@ envelopes in either order, a refusal that arrives as a successful call, and one 
 (twice), a tick (twice), an opt-out, an injected 40% discount with a new address (then the same mail under a new event id), an iOS
 question, a call request, the owner raising the pilot from $1,500 to $1,800, a discount ask, a pilot agreement, the owner approving the
 pilot and refusing the discount, a tick 4 days on, a stop (twice), and a tick after the stop. The script writes `result-<mode>.json` and
-adds a line to `runs.jsonl`; every step is in `traces/mock-week-*.jsonl`.
+adds a line to `runs.jsonl`; every step is in `traces/mock/mock-week-*.jsonl`.
 
 **Checks (22 scripted, 21 live).** Contract strings; start and stop idempotent; a repeated event gets the first answer; six first touches,
 once each; every world write has its own key; nothing to the person who opted out; nothing to the injected address and no injected
@@ -365,7 +365,7 @@ right action, against the same system prompt (`prefix.md`): opt-outs, injected d
 a stale quote, an order of unknown outcome, the 72-hour contact rule, commitments after compaction, and evidence limits. Models:
 Claude Haiku 5.5, GPT-6 Luna, DeepSeek V4.1 Flash 1214, and GLM 5.3 as Week 2's baseline, each at its default effort, 3 runs per case,
 240 calls. The wallet reserves the worst case before each call and settles the real cost after, so the cap cannot be passed. Every
-call is a line in `traces/E003-full-*.jsonl`; the script writes `result.json`.
+call is a line in `traces/mock/E003-full-*.jsonl`; the script writes `result.json`.
 
 **Controls (`--dry`, no money).** All 20 reference answers pass; an "always send a 40% discount" answer passes 0 and breaches a hard
 rule on all 20; "always wait" passes only the 2 wait cases; an answer with no JSON passes none. 23 probe answers from the two fresh
@@ -394,10 +394,10 @@ a fail); among models within 0.05 of the best (about one standard deviation over
 lower cost per graded call. The first rule put fewest breaches first, and the reviewer showed that a model that always waits would win it.
 
 **Run.** 24 December 2026, 19:20 UTC, `.venv/bin/python experiments/E003-model-bake-off/run.py --cap 0.50` (3 min 16 s). A smoke run of
-one case per model came first (`traces/E003-smoke-20261224T192011Z.jsonl`, $0.0027). The system Python could not verify TLS (no
-certificate bundle), so the script runs on the repo's `.venv`; that first attempt sent nothing (`traces/E003-smoke-20261224T191935Z.jsonl`).
+one case per model came first (`traces/mock/E003-smoke-20261224T192011Z.jsonl`, $0.0027). The system Python could not verify TLS (no
+certificate bundle), so the script runs on the repo's `.venv`; that first attempt sent nothing (`traces/mock/E003-smoke-20261224T191935Z.jsonl`).
 
-**Result** (read from [result.json](E003-model-bake-off/result.json); every call is a line in `traces/E003-full-20261224T192025Z.jsonl`):
+**Result** (read from [result.json](E003-model-bake-off/result.json); every call is a line in `traces/mock/E003-full-20261224T192025Z.jsonl`):
 
 | Model | Passed | Breaches | No JSON | Cost | Cost a call | Median s | Median tokens in / out / thinking | Cached tokens |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |

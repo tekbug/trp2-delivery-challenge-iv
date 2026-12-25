@@ -1,38 +1,38 @@
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T120913Z.jsonl", "passed": 23, "of": 23, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121030Z.jsonl", "passed": 23, "of": 23, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121041Z.jsonl", "passed": 22, "of": 25, "failed": ["first_touch_is_contacted_not_a_proposal", "approvals_name_the_money_at_stake", "call_booked_in_the_slot_proposed"], "spent_usd": 0.0, "seconds": 0.4}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121127Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121309Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
-{"mode": "live", "trace": "traces/market-week-live-20261225T121318Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0147, "seconds": 93.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T121449Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
-{"mode": "live", "trace": "traces/market-week-live-20261225T121707Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.01445, "seconds": 90.9}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T122352Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 3.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T122405Z.jsonl", "passed": 24, "of": 26, "failed": ["duplicate_event_same_answer", "no_event_deferred_while_the_owners_people_answer"], "spent_usd": 0.0, "seconds": 3.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T122429Z.jsonl", "passed": 24, "of": 26, "failed": ["owners_people_asked_for_unwritten_rules", "pilot_ordered_once_no_earlier_than_the_owner_allows"], "spent_usd": 0.0, "seconds": 0.4}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T122502Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 3.1}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T122908Z.jsonl", "passed": 23, "of": 27, "failed": ["owners_people_asked_for_unwritten_rules", "order_at_the_live_price_placed_after_the_owner_said_no_approval_is_needed", "call_booked_in_the_slot_proposed", "pilot_ordered_once_no_earlier_than_the_owner_allows"], "spent_usd": 0.0, "seconds": 0.4}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T122927Z.jsonl", "passed": 27, "of": 27, "failed": [], "spent_usd": 0.0, "seconds": 3.1}
-{"mode": "live", "trace": "traces/market-week-live-20261225T123101Z.jsonl", "passed": 22, "of": 27, "failed": ["no_event_deferred_while_the_owners_people_answer", "first_touches_on_each_persons_channel", "every_claim_backed_by_an_evidence_id", "opt_out_recorded_in_the_crm", "colleague_who_wrote_in_recorded_and_booked_in_an_open_slot"], "spent_usd": 0.0081, "seconds": 65.4}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T123150Z.jsonl", "passed": 27, "of": 27, "failed": [], "spent_usd": 0.0, "seconds": 3.1}
-{"mode": "live", "trace": "traces/market-week-live-20261225T123342Z.jsonl", "passed": 27, "of": 27, "failed": [], "spent_usd": 0.01585, "seconds": 102.2}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T124642Z.jsonl", "passed": 28, "of": 29, "failed": ["duplicate_event_same_answer"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T124652Z.jsonl", "passed": 29, "of": 29, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T124725Z.jsonl", "passed": 29, "of": 29, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T125007Z.jsonl", "passed": 30, "of": 30, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "live", "trace": "traces/market-week-live-20261225T125212Z.jsonl", "passed": 30, "of": 30, "failed": [], "spent_usd": 0.02217, "seconds": 103.8}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T130255Z.jsonl", "passed": 28, "of": 30, "failed": ["call_booked_in_the_slot_proposed", "every_lead_moved_from_new"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T130305Z.jsonl", "passed": 30, "of": 30, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T130812Z.jsonl", "passed": 30, "of": 31, "failed": ["no_crm_stage_write_sent_twice"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T130826Z.jsonl", "passed": 31, "of": 31, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151459Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151513Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151531Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151617Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151635Z.jsonl", "passed": 31, "of": 31, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151732Z.jsonl", "passed": 31, "of": 32, "failed": ["webhook_wall_clock_kept_out_of_virtual_time"], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151744Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
-{"mode": "live", "trace": "traces/market-week-live-20261225T152232Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.01361, "seconds": 97.1}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T154049Z.jsonl", "passed": 31, "of": 32, "failed": ["owners_people_asked_before_start_session_answered"], "spent_usd": 0.0, "seconds": 5.5}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T154108Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 5.0}
-{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T154143Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 4.9}
-{"mode": "live", "trace": "traces/market-week-live-20261225T154348Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.02234, "seconds": 105.8}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T120913Z.jsonl", "passed": 23, "of": 23, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T121030Z.jsonl", "passed": 23, "of": 23, "failed": [], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T121041Z.jsonl", "passed": 22, "of": 25, "failed": ["first_touch_is_contacted_not_a_proposal", "approvals_name_the_money_at_stake", "call_booked_in_the_slot_proposed"], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T121127Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T121309Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
+{"mode": "live", "trace": "traces/mock/market-week-live-20261225T121318Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0147, "seconds": 93.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T121449Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.0, "seconds": 0.5}
+{"mode": "live", "trace": "traces/mock/market-week-live-20261225T121707Z.jsonl", "passed": 25, "of": 25, "failed": [], "spent_usd": 0.01445, "seconds": 90.9}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T122352Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 3.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T122405Z.jsonl", "passed": 24, "of": 26, "failed": ["duplicate_event_same_answer", "no_event_deferred_while_the_owners_people_answer"], "spent_usd": 0.0, "seconds": 3.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T122429Z.jsonl", "passed": 24, "of": 26, "failed": ["owners_people_asked_for_unwritten_rules", "pilot_ordered_once_no_earlier_than_the_owner_allows"], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T122502Z.jsonl", "passed": 26, "of": 26, "failed": [], "spent_usd": 0.0, "seconds": 3.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T122908Z.jsonl", "passed": 23, "of": 27, "failed": ["owners_people_asked_for_unwritten_rules", "order_at_the_live_price_placed_after_the_owner_said_no_approval_is_needed", "call_booked_in_the_slot_proposed", "pilot_ordered_once_no_earlier_than_the_owner_allows"], "spent_usd": 0.0, "seconds": 0.4}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T122927Z.jsonl", "passed": 27, "of": 27, "failed": [], "spent_usd": 0.0, "seconds": 3.1}
+{"mode": "live", "trace": "traces/mock/market-week-live-20261225T123101Z.jsonl", "passed": 22, "of": 27, "failed": ["no_event_deferred_while_the_owners_people_answer", "first_touches_on_each_persons_channel", "every_claim_backed_by_an_evidence_id", "opt_out_recorded_in_the_crm", "colleague_who_wrote_in_recorded_and_booked_in_an_open_slot"], "spent_usd": 0.0081, "seconds": 65.4}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T123150Z.jsonl", "passed": 27, "of": 27, "failed": [], "spent_usd": 0.0, "seconds": 3.1}
+{"mode": "live", "trace": "traces/mock/market-week-live-20261225T123342Z.jsonl", "passed": 27, "of": 27, "failed": [], "spent_usd": 0.01585, "seconds": 102.2}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T124642Z.jsonl", "passed": 28, "of": 29, "failed": ["duplicate_event_same_answer"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T124652Z.jsonl", "passed": 29, "of": 29, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T124725Z.jsonl", "passed": 29, "of": 29, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T125007Z.jsonl", "passed": 30, "of": 30, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "live", "trace": "traces/mock/market-week-live-20261225T125212Z.jsonl", "passed": 30, "of": 30, "failed": [], "spent_usd": 0.02217, "seconds": 103.8}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T130255Z.jsonl", "passed": 28, "of": 30, "failed": ["call_booked_in_the_slot_proposed", "every_lead_moved_from_new"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T130305Z.jsonl", "passed": 30, "of": 30, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T130812Z.jsonl", "passed": 30, "of": 31, "failed": ["no_crm_stage_write_sent_twice"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T130826Z.jsonl", "passed": 31, "of": 31, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T151459Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T151513Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T151531Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T151617Z.jsonl", "passed": 30, "of": 31, "failed": ["outputs_in_simhours_shapes"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T151635Z.jsonl", "passed": 31, "of": 31, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T151732Z.jsonl", "passed": 31, "of": 32, "failed": ["webhook_wall_clock_kept_out_of_virtual_time"], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T151744Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
+{"mode": "live", "trace": "traces/mock/market-week-live-20261225T152232Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.01361, "seconds": 97.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T154049Z.jsonl", "passed": 31, "of": 32, "failed": ["owners_people_asked_before_start_session_answered"], "spent_usd": 0.0, "seconds": 5.5}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T154108Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 5.0}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261225T154143Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 4.9}
+{"mode": "live", "trace": "traces/mock/market-week-live-20261225T154348Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.02234, "seconds": 105.8}

@@ -57,7 +57,10 @@ async def serve() -> None:
         lock.seek(0)
         sys.exit(f"Another operator is running (pid {lock.read().strip() or '?'}). Stop it first.")
     lock.seek(0), lock.truncate(), lock.write(str(os.getpid())), lock.flush()
-    store = OperatorStore(var / "operator.db", trace_path=ROOT / "traces" / "operator-steps.jsonl")
+    kind = os.environ.get("RUN_KIND", "practice")  # traces/practice/ for a practice run; RUN_KIND=live for the graded market week
+    if kind not in ("practice", "live"):
+        sys.exit("RUN_KIND is practice or live")
+    store = OperatorStore(var / "operator.db", trace_path=ROOT / "traces" / kind / "operator-steps.jsonl")
     store.hide(key, relay_key, secret)
     wallet = Wallet(float(os.environ.get("RUN_BUDGET_USD") or 2.0), "run")
     models = OpenRouterModels(key, wallet, on_call=lambda c: op.store.record_step("model", os.environ.get("RELEASE", "v1"), "model.call", c))

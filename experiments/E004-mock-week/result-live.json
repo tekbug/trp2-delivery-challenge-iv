@@ -118,7 +118,7 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock-week-live-20261225T084948Z.jsonl",
+  "trace": "traces/mock/mock-week-live-20261225T084948Z.jsonl",
   "learning": {
     "rows": 11,
     "outcomes_credited": 10,
