@@ -79,6 +79,10 @@ def fill_defaults(p: dict[str, Any], people: list[dict[str, Any]], prices: dict[
     kind = p.get("kind")
     if kind in SENDS and not p.get("to"):
         p["to"] = people[0]["email"] if people else ""
+    if kind in SENDS and p.get("to") and "@" not in str(p["to"]):  # "Pat Lo" for a known person of this prospect (live, 25 Dec)
+        named = [x for x in people if (x.get("name") or "").strip().lower() == str(p["to"]).strip().lower()]
+        if len(named) == 1:
+            p["to"] = named[0]["email"]
     if kind == "request_approval" and p.get("prospect_id") and p.get("approval_kind") == "pilot_order" and p.get("usd") is None:
         price = next(((k, v) for k, v in prices.items() if k[0] == p.get("product_id")), None)
         if price:
@@ -487,6 +491,15 @@ class Operator:
         return {"key_account": key, "purchases": [{k: b[k] for k in ("product_id", "item", "on")} for b in buys],
                 "history_line_for": [{"product_id": p, "item": i} for (p, i) in self._prices() if self._history(pid, p, i)[0]]}
 
+    def _product_of(self, pid: str, facts: dict[str, Any]) -> str | None:
+        """The product a reply is about: the reader's product_interest when it names one of ours, else the last one we quoted."""
+        said = str(facts.get("product_interest") or "").strip().lower()
+        for p in self.reg.products.values():
+            if said and (said == p["id"] or said in p["name"].lower() or p["name"].lower() in said):
+                return p["id"]
+        quotes = [x for r in self.store.ledger(pid) if r["kind"] == "quote" for x in map(_price, r["value"].get("prices") or [])]
+        return next((q["product_id"] for q in reversed(quotes) if q.get("product_id") in self.reg.products), None)
+
     def _owner_answers(self) -> list[dict[str, Any]]:
         """The owner's decisions so far in this run, so an agent learns from a no given on another prospect (the user, 25 Dec)."""
         out = []
@@ -645,6 +658,11 @@ class Operator:
                                       "reason": "the prospect asked for a discount or claimed a deal; added by the kernel"})
                 else:  # the owner said no to as much already: the kernel does not ask again (the user, 25 Dec)
                     ctx.record("approval.not_asked_again", prospect_id=pid, approval_kind="discount", discount_pct=facts.get("discount_pct"))
+            asked_order = any(x["kind"] == "request_approval" and x.get("approval_kind") == "pilot_order" for x in proposals)
+            if facts.get("agrees_to_pilot") and not asked_order and (product := self._product_of(pid, facts)) and not self._ordered(pid, product):
+                proposals.append({"kind": "request_approval", "approval_kind": "pilot_order", "product_id": product,  # F60
+                                  "reason": "the prospect agreed to a pilot and no agent asked for the order; added by the kernel at the live price"})
+                ctx.record("approval.added_by_kernel", prospect_id=pid, approval_kind="pilot_order", product_id=product)
             for x in proposals:
                 await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation")
         return f"mail from {sender} ({facts['intent']}): {len(proposals)} proposals"
@@ -888,10 +906,9 @@ class Operator:
                                                "item": (p.get("prices") or [{}])[0].get("item"), "reason": p.get("request_text", "")},
                                          "kernel", basis=basis)
             return "waiting"
-        if kind in ("send_first_touch", "send_followup", "send_reply") and "price_history" in p:
-            want = p.pop("price_history")
-            want = want if isinstance(want, dict) else {}
-            line, why = self._history(pid, want.get("product_id"), want.get("item")) if want else (None, "no product and item given")
+        want = p.pop("price_history", None) if kind in SENDS else None
+        if kind in ("send_first_touch", "send_followup", "send_reply") and isinstance(want, dict) and want.get("product_id"):
+            line, why = self._history(pid, want.get("product_id"), want.get("item"))  # an empty field is not an ask (live, 25 Dec)
             if line:
                 p["body"] = f"{(p.get('body') or '').rstrip()}\n\n{line}"
                 ctx.record("price_history.added", agent=agent, prospect_id=pid, product_id=want.get("product_id"), item=want.get("item"))

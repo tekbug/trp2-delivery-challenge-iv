@@ -343,3 +343,43 @@ def test_a_send_the_reader_refuses_is_not_sent_and_without_a_reader_the_code_che
     assert "pat@brightwater.example" not in to and "kit@halyard.example" in to       # refused by the reader; sent when it is down
     names = [r["step"] for r in op.store.db.execute("select step from steps order by id")]
     assert "policy.claims_refused" in names and "claims_reader.unavailable" in names
+
+
+def test_a_name_for_a_known_person_is_their_address_and_a_pilot_yes_is_asked_for_when_no_agent_asks():
+    import json
+    from kernel.models import ScriptedModels
+    from kernel.operator import Operator, fill_defaults
+    from kernel.state import OperatorStore
+    from twin.market import MockMarket
+    from twin.week import BRIEF, mail
+    people = [{"name": "Pat Lo", "email": "pat@brightwater.example"}]
+    assert fill_defaults({"kind": "send_first_touch", "to": "pat lo"}, people, {})["to"] == "pat@brightwater.example"
+    assert fill_defaults({"kind": "send_first_touch", "to": "Sam Ade"}, people, {})["to"] == "Sam Ade"   # still held for the owner
+
+    def script(purpose, system, user):
+        if purpose != "agent:conversation":
+            return answer(purpose, system, user)
+        c = json.loads(user)  # the live F60 answer: the agent asks about the old quote itself, and fills price_history with nothing
+        return {"proposals": [{"kind": "request_approval", "approval_kind": "stale_quote", "reason": "old quote"},
+                              {"kind": "send_reply", "to": c["latest_message_facts"]["from"], "subject": "Re: pilot", "claims": [],
+                               "body": "Thanks, we are checking with the owner.", "prices": [], "price_history": None}]}
+
+    market = MockMarket()
+
+    async def go(work):
+        op = Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(script),
+                      world_factory=lambda url, token: market, root=work)
+        await op.start_session({"run_id": "r1", "brief": BRIEF, "goal": {"text": "x", "measure": "y"}, "virtual_now": "2027-01-04T08:00:00Z",
+                                "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}})
+        await asyncio.wait_for(op.ready.wait(), 10)
+        await op.deliver({"event_id": "m1", "kind": "mail.received", "virtual_now": "2027-01-05T11:00:00Z",
+                          "payload": mail("dana@larch.example", "Fine, let's go ahead with the pilot for our billing API.", message_id="m-1")})
+        for t in list(op._tasks):
+            t.cancel()
+        return op
+
+    op = asyncio.run(go(Path(tempfile.mkdtemp())))
+    asks = [a for a in market.approvals if a["category"] == "pilot_order"]
+    assert len(asks) == 1 and float(asks[0]["details"]["usd"]) == 1500                 # at the live price, asked once
+    names = [r["step"] for r in op.store.db.execute("select step from steps order by id")]
+    assert "approval.added_by_kernel" in names and "price_history.not_added" not in names
