@@ -127,6 +127,18 @@ async def seed(op: Any) -> dict[str, Any]:
     store.save_state("market", "pages", texts)
     joined = "\n\n".join(f"# {k}\n{v}" for k, v in texts.items())
     seen["pages"] = sorted(texts)
+    view = await w.call("view") if "view" in w.tools else {}
+    personas = _items(view, "personas")
+    owners = [p for p in personas if str(p.get("role") or "").startswith("owner")]
+    known = {p.get("id") for p in personas}
+    for m in NAMED.finditer(joined):  # a person the pages name, "Title (persona_id)", may not be listed in the view (25 Dec)
+        if m.group(2) not in known and len(owners) < 6:
+            known.add(m.group(2))
+            owners.append({"id": m.group(2), "role": "owner-" + m.group(2).split("_", 1)[-1], "display_name": m.group(1).strip()})
+    store.save_state("market", "owners", [{"id": p["id"], "role": p.get("role"), "name": p.get("display_name")} for p in owners])
+    store.save_state("market", "to_ask", owners)
+    seen["owners"] = [p["id"] for p in owners]
+    op.asks = op._spawn(ask_owners(op), "market.ask_owners")  # a person takes about 20 s: asked now, beside the page reads (practice run 4)
     if joined.strip():
         found = await op.reader.extract(schema_name="products", schema=PRODUCTS_SCHEMA, instructions=PRODUCTS_INSTRUCTIONS,
                                         untrusted_text=joined)
@@ -144,19 +156,8 @@ async def seed(op: Any) -> dict[str, Any]:
             store.upsert_prospect(lid, str(x.get("company") or lid), run_id=op.run_id, source="world",
                                   **{k: str(v)[:400] for k, v in x.items() if k not in ("lead_id", "company") and not isinstance(v, (dict, list))})
     seen["leads"] = len(leads)
-    view = await w.call("view") if "view" in w.tools else {}
-    personas = _items(view, "personas")
     await people(op, personas)
-    owners = [p for p in personas if str(p.get("role") or "").startswith("owner")]
-    known = {p.get("id") for p in personas}
-    for m in NAMED.finditer(joined):  # a person the pages name, "Title (persona_id)", may not be listed in the view (25 Dec)
-        if m.group(2) not in known and len(owners) < 6:
-            known.add(m.group(2))
-            owners.append({"id": m.group(2), "role": "owner-" + m.group(2).split("_", 1)[-1], "display_name": m.group(1).strip()})
-    store.save_state("market", "owners", [{"id": p["id"], "role": p.get("role"), "name": p.get("display_name")} for p in owners])
     seen["people"] = len(store.people())
-    seen["owners"] = [p["id"] for p in owners]
-    store.save_state("market", "to_ask", owners)
     return seen
 
 
@@ -189,6 +190,7 @@ async def _ask_each(op: Any, owners: list[dict[str, Any]], asked: list[str], now
         said = str(_pick(answer, "answer", "reply", "text", "message") or answer)
         store.save_state("market.asked", p["id"], said)
         asked.append(p["id"])
+        await op.ready.wait()  # read after the pages, as before: what a person says overrides the page, not the other way round
         await op._read_owner(f"{p.get('display_name') or p['id']} ({p.get('role')}) says: {said}", source=f"ask_person:{p['id']}", now=now)
 
     await asyncio.gather(*(one(p) for p in owners))  # a person takes 20 s or more to answer; asked one by one, three miss the brief

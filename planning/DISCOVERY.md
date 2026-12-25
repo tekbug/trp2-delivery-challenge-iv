@@ -3,6 +3,13 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D42 ★ A pass by one second is not a margin.** Practice run 3 got the owner's person's answer inside the brief phase, so we
+counted that fix as holding. Run 4, on the same code, missed it: the pages took 31.7 s to read instead of 20.5 s, and the answer
+came after our 45 s wait. The world logged the ask in the next phase (F99). Once every answer was kept (D40), this was the only case
+left wrong in run 4.
+*So:* for a timing, read the margin, not the pass. Our mock now runs the opening at a tenth of the real times, so a slow page read
+shows up there first.
+
 **D41 The world keeps two clocks.** A driver's event names virtual time, and the run moves days in seconds. A webhook from the same
 world carries a wall-clock stamp: practice run 3's approval decision said 2026-12-25T13:03Z while the run stood at 2026-12-25T09:00.
 We stored that stamp as p1's last contact time (F96). Week 2's mock had the same trap, a wall-clock time beside a virtual one.

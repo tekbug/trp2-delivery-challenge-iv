@@ -276,6 +276,7 @@ class Operator:
         self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}  # nothing learned carries to a new run
         self.market, self.world_products, self._held_bookings = False, None, {}
         self.asked = asyncio.Event()  # set once the owner's people have answered (or could not)
+        self.asks: asyncio.Task | None = None  # the seed starts them as soon as it knows the people
         self.runtime = ProductRuntime(handler=self._handle, store=self.store, world=None, version=self.release, reader=self.reader,
                                       retry=RetryPolicy(give_up_after_s=30.0, wait_for_item_s=10.0), product_id=NAME)
         self._raw_world = self.world_factory(world["mcp_url"], world["operator_token"])
@@ -312,7 +313,8 @@ class Operator:
             except Exception as e:  # noqa: BLE001 - traced; the run goes on with what was read
                 self.store.record_step("bootstrap", self.release, "market.seed_failed", {"error": f"{type(e).__name__}: {str(e)[:300]}"})
             self.ready.set()
-            self._spawn(market.ask_owners(self), "market.ask_owners")  # slow people, after the session has opened
+            if self.asks is None:  # the seed failed before it knew whom to ask
+                self.asks = self._spawn(market.ask_owners(self), "market.ask_owners")
             return
         if self.store.owner_live() is None:
             await self._read_owner(run.get("brief") or "", source="brief", now=run.get("started_virtual") or "")

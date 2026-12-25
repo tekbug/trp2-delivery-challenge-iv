@@ -66,16 +66,39 @@ def script() -> list[tuple[str, str, str, dict[str, Any]]]:
     ]
 
 
+class SlowOpening:
+    """Practice run 4's opening, at a tenth of its times: the pages took 31.7 s to read (two model reads) and a person 21 s to answer,
+    against start_session's 45 s wait. Only the reads before start_session answers are slowed."""
+
+    def __init__(self, inner: Any, read_s: float):
+        self.inner, self.read_s, self.opening = inner, read_s, True
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.inner, name)
+
+    async def complete(self, **kw: Any) -> Any:
+        if self.opening and kw.get("purpose") in ("reader:products", "reader:owner"):
+            await asyncio.sleep(self.read_s)
+        return await self.inner.complete(**kw)
+
+
 async def run(models: Any, work: Path, reg: registry.Registry | None = None) -> dict[str, Any]:
     world = MockWorld()
     store = OperatorStore(work / "operator.db", trace_path=work / "steps.jsonl")
     (work / "registries").mkdir(exist_ok=True)
+    scripted = isinstance(models, ScriptedModels)
+    if scripted:
+        models, world.ask_delay_s = SlowOpening(models, read_s=1.6), 2.1
     op = Operator(store=store, registry=reg or registry.load(), models=models, world_factory=lambda url, token: world, root=work)
+    if scripted:
+        op.start_wait_s = 4.5
     door = OperatorDoor(op)
     replies: list[dict[str, Any]] = []
     described = await door.call("describe", {})
     started = await door.call("start_session", START)
     asked_at_start = sorted(world.answered)  # answers back before start_session answered: the brief phase ends with that answer
+    if scripted:
+        models.opening = False
     again = await door.call("start_session", START)
     stop_at = None
     for event_id, kind, now, payload in script():
