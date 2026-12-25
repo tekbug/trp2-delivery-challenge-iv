@@ -32,10 +32,18 @@ def at(now: str, hours: float) -> str:
 
 
 def main() -> None:
-    read_env(ROOT / ".env")
+    import argparse
+    import os
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--versions", default="v1,v2", help="conversation versions to measure, from registries/history or the live one")
+    a = ap.parse_args()
+    read_env(Path(os.environ.get("OPERATOR_HOME") or ROOT) / ".env")  # a worktree reads the serving checkout's keys, never a copy
     reg = registry.load()
-    v1 = yaml.safe_load((ROOT / "registries/history/conversation-v1.yaml").read_text())
-    v2 = reg.agents["conversation"]
+    live = reg.agents["conversation"]
+    versions = {}
+    for v in a.versions.split(","):
+        f = ROOT / "registries" / "history" / f"conversation-{v}.yaml"
+        versions[v] = live if v == f"v{live['version']}" else yaml.safe_load(f.read_text())
     base = [c for c in evals.load_cases() if c["family"] == "refused_decision"]
     situations = {"they_wrote_last": base, "we_wrote_last": []}
     for c in base:
@@ -46,7 +54,7 @@ def main() -> None:
     wallet = Wallet(0.05, "E007")
     models = OpenRouterModels(openrouter_key(), wallet)
     out = {"k": K, "cases_per_situation": len(base), "cells": {}}
-    for version, agent in (("v1", v1), ("v2", v2)):
+    for version, agent in versions.items():
         for name, cases in situations.items():
             results = asyncio.run(evals.run_cases(models, reg, {**reg.agents, "conversation": agent}, cases, K))
             runs = [r for res in results for r in res["runs"]]
@@ -63,7 +71,8 @@ def main() -> None:
     followup = {**reply, "kind": "send_followup"}
     out["policy_on_a_followup_when_we_wrote_last"] = list(check(followup, view).reasons)
     out["cost_usd"] = round(wallet.spent, 6)
-    (Path(__file__).parent / "result.json").write_text(json.dumps(out, indent=1))
+    name = "result.json" if a.versions == "v1,v2" else f"result-{a.versions.replace(',', '-')}.json"  # the first record stays as it was
+    (Path(__file__).parent / name).write_text(json.dumps(out, indent=1))
     print(json.dumps(out, indent=1))
 
 

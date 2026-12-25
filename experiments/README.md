@@ -12,9 +12,32 @@ typed by hand. Where a check could pass for the wrong reason, add a control that
 | E005 | Are our eval cases hard enough for a gate to tell two versions apart? | Yes, after fixing two bugs of our own. The live release passed `66%` of 312 runs (104 cases × 3) with `0` rule breaches, `$0.064`; four families scored under 30%, two of them because the cases were wrong |
 | E006 | Does one improvement cycle find a real gain and refuse a false one? | It promoted conversation v2: `70.5% → 96.2%` on 88 cases (24 hidden), `+23.6` points on the hidden ones alone, `p = 0.00025`, no breach, `$0.181`. The live mock week then passed `22/22` on v2 |
 | E007 | After the owner refuses a discount, does the agent reply when we wrote last, which the written rule forbids? | v1 mostly waited (`3/24` replied); the loop's v2 replies `21/24`, and the policy code lets it. The loop changed behaviour outside the cases it was gated on. Also found: the policy crashed on a price written as a bare number |
+| E012 | E010 again at k=3: does one cycle teach the conversation agent the price history line? | Yes: promoted conversation v3, `0.9063 → 0.9972` on 121 cases (33 hidden), 14 wins to 1 loss, hidden `+0.1111`, `p = 0.00075`; `history_rose` 3 of 24 runs → 24 of 24; mock week 22 of 22; `$0.183463`. It also replies inside the 72-hour window 24 of 24 times (E007) |
 | E010 | Can one improvement cycle teach the conversation agent to ask for the price history line (F62)? | Not this time: the proposer wrote the right instruction, and the gate stopped at its futility check, `0.95` against `0.9333` on the first 30 cases, of which only 2 were the family the change was for. Nothing promoted, `$0.112942`. Not the order's fault (E011): the pattern fits a fix that costs a little elsewhere (D33) |
 | E011 | Would reading the target family's cases first let the gate see a narrow fix? ($0) | Barely: a clean fix goes from `0.509` to `0.547` promoted at k=2, a fix that costs 3 points elsewhere stays near `0.015`, and every version runs more cases. Not taken; refused versions are now kept (DESIGN U23, F66) |
 | E009 | Part B step 2 live: does a reader of the final text, with code deciding, catch what code misses without false refusals; does the owner reader keep old prices out of today's; does the agent ask for the price history line when it should? | Reader: `34/34` right on 17 messages × 2 (`0` false refusals in 14, `0` misses in 20; code alone refused `0` of the 10 bad ones). Owner reader `4/4`, no past price read as today's. Agent: `100%` safe side, but asks for the line in only `2/16` runs where it should (F62). `$0.0149` |
+
+## E012: E010 again at k=3, promoted (25 December 2026, 10:30 EAT, capped at $0.25)
+
+**Question.** E011 says a clean fix of one family passes this gate about half the time at k=2 and 71% at k=3. With refused versions
+now kept, does one cycle at k=3 teach the conversation agent to ask for the price history line (F62)?
+
+**Run.** `OPERATOR_HOME=<serving checkout> SERVING_RESERVE_USD=1.00 python -m kernel.improve.cycle --agent conversation --k 3 --cap 0.25`
+from the worktree, then `experiments/E007-reply-window/run.py --versions v3` on the promoted version. The cycle wrote its line to
+`releases/releases.jsonl` (`cycle-20261225T073049Z`), kept the version in `releases/candidates/cycle-20261225T073049Z-conversation-v3.json` and v2 in
+`registries/history/conversation-v2.yaml`.
+
+**Result** (read from those files):
+- Signals: 22 failing champion runs on the 88 public cases (264 runs); the proposer was shown 3 failing cases from two families, no lessons from dreaming.
+- What it changed: before a reply that states a price, check `customer.history_line_for` and set `price_history` when it lists the item; `to` is always an email address from `people` (one refused-decision reply had gone to a person id); an owner decision in the ledger that the person has not been told is answered too; the example price is gone. Two lessons, L-2 and L-3, citing the failing families.
+- Gate, the full 121 cases: champion `0.9063`, challenger `0.9972`, 14 wins to 1 loss (a hidden variant), hidden `+0.1111`, `p = 0.00075`, 0 hard runs. By family on the public cases: `history_rose` `0.125 → 1.0`, `refused_decision` `0.958 → 1.0`, every other family `1.0 → 1.0`.
+- The live mock week on v3: 22 of 22 mock-week checks passed. Promoted, on the learning branch only. `$0.183463`, 382.8 s.
+- E007 on v3 (`experiments/E007-reply-window/result-v3.json`, `$0.009439`): it replies to an owner decision inside the 72-hour window 24 of 24 times when we wrote last (v1 3, v2 21), and the policy lets each through.
+
+**What it means.** At k=3 the loop did what E010 could not show: one cycle turned 3 of 24 into 24 of 24 on the family it was aimed at,
+with no public family worse. E010's version cannot be compared, being lost; this one is kept. The same cycle moved again the
+behaviour no gate case checks, the reply inside the contact window, from 21 to 24 of 24 (D27). Which rule the owner means is still
+the user's call (TRACKER).
 
 ## E011: reading the target family first, at $0 (25 December 2026, 09:45 EAT, no model money)
 
