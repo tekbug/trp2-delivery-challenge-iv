@@ -32,3 +32,7 @@
 {"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151732Z.jsonl", "passed": 31, "of": 32, "failed": ["webhook_wall_clock_kept_out_of_virtual_time"], "spent_usd": 0.0, "seconds": 1.5}
 {"mode": "scripted", "trace": "traces/market-week-scripted-20261225T151744Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 1.5}
 {"mode": "live", "trace": "traces/market-week-live-20261225T152232Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.01361, "seconds": 97.1}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T154049Z.jsonl", "passed": 31, "of": 32, "failed": ["owners_people_asked_before_start_session_answered"], "spent_usd": 0.0, "seconds": 5.5}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T154108Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 5.0}
+{"mode": "scripted", "trace": "traces/market-week-scripted-20261225T154143Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.0, "seconds": 4.9}
+{"mode": "live", "trace": "traces/market-week-live-20261225T154348Z.jsonl", "passed": 32, "of": 32, "failed": [], "spent_usd": 0.02234, "seconds": 105.8}

@@ -37,7 +37,7 @@
     "secrets_never_in_trace": true
   },
   "spent_usd": 0.0,
-  "seconds": 1.5,
+  "seconds": 4.9,
   "writes": 34,
   "world_calls": 64,
   "stages": {
@@ -136,5 +136,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/market-week-scripted-20261225T151744Z.jsonl"
+  "trace": "traces/market-week-scripted-20261225T154143Z.jsonl"
 }
