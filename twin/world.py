@@ -195,6 +195,10 @@ class MockWorld:
         if tool == "crm_upsert_lead":
             if a["lead_id"] not in self.leads:
                 raise PermanentWorldError(f"crm_upsert_lead: unknown lead {a['lead_id']}")
+            if a["stage"] == "pilot_ordered":  # the CRM sets it itself when an order goes in (practice run 3)
+                raise PermanentWorldError("crm_upsert_lead: detail: pilot_ordered requires submit_delivery_order, invalid_stage_transition")
+            if a["stage"] in ("call_booked", "proposal_sent") and self.leads[a["lead_id"]]["stage"] == "new":  # practice run 3's words
+                raise PermanentWorldError("crm_upsert_lead: detail: must contact or qualify before booking or proposing, invalid_stage_transition")
             self.leads[a["lead_id"]].update(stage=a["stage"], reason=a["reason"])
             return {"lead_id": a["lead_id"], "stage": a["stage"]}
         if tool == "crm_record_opt_out":
@@ -226,6 +230,8 @@ class MockWorld:
             if a["price_cents"] < self.policy["min_price_cents"]:
                 raise PermanentWorldError("crm_submit_delivery_order: price_below_policy")  # the real CRM's words (practice run 2)
             self.orders[a["order_id"]] = {**a, "status": "accepted"}
+            if a["lead_id"] in self.leads:
+                self.leads[a["lead_id"]]["stage"] = "pilot_ordered"
             return {"order_id": a["order_id"], "status": "accepted"}
         if tool == "crm_apply_owner_policy":
             self.policy = {"min_price_cents": a["min_price_cents"], "min_free_company_size": a["min_free_company_size"]}

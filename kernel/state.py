@@ -116,6 +116,11 @@ class OperatorStore(ProductStore):
                         " (person_id) do update set name = excluded.name, role = excluded.role",
                         (person_id, prospect_id, name, email.lower(), role, canonical_json(data)))
 
+    def last_virtual_now(self) -> str:
+        """The latest virtual time a driver's event named; a webhook's own stamp is wall-clock time (practice run 3)."""
+        row = self.db.execute("select max(virtual_now) from deliveries where request_id not like 'webhook-%' and virtual_now != ''").fetchone()
+        return (row[0] if row else None) or ""
+
     def prospects(self) -> list[dict[str, Any]]:
         return [{**dict(r), "data": json.loads(r["data_json"])} for r in self.db.execute("select * from prospects order by prospect_id")]
 

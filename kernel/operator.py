@@ -43,7 +43,7 @@ LOCAL = frozenset({"record_fact", "record_forecast", "wait", "delegate", "record
 
 
 class MeteredModels:
-    """Adds each call's cost to the event it served, for deliver's `usage`."""
+    """Adds each call's cost to the event it served, for the delivery.usage step in our trace."""
 
     def __init__(self, inner: Models):
         self.inner, self.usage = inner, defaultdict(lambda: {"model_calls": 0, "cost_usd": 0.0})
@@ -197,6 +197,10 @@ class Operator:
             return {"event_id": event_id, "status": "ignored", "summary": "no event_id"}
         if self.runtime is None and not self._resume():
             return {"event_id": event_id, "status": "ignored", "summary": "no open session"}
+        if event_id.startswith("webhook-") and (seen := self.store.last_virtual_now()):  # its stamp is wall-clock time (F96)
+            if now != seen:
+                self.store.record_step(event_id, self.release, "delivery.clock", {"stamped": now, "used": seen})
+            now = seen
         token = _event.set(event_id)
         self.in_flight[event_id] = kind
         try:
@@ -207,10 +211,9 @@ class Operator:
         finally:
             self.in_flight.pop(event_id, None)
             _event.reset(token)
-        out = {"event_id": event_id, "status": reply.status, "summary": reply.summary[:2000]}
-        if u := self.models.usage.get(event_id):
-            out["usage"] = dict(u)
-        return out
+        if u := self.models.usage.get(event_id):  # kept in our trace: the world stores an answer with any other field as null (F95)
+            self.store.record_step(event_id, self.release, "delivery.usage", dict(u))
+        return {"event_id": event_id, "status": reply.status, "summary": reply.summary[:2000]}
 
     async def stop(self, args: dict[str, Any]) -> dict[str, Any]:
         stop_id, reason = str(args.get("stop_id") or "stop"), str(args.get("reason") or "")

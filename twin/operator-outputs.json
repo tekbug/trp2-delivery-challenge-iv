@@ -20,7 +20,9 @@
     "properties": {"accepted": {"type": "boolean"}, "message": {"type": "string"}}
   },
   "deliver": {
+    "$comment": "Practice run 3 (25 December 2026): each deliver answer that also carried our usage field was stored by the world as output null, and its case was graded wrong; the one answer without it was kept and graded right (F95).",
     "type": "object",
+    "additionalProperties": false,
     "required": ["event_id", "status"],
     "properties": {
       "event_id": {"type": "string"},

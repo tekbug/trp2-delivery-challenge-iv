@@ -3,6 +3,21 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D41 The world keeps two clocks.** A driver's event names virtual time, and the run moves days in seconds. A webhook from the same
+world carries a wall-clock stamp: practice run 3's approval decision said 2026-12-25T13:03Z while the run stood at 2026-12-25T09:00.
+We stored that stamp as p1's last contact time (F96). Week 2's mock had the same trap, a wall-clock time beside a virtual one.
+*So:* take time only from the source that owns it. A webhook now uses the latest virtual time an event named.
+
+**D40 ★ One extra field threw away five answers.** After practice run 2 we could not explain why p2's opt-out and p3's decline were
+graded wrong: both looked right in our trace. Practice run 3 kept them the same, and they were wrong again. The run's trajectory
+showed why. The world stored five of our six deliver answers as `output: null`. Each of them carried a `usage` field with our model
+cost. The sixth, the tick, had used no model, so it had no `usage`; it was kept, and it was the one delivery case graded right. Run 2's
+record matches: its tick did use a model, carried `usage`, was stored as null and graded wrong, while its `deferred` answer, without
+the field, was kept. We had checked our answers against the contract on 24 December, before any model had run, so the field never
+appeared in the check (F95).
+*So:* an answer the world cannot read counts as no answer, and it fails quietly: the call was "ok". Hold every answer to the exact
+schema in the mock, with no field beyond it, and look at what the world recorded, not what we sent.
+
 **D39 ★ The resend was the test.** Practice run 2's first mail came while we were still opening the session, so we answered
 "deferred". Then the same event came again, and we handled it. We wrote down that the world re-sends what we defer (F86). The
 debrief named the two deliveries as two cases: the mail, and its planned duplicate. So we failed both. The mail never got an answer,

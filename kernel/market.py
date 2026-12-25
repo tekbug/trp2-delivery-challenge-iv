@@ -325,6 +325,8 @@ async def record(ctx: Any, op: Any, tool: str, action_key: str, **args: Any) -> 
         return await ctx.act(action_key, tool, **args)
     except Exception as e:  # noqa: BLE001
         ctx.record("market.record_failed", tool=tool, error=f"{type(e).__name__}: {str(e)[:200]}")
+        if "invalid_stage_transition" in str(e):  # the CRM's own stage rules: the same write would be refused again (practice run 3)
+            ctx.save_state("crm.refused", action_key, str(e)[:200])
         if PRICE_MOVED.search(str(e)):  # practice run 2: the quote was refused a day before owner.changed named the new price (F91)
             ctx.record("market.price_moved", tool=tool, lead_id=args.get("lead_id"), price_cents=args.get("price_cents"))
         return None
@@ -338,6 +340,16 @@ async def sync_stages(ctx: Any, op: Any) -> None:
             crm = "proposal_sent"
         if not crm or (done := ctx.load_state("crm.stage", x["prospect_id"])) is not None and done.value == crm:
             continue
+        if crm == "pilot_ordered":  # the CRM sets it when the order goes in, and refuses it from us (practice run 3)
+            ctx.save_state("crm.stage", x["prospect_id"], crm)
+            continue
+        if ctx.load_state("crm.refused", key("stage", x["prospect_id"], crm)) is not None:
+            continue
+        if crm in ("call_booked", "proposal_sent") and done is None:  # the CRM refuses new -> booked or proposed (practice run 3)
+            step = "qualified" if x.get("last_inbound_at") else "contacted"
+            if await record(ctx, op, "crm_upsert_lead", key("stage", x["prospect_id"], step), lead_id=x["prospect_id"], stage=step,
+                            reason=REASON.get(step, step)) is not None:
+                ctx.save_state("crm.stage", x["prospect_id"], step)
         reason = op.store.recall("work", x["prospect_id"]).get("stage_reason") or REASON.get(crm, crm)
         if await record(ctx, op, "crm_upsert_lead", key("stage", x["prospect_id"], crm), lead_id=x["prospect_id"], stage=crm,
                         reason=str(reason)[:2000]) is not None:

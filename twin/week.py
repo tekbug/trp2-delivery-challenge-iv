@@ -101,6 +101,7 @@ async def run(models: Any, work: Path, improver: Any = None, reg: registry.Regis
 
 
 SHAPES = json.loads((Path(__file__).parent / "operator-outputs.json").read_text())
+MOCK_NOTES = {"new_writes", "webhook_s"}  # what the market mock writes beside each reply; the operator never sends them
 
 
 async def confirm(models: Any, agents: dict[str, dict[str, Any]], root: Path | None = None) -> tuple[bool, str]:
@@ -120,7 +121,7 @@ def outputs_in_shape(r: dict[str, Any]) -> list[str]:
         if "stop" in x:
             answers += [("stop", x["stop"]), ("stop", x["stop_again"])]
         elif "missing" not in x:
-            answers.append(("deliver", x))
+            answers.append(("deliver", {k: v for k, v in x.items() if k not in MOCK_NOTES}))
     return [f"{tool}: {e.message}" for tool, answer in answers
             for e in jsonschema.Draft202012Validator(SHAPES[tool]).iter_errors(answer)]
 
