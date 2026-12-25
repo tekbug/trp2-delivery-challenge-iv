@@ -140,6 +140,7 @@ class Operator:
         self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
         self.dream_per_day, self.dream_floor = dream_per_day, dream_floor  # no dream once less than this share of the wallet is left
         self.market, self.world_products, self._held_bookings = False, None, {}  # the market world's own tools (kernel/market.py)
+        self.asked, self.open_wait_s, self._owner_lock = asyncio.Event(), 25.0, asyncio.Lock()  # how long an event waits for the session to open; one owner read at a time
         self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}
         self._start_lock = asyncio.Lock()
 
@@ -266,6 +267,7 @@ class Operator:
         self.ready = asyncio.Event()
         self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}  # nothing learned carries to a new run
         self.market, self.world_products, self._held_bookings = False, None, {}
+        self.asked = asyncio.Event()  # set once the owner's people have answered (or could not)
         self.runtime = ProductRuntime(handler=self._handle, store=self.store, world=None, version=self.release, reader=self.reader,
                                       retry=RetryPolicy(give_up_after_s=30.0, wait_for_item_s=10.0), product_id=NAME)
         self._raw_world = self.world_factory(world["mcp_url"], world["operator_token"])
@@ -302,6 +304,7 @@ class Operator:
             except Exception as e:  # noqa: BLE001 - traced; the run goes on with what was read
                 self.store.record_step("bootstrap", self.release, "market.seed_failed", {"error": f"{type(e).__name__}: {str(e)[:300]}"})
             self.ready.set()
+            self._spawn(market.ask_owners(self), "market.ask_owners")  # slow people, after the session has opened
             return
         if self.store.owner_live() is None:
             await self._read_owner(run.get("brief") or "", source="brief", now=run.get("started_virtual") or "")
@@ -350,6 +353,10 @@ class Operator:
         return prices
 
     async def _read_owner(self, text: str, *, source: str, now: str) -> dict[str, Any]:
+        async with self._owner_lock:  # two reads at once would each write over the other's rules
+            return await self._read_owner_now(text, source=source, now=now)
+
+    async def _read_owner_now(self, text: str, *, source: str, now: str) -> dict[str, Any]:
         if not text.strip():
             return {}
         live = self._live()
@@ -423,7 +430,7 @@ class Operator:
         if self._stopped():
             return Reply("ignored", "stopped by the owner: no work after a stop")
         try:
-            await asyncio.wait_for(self.ready.wait(), timeout=25)
+            await asyncio.wait_for(self.ready.wait(), timeout=self.open_wait_s)
         except asyncio.TimeoutError:
             raise TransientWorldError("the session is still opening (world tools not read yet)")
         work = {"tick": self._on_tick, "mail.received": self._on_mail, "approval.decided": self._on_approval,
@@ -1104,6 +1111,11 @@ class Operator:
                 if p.get("reason"):
                     self.store.remember("work", pid, "stage_reason", str(p["reason"])[:2000], source=ctx.request_id)
             return "done"
+        if self.market and kind == "pilot_order" and not self.asked.is_set():  # no start date before the owner's people answer
+            try:
+                await asyncio.wait_for(self.asked.wait(), timeout=120)
+            except asyncio.TimeoutError:
+                ctx.record("market.ordered_before_answers")
         if self.market and kind == "book_call":
             got = await market.slot(ctx, self, p.get("start"))
             if got is None:

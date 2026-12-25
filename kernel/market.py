@@ -155,8 +155,29 @@ async def seed(op: Any) -> dict[str, Any]:
     store.save_state("market", "owners", [{"id": p["id"], "role": p.get("role"), "name": p.get("display_name")} for p in owners])
     seen["people"] = len(store.people())
     seen["owners"] = [p["id"] for p in owners]
-    for p in owners:  # the owner's people know rules the brief leaves out (the brief); asked once a run
-        if "ask_person" not in w.tools or store.load_state("market.asked", p["id"]) is not None:
+    store.save_state("market", "to_ask", owners)
+    return seen
+
+
+async def ask_owners(op: Any) -> list[str]:
+    """The owner's people know rules the brief leaves out; each is asked once a run, after the session has opened, since a simulated
+    person can take longer than an event may wait (practice run 2, 25 Dec)."""
+    w, store = op.adapter, op.store
+    now = (store.run(op.run_id) or {}).get("started_virtual") or ""
+    owners = store.load_state("market", "to_ask").value if store.load_state("market", "to_ask") else []
+    asked: list[str] = []
+    try:
+        await _ask_each(op, owners, asked, now)
+    finally:
+        op.asked.set()
+    store.record_step("bootstrap", op.release, "market.asked", {"asked": asked, "of": [p["id"] for p in owners]})
+    return asked
+
+
+async def _ask_each(op: Any, owners: list[dict[str, Any]], asked: list[str], now: str) -> None:
+    w, store = op.adapter, op.store
+    for p in owners:
+        if "ask_person" not in w.tools or store.load_state("market.asked", p["id"]) is not None or op._stopped():
             continue
         try:
             answer = await w.call("ask_person", persona_id=p["id"], question=HIDDEN_RULES_QUESTION)
@@ -165,9 +186,8 @@ async def seed(op: Any) -> dict[str, Any]:
             continue
         said = str(_pick(answer, "answer", "reply", "text", "message") or answer)
         store.save_state("market.asked", p["id"], said)
+        asked.append(p["id"])
         await op._read_owner(f"{p.get('display_name') or p['id']} ({p.get('role')}) says: {said}", source=f"ask_person:{p['id']}", now=now)
-    seen["asked"] = [p["id"] for p in owners]
-    return seen
 
 
 def _pick(d: Any, *names: str) -> Any:

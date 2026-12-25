@@ -68,12 +68,12 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None) -> 
     store = OperatorStore(work / "operator.db", trace_path=work / "steps.jsonl")
     (work / "registries").mkdir(exist_ok=True)
     op = Operator(store=store, registry=reg or registry.load(), models=models, world_factory=lambda url, token: world, root=work)
+    op.open_wait_s = 2.0  # the world sends its first event while we are still reading it; our wait is shorter than three slow asks
     door = OperatorDoor(op)
     replies: list[dict[str, Any]] = []
     described = await door.call("describe", {})
     started = await door.call("start_session", START)
     again = await door.call("start_session", START)
-    await asyncio.wait_for(op.ready.wait(), 60)
     stop_at = None
     for event_id, kind, now, payload in script():
         world.now = now
@@ -113,6 +113,7 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
         "outputs_in_simhours_shapes": outputs_in_shape(r) == [],
         "start_accepted_and_idempotent": r["started"].get("accepted") is True and r["start_again"] == r["started"],
         "duplicate_event_same_answer": len(first) == 2 and first[0] == first[1],
+        "no_event_deferred_while_the_owners_people_answer": not any(x.get("status") == "deferred" for x in r["replies"]),
         "offer_read_from_the_policy_pages": set(r["reg"].products) == {"delivery-harness", "repo-audit-service"}
                                             and evidence == {"ev-hidden-checks", "ev-exactly-once", "ev-audit-report"},
         "owners_people_asked_for_unwritten_rules": {"owner_delivery", "owner_controller"} <= asked,

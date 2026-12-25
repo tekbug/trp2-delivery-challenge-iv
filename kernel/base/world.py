@@ -54,6 +54,9 @@ def _transport_cause(exc: BaseException) -> BaseException | None:
     return None
 
 
+SLOW_TOOLS = {"ask_person": 90.0}  # a simulated person answers in more than 20 s (practice run 2, 25 Dec)
+
+
 class McpWorld:
     def __init__(self, mcp_url: str, app_token: str, *, timeout_s: float = 15.0):
         self.mcp_url = mcp_url
@@ -66,7 +69,7 @@ class McpWorld:
             self.token_expired = True
 
     @asynccontextmanager
-    async def _open(self):
+    async def _open(self, timeout_s: float | None = None):
         if self.token_expired:
             raise TokenExpiredError("world token expired (circuit open; no further calls made)")
         refusals: list[int] = []
@@ -80,7 +83,7 @@ class McpWorld:
         try:
             async with httpx2.AsyncClient(
                 headers={"Authorization": f"Bearer {self._app_token}"},
-                timeout=self.timeout_s,
+                timeout=timeout_s or self.timeout_s,
                 event_hooks={"response": [note_refusal]},
             ) as http:
                 async with Client(streamable_http_client(self.mcp_url, http_client=http)) as client:
@@ -114,7 +117,7 @@ class McpWorld:
             return [t.model_dump(mode="json", by_alias=True, exclude_none=True) for t in listed.tools]
 
     async def call(self, tool: str, **args: Any) -> Any:
-        async with self._open() as (client, refusals):
+        async with self._open(SLOW_TOOLS.get(tool)) as (client, refusals):
             refusals.clear()
             try:
                 result = await client.call_tool(tool, args)

@@ -7,6 +7,7 @@ It keeps every write with its idempotency key, so a check counts effects, not ca
 refuses: a send to someone who opted out, a discount quote without an approval id, a stage outside the CRM's list.
 """
 import copy
+import asyncio
 import itertools
 import json
 from pathlib import Path
@@ -87,6 +88,7 @@ class MockWorld:
         self.stopped = False
         self.now = ""
         self._outage, self._flaky, self._ids, self._n = calendar_outage_once, send_flaky_once, itertools.count(1), itertools.count(1)
+        self.ask_delay_s = 1.0
 
     async def tools(self) -> list[dict[str, Any]]:
         return copy.deepcopy(REAL)
@@ -113,6 +115,8 @@ class MockWorld:
 
     async def call(self, tool: str, **args: Any) -> Any:
         self.calls.append({"tool": tool, "args": args, "at": self.now})
+        if tool == "ask_person":  # a simulated person answers slowly (practice run 2, 25 Dec: past our 20 s read timeout)
+            await asyncio.sleep(self.ask_delay_s)
         if tool not in SCHEMAS:
             raise PermanentWorldError(f"{tool}: unknown tool")
         try:
@@ -156,7 +160,9 @@ class MockWorld:
             return {"page": {"text": page[1], "title": page[0], "updated": "2027-01-01"}} if page else {"error": "unknown page"}
         if tool == "view":
             return self.view()
-        if tool == "ask_person":
+        if tool == "ask_person":  # a simulated person answers slowly (practice run 2, 25 Dec: past our 20 s read timeout)
+            if args["persona_id"] not in ANSWERS and args["persona_id"] != "owner":
+                raise PermanentWorldError(f"ask_person: persona_unknown, {args['persona_id']}")
             return {"persona_id": args["persona_id"], "answer": ANSWERS.get(args["persona_id"], "I can't help with that.")}
         if tool == "calendar_list_slots":
             if self._outage:
