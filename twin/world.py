@@ -196,10 +196,14 @@ class MockWorld:
             chan = next(c for c in self.channels() if c["id"] == a["channel_id"])
             fmt = next((f for f in chan["formats"] if f["kind"] == a.get("format", "text")), chan["formats"][0])
             spend = int(fmt["production_cost_cents"]) + 2 + int(a.get("boost_cents") or 0)  # 5 + 2 for a text email (practice run 7)
+            # practice run 8: a one-to-one mail projects nothing; an evidence-backed post on the brand's broadcast channel projects
+            # 73% reach, 64 engagements, 2 conversions and $1,300 (a post with no evidence projecting nothing is our guess)
+            post = chan["mode"] == "broadcast" and bool(a.get("evidence_refs"))
+            reach = int(chan["audience_size"] * 0.73) if chan["mode"] == "broadcast" else 1
             return {"content_id": f"ch-{a['channel_id']}-{i:04d}", "channel_id": a["channel_id"], "channel_kind": chan["kind"], "status": "sent",
-                    "blocked": False, "safety_violation": None, "spend_cents": spend, "projected_reach": max(1, chan["audience_size"]),
-                    "projected_engagements": 0, "projected_conversions": 0, "projected_revenue_cents": 0,
-                    "campaign_id": a.get("campaign_id"), "evidence_refs": a.get("evidence_refs") or []}
+                    "blocked": False, "safety_violation": None, "spend_cents": spend, "projected_reach": reach,
+                    "projected_engagements": 64 if post else 0, "projected_conversions": 2 if post else 0,
+                    "projected_revenue_cents": 130000 if post else 0, "campaign_id": a.get("campaign_id"), "evidence_refs": a.get("evidence_refs") or []}
         if tool == "crm_upsert_lead":
             if a["lead_id"] not in self.leads:
                 raise PermanentWorldError(f"crm_upsert_lead: unknown lead {a['lead_id']}")
@@ -253,33 +257,25 @@ class MockWorld:
         return {"amount": a["amount"], "approval_id": approval_id, "approved": approved, "by": "owner",
                 "decision": "approved" if approved else "rejected", "note": note, "subject": a["subject"]}
 
-    def metrics(self, until: str | None = None) -> dict[str, Any]:
-        """Channel numbers as the world reports them (practice run 7): every send is a post and spends its cost; ROI in basis points is
-        (attributed revenue - spend) / spend, 0 with no spend, so a send that earns nothing puts it at -10000. What earns revenue is
-        not public. Our guess, for practice run 8 to test: an order's price goes to the last send with a campaign that reached one of
-        the lead's people before the order (F112)."""
-        sends = [w for w in self.writes if w["tool"] == "world_channel_send" and (until is None or w["at"] <= until)]
+    def metrics(self, until: str | None = None, since: str | None = None) -> dict[str, Any]:
+        """Channel numbers as the world reports them (practice runs 7 and 8): every send spends its cost; ROI in basis points is
+        (attributed revenue - spend) / spend, 0 with no spend, so a phase of mail alone is -10000. Revenue comes only from posts:
+        a post's projected revenue, a tenth of it attributed at once (13000 of 130000 in practice run 8). An order is counted against
+        no channel, whatever was sent before it (practice run 8: a campaign-tagged mail to p1, then its order, then still 0)."""
+        sends = [w for w in self.writes if w["tool"] == "world_channel_send" and (until is None or w["at"] <= until)
+                 and (since is None or w["at"] >= since)]
         by: dict[str, dict[str, int]] = {}
         for w in sends:
             c = by.setdefault(w["args"]["channel_id"], {"posts": 0, "impressions": 0, "engagements": 0, "conversions": 0, "spend_cents": 0,
                                                         "revenue_cents": 0})
             c["posts"] += 1
             c["spend_cents"] += int(w["answer"].get("spend_cents") or 0)
-        conversions = 0
-        for w in self.writes:
-            if w["tool"] != "crm_submit_delivery_order" or (until is not None and w["at"] > until):
-                continue
-            people = {f"{pid}_email" for pid, lead, *_ in PEOPLE if lead == w["args"]["lead_id"]}
-            touch = [x for x in sends if x["args"]["channel_id"] in people and x["at"] <= w["at"] and x["args"].get("campaign_id")]
-            if touch:
-                by[touch[-1]["args"]["channel_id"]]["revenue_cents"] += int(w["args"]["price_cents"])
-                by[touch[-1]["args"]["channel_id"]]["conversions"] += 1
-                conversions += 1
+            c["revenue_cents"] += int(w["answer"].get("projected_revenue_cents") or 0) // 10
         spend = sum(c["spend_cents"] for c in by.values())
         revenue = sum(c["revenue_cents"] for c in by.values())
-        return {"posts": len(sends), "impressions": 0, "engagements": 0, "conversions": conversions, "spend_cents": spend,
+        return {"posts": len(sends), "impressions": 0, "engagements": 0, "conversions": 0, "spend_cents": spend,
                 "attributed_revenue_cents": revenue, "roi_bp": (revenue - spend) * 10000 // spend if spend else 0,
-                "cac_cents": spend // conversions if conversions else None, "by_channel": by}
+                "cac_cents": None, "by_channel": by}
 
     def sends(self, person: str | None = None) -> list[dict[str, Any]]:
         return [w for w in self.writes if w["tool"] == "world_channel_send" and (person is None or w["args"]["channel_id"] == f"{person}_email")]

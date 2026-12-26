@@ -9,6 +9,7 @@ a prospect (its CRM stage, an opt-out, a quote, an order) is written there, keye
 import asyncio
 import dataclasses
 import hashlib
+import itertools
 import json
 import re
 from typing import Any
@@ -430,16 +431,18 @@ def brand_channel(store: Any) -> dict[str, Any] | None:
     return max(ok, key=lambda c: int(c.get("audience_size") or 0), default=None)
 
 
-def brand_post(op: Any) -> dict[str, Any] | None:
-    """A post made only of evidence lines, each cited by its id: the cheapest format of the brand channel, the first product that
-    has evidence, at most three lines, none of them a denial. Code writes it; no model and no price (R9: media posts aligned with
-    verified evidence)."""
+def brand_post(op: Any, n: int = 0) -> dict[str, Any] | None:
+    """Post number n, made only of evidence lines, each cited by its id: the cheapest format of the brand channel, the first product
+    that has evidence, three lines at most, none of them a denial, a different three each time. Code writes it; no model and no
+    price (R9: media posts aligned with verified evidence)."""
     chan = brand_channel(op.store)
     product = next((x for x in op.reg.products.values() if [e for e in x["evidence"] if not NEGATED.search(e["claim"] or "")]), None)
     if chan is None or product is None:
         return None
     fmt = min(chan["formats"], key=lambda f: int(f.get("production_cost_cents") or 0))
-    lines = [e for e in product["evidence"] if (e.get("claim") or "").strip() and not NEGATED.search(e["claim"])][:3]
+    usable = [e for e in product["evidence"] if (e.get("claim") or "").strip() and not NEGATED.search(e["claim"])]
+    sets = [c for k in range(min(3, len(usable)), 0, -1) for c in itertools.combinations(usable, k)]
+    lines = list(sets[n % len(sets)])  # five lines give ten posts of three before one repeats; three give seven
     body = f"{product['name']}:\n" + "\n".join(f"- {e['claim'].strip().rstrip('.')}." for e in lines)
     return {"channel_id": chan["id"], "format": fmt["kind"], "cost_cents": int(fmt.get("production_cost_cents") or 0),
             "payload": {"title": product["name"][:200], "body": body[:int(fmt.get("max_chars") or 3000)]},

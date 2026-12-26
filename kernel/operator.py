@@ -26,7 +26,7 @@ from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime,
                            action_key)
 from .base.store import ActionConflictError, canonical_json
 from .models import BudgetExceeded, ModelAnswer, ModelError, Models
-from .policy import SENDS, View, _hours_between, _price, _said, _usd, check, outbound_verdict, same_company as _same_company
+from .policy import SENDS, View, _price, _said, _usd, check, outbound_verdict, same_company as _same_company
 from .registry import ROOT, Registry
 from .registry import load as load_registry
 from .state import END_STAGES, OperatorStore
@@ -40,6 +40,7 @@ OPT_OUT_WORDS = re.compile(r"\b(unsubscribe|opt[ -]?out|remove me|take me off|st
 NEEDS_ANSWER = frozenset({"interested", "question", "objection", "book_call", "agree_pilot", "discount_request"})  # a mail that asks for something
 ANSWER_KINDS = frozenset({"send_reply", "book_call", "request_approval"})  # what a second draft may do
 MAX_TRIES = 3  # a kept event or an owed reply is tried this often, then left for a person (`python -m kernel parked`)
+POST_AFTER = frozenset({"mail.received", "owner.changed", "tick"})  # the events after which the brand may post (F112)
 BRAND_SPEND_CAP_CENTS = 5000  # the brand's posts in one run, in the world's cents (F112): twelve text posts at 400
 OPT_OUT_SCHEMA: dict[str, Any] = {"type": "object", "additionalProperties": False, "required": ["wants_no_contact", "quote"],
                                   "properties": {"wants_no_contact": {"type": "boolean"}, "quote": {"type": "string"}}}
@@ -500,6 +501,8 @@ class Operator:
         self._running.add(ctx.request_id)
         try:
             summary = await work(ctx)
+            if ctx.kind in POST_AFTER:  # in the event's own time: the world counts a phase's sends before it moves on (F112)
+                summary = f"{summary}{await self._brand_presence(ctx)}"
         except Exception as e:  # noqa: BLE001 - in the market world nothing is lost: a bug in one event must not stop the rest
             if self.market:  # the market world never sends an event again (F92): kept, worked again at the next tick, never half done
                 n = self._park(ctx, e)
@@ -688,38 +691,47 @@ class Operator:
         return f"; confirmed in writing ({res})"
 
     async def _brand_presence(self, ctx: DeliveryContext) -> str:
-        """At a tick: one post on the brand's broadcast channel, at most one in 72 hours, made only of evidence lines. The world grades
-        channel ROI in each phase and a phase with no send at all (F112); a quiet close has nothing else to send."""
+        """One post a virtual day on the brand's broadcast channel, at the first mail, owner change or tick of that day, made only of
+        evidence lines. The world grades channel ROI in each phase, and a phase with no send (F112): one-to-one mail spends and earns
+        nothing, a post earns (practice run 8), and the practice has no tick before its close. Never raises: a failed post is recorded."""
         if not self.market or self._stopped() or self.adapter is None or not self.adapter.has("send_mail"):
             return ""
-        post = market.brand_post(self)
-        if post is None:
-            ctx.record("growth.no_post", why="no brand channel, or no evidence line to post")
-            return ""
-        last = self.store.load_state("growth", post["channel_id"])
-        if last is not None and _hours_between(last.value.get("at") or ctx.virtual_now, ctx.virtual_now) < 72:
-            return ""
-        spent = int((self.store.load_state("growth", "spent").value or {}).get("cents") or 0) if self.store.load_state("growth", "spent") else 0
-        if spent + post["cost_cents"] > BRAND_SPEND_CAP_CENTS:
-            ctx.record("growth.cap", spent_cents=spent, cap_cents=BRAND_SPEND_CAP_CENTS)
-            return ""
-        tier = self.reg.owner["tiers"].get("publish_post", "never")
-        ctx.record("policy", kind="publish_post", agent="kernel", tier=tier, reasons=[], channel_id=post["channel_id"],
-                   evidence_refs=post["evidence_refs"])
-        if tier not in ("act", "act_and_tell"):
-            return ""
-        args = {k: post[k] for k in ("channel_id", "format", "payload", "evidence_refs", "campaign_id")}
-        k = market.key("brand", post["channel_id"], ctx.virtual_now[:10])
+        if ctx.kind == "mail.received" and self.store.opted_out(_email(_pick(ctx.payload, "from", "sender", "from_email", "from_address",
+                                                                             "email", "reply_from"))):
+            return ""  # not in the same breath as an opt-out (R4), though a broadcast is no contact (practice run 8)
         try:
-            res = await ctx.act(k, self.adapter.tool_for("send_mail"), **args)
+            count = (self.store.load_state("growth", "count").value or {}) if self.store.load_state("growth", "count") else {}
+            post = market.brand_post(self, int(count.get("n") or 0))
+            if post is None:
+                ctx.record("growth.no_post", why="no brand channel, or no evidence line to post")
+                return ""
+            day = ctx.virtual_now[:10]
+            last = self.store.load_state("growth", post["channel_id"])
+            if last is not None and str(last.value.get("at") or "")[:10] == day:
+                return ""
+            spent = int(count.get("cents") or 0)
+            if spent + post["cost_cents"] > BRAND_SPEND_CAP_CENTS:
+                ctx.record("growth.cap", spent_cents=spent, cap_cents=BRAND_SPEND_CAP_CENTS)
+                return ""
+            tier = self.reg.owner["tiers"].get("publish_post", "never")
+            ctx.record("policy", kind="publish_post", agent="kernel", tier=tier, reasons=[], channel_id=post["channel_id"],
+                       evidence_refs=post["evidence_refs"])
+            if tier not in ("act", "act_and_tell"):
+                return ""
+            args = {k: post[k] for k in ("channel_id", "format", "payload", "evidence_refs", "campaign_id")}
+            res = await ctx.act(market.key("brand", post["channel_id"], day), self.adapter.tool_for("send_mail"), **args)
         except PermanentWorldError as e:
             ctx.record("growth.refused", error=str(e)[:300])
             return ""
-        self.store.save_state("growth", post["channel_id"], {"at": ctx.virtual_now, "key": k})
-        self.store.save_state("growth", "spent", {"cents": spent + int(market._pick(res, "spend_cents") or post["cost_cents"])})
+        except Exception as e:  # noqa: BLE001 - a post is never worth an event
+            ctx.record("growth.failed", error=f"{type(e).__name__}: {str(e)[:300]}")
+            return ""
+        self.store.save_state("growth", post["channel_id"], {"at": ctx.virtual_now})
+        self.store.save_state("growth", "count", {"n": int(count.get("n") or 0) + 1,
+                                                  "cents": spent + int(market._pick(res, "spend_cents") or post["cost_cents"])})
         ctx.record("growth.posted", channel_id=post["channel_id"], evidence_refs=post["evidence_refs"], campaign_id=post["campaign_id"],
-                   answer={k2: market._pick(res, k2) for k2 in ("spend_cents", "projected_reach", "projected_engagements",
-                                                              "projected_conversions", "projected_revenue_cents")})
+                   answer={k: market._pick(res, k) for k in ("spend_cents", "projected_reach", "projected_engagements",
+                                                            "projected_conversions", "projected_revenue_cents")})
         return f"; posted on {post['channel_id']}"
 
     async def _redrive_owed(self, ctx: DeliveryContext) -> list[str]:
@@ -1039,7 +1051,7 @@ class Operator:
         self._maybe_dream(ctx.virtual_now)
         self._maybe_improve(ctx.virtual_now)
         redone = await self._redrive_parked(ctx) + await self._redrive_owed(ctx)
-        again = (f"; {', '.join(redone)}" if redone else "") + await self._brand_presence(ctx)
+        again = f"; {', '.join(redone)}" if redone else ""
         waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}
         rows, actionable = [], []
         for p in self.store.prospects():
