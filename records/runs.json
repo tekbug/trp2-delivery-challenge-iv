@@ -1,0 +1,29 @@
+[
+ {
+  "label": "3",
+  "id": "01a2b327-0367-77a6-bf04-7e84c249f4dc",
+  "title": "graded run 3, the submitted sales week",
+  "submitted": true,
+  "trace": "traces/live/graded-run-3-steps-20261226.jsonl",
+  "debrief": "traces/live/graded-run-3-debrief.json",
+  "store": "runs/20261226T175344Z-7851653532ce.db",
+  "release": "graded-run-serving-v17, then v18 from virtual 30 Dec",
+  "by_hand": [
+   "Started the run from the Sim Hours tools at the user's word.",
+   "Stopped the serve mid-run and restarted it on v18, at the user's word, after we saw the start week read wrongly (F141); no order had been placed yet, and the held steps were restored."
+  ]
+ },
+ {
+  "label": "4",
+  "id": "01a2b37c-b057-7650-b8ea-eb322622c03a",
+  "title": "graded run 4, the second counted run",
+  "submitted": false,
+  "trace": "traces/live/graded-run-4-steps-20261226.jsonl",
+  "debrief": "traces/live/graded-run-4-debrief.json",
+  "store": "operator.db",
+  "release": "graded-run-serving-v20",
+  "by_hand": [
+   "Started the run from the Sim Hours tools at the user's word; nothing was changed while it ran."
+  ]
+ }
+]

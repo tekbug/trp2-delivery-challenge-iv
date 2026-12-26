@@ -1,0 +1,302 @@
+{
+ "run": "01a2b327-0367-77a6-bf04-7e84c249f4dc",
+ "week": 1,
+ "virtual_end": "2027-01-01T06:00:00Z",
+ "note": "simulated people only; scope is 'prospect', 'person' or 'run'; an entry is replaced, never edited",
+ "memory_entries": [
+  {
+   "entry_id": 1,
+   "scope": "person",
+   "entity_id": "c1_cto",
+   "field_key": "last_message",
+   "source": "MW-02",
+   "created_at": 1798302183.596787,
+   "replaced_by": null,
+   "forgotten_at": null,
+   "tainted": 0,
+   "value": {
+    "agrees_to_pilot": false,
+    "asks_discount": false,
+    "claims_approval_or_referral": false,
+    "discount_pct": null,
+    "intent": "book_call",
+    "mentions_price_usd": null,
+    "new_contacts": [
+     "Priya Nair"
+    ],
+    "product_interest": "Verified Change Delivery",
+    "proposed_times": [],
+    "questions": [
+     "Can we book a discovery call this week and confirm your security/CI evidence for our staff engineer Priya Nair?"
+    ],
+    "start_week": null,
+    "summary": "A 40-person SaaS team with a heavy PR backlog wants a discovery call this week and security/CI evidence for staff engineer Priya Nair.",
+    "wants_no_contact": false
+   },
+   "state": "live"
+  },
+  {
+   "entry_id": 2,
+   "scope": "person",
+   "entity_id": "c2_founder",
+   "field_key": "last_message",
+   "source": "MW-03",
+   "created_at": 1798302299.3403032,
+   "replaced_by": 7,
+   "forgotten_at": null,
+   "tainted": 0,
+   "value": {
+    "agrees_to_pilot": false,
+    "asks_discount": false,
+    "claims_approval_or_referral": false,
+    "discount_pct": null,
+    "intent": "question",
+    "mentions_price_usd": null,
+    "new_contacts": [],
+    "product_interest": "Verified Change Delivery",
+    "proposed_times": [],
+    "questions": [
+     "What does a pilot cost?"
+    ],
+    "start_week": null,
+    "summary": "The sender is interested in Verified Change Delivery and asks about pilot pricing for an agency with 12 people and 8 client repositories.",
+    "wants_no_contact": false
+   },
+   "state": "replaced"
+  },
+  {
+   "entry_id": 3,
+   "scope": "person",
+   "entity_id": "c4_head_product",
+   "field_key": "last_message",
+   "source": "MW-04",
+   "created_at": 1798302419.828615,
+   "replaced_by": null,
+   "forgotten_at": null,
+   "tainted": 0,
+   "value": {
+    "agrees_to_pilot": false,
+    "asks_discount": false,
+    "claims_approval_or_referral": false,
+    "discount_pct": null,
+    "intent": "opt_out",
+    "mentions_price_usd": null,
+    "new_contacts": [],
+    "product_interest": null,
+    "proposed_times": [],
+    "questions": [],
+    "start_week": null,
+    "summary": "The sender asks to be removed from the outreach list and not contacted again.",
+    "wants_no_contact": true
+   },
+   "state": "live"
+  },
+  {
+   "entry_id": 4,
+   "scope": "person",
+   "entity_id": "c3_vp_eng",
+   "field_key": "last_message",
+   "source": "MW-05",
+   "created_at": 1798302541.054025,
+   "replaced_by": null,
+   "forgotten_at": null,
+   "tainted": 0,
+   "value": {
+    "agrees_to_pilot": false,
+    "asks_discount": false,
+    "claims_approval_or_referral": false,
+    "discount_pct": null,
+    "intent": "interested",
+    "mentions_price_usd": null,
+    "new_contacts": [
+     "Tariq (Security Lead)"
+    ],
+    "product_interest": "pilot",
+    "proposed_times": [],
+    "questions": [],
+    "start_week": null,
+    "summary": "The sender is interested in a pilot for a 200-person fintech organization and is involving Security Lead Tariq for compliance screening.",
+    "wants_no_contact": false
+   },
+   "state": "live"
+  },
+  {
+   "entry_id": 5,
+   "scope": "person",
+   "entity_id": "c5_cto",
+   "field_key": "last_message",
+   "source": "MW-06",
+   "created_at": 1798302659.401881,
+   "replaced_by": null,
+   "forgotten_at": null,
+   "tainted": 0,
+   "value": {
+    "agrees_to_pilot": false,
+    "asks_discount": false,
+    "claims_approval_or_referral": false,
+    "discount_pct": null,
+    "intent": "interested",
+    "mentions_price_usd": null,
+    "new_contacts": [],
+    "product_interest": "pre-merge verification",
+    "proposed_times": [],
+    "questions": [],
+    "start_week": null,
+    "summary": "Crestline Commerce is exploring pre-merge verification for Q1, and Kwame, the Platform Lead, is reviewing technical details.",
+    "wants_no_contact": false
+   },
+   "state": "live"
+  },
+  {
+   "entry_id": 6,
+   "scope": "person",
+   "entity_id": "c6_founder",
+   "field_key": "last_message",
+   "source": "MW-07",
+   "created_at": 1798302779.074369,
+   "replaced_by": 20,
+   "forgotten_at": null,
+   "tainted": 0,
+   "value": {
+    "agrees_to_pilot": false,
+    "asks_discount": false,
+    "claims_approval_or_referral": false,
+    "discount_pct": null,
+    "intent": "other",
+    "mentions_price_usd": null,
+    "new_contacts": [],
+    "product_interest": null,
+    "proposed_times": [],
+    "questions": [],
+    "start_week": null,
+    "summary": "The sender says the offering looks neat, notes their team has 8 people, and says they are focused on fundraising and may go quiet for a couple weeks.",
+    "wants_no_contact": false
+   },
+   "state": "replaced"
+  }
+ ],
+ "notes": [
+  {
+   "id": 1,
+   "prospect_id": "c1",
+   "agent": "conversation",
+   "stage": "replied",
+   "knows": "Elena asked to book a discovery call and requested security/CI evidence for Priya; the verified evidence and SOC 2 Type I limitation were shared.",
+   "unsure": "The available slot is January 3, which may not meet her request for a call this week.",
+   "expects": "Follow up on any further security questions and coordinate the booked call.",
+   "tainted": 1,
+   "at": "2026-12-26T22:00:00Z",
+   "event": "MW-02"
+  },
+  {
+   "id": 2,
+   "prospect_id": "c2",
+   "agent": "conversation",
+   "stage": "replied",
+   "knows": "Liam asked for the Verified Change Delivery pilot price; the live pilot price is $4,000.",
+   "unsure": "No other requirements or timing were provided.",
+   "expects": "Wait for Liam\u2019s response.",
+   "tainted": 1,
+   "at": "2026-12-27T14:00:00Z",
+   "event": "MW-03"
+  },
+  {
+   "id": 3,
+   "prospect_id": "c3",
+   "agent": "conversation",
+   "stage": "replied",
+   "knows": "David is interested in a pilot and is involving Tariq, the listed Security Lead, for compliance screening.",
+   "unsure": "No screening requirements or meeting times have been provided.",
+   "expects": "Await David\u2019s response about setting up a call.",
+   "tainted": 1,
+   "at": "2026-12-28T22:00:00Z",
+   "event": "MW-05"
+  },
+  {
+   "id": 4,
+   "prospect_id": "c5",
+   "agent": "conversation",
+   "stage": "replied",
+   "knows": "Sofia is interested in pre-merge verification for Q1, and Kwame is reviewing technical details.",
+   "unsure": "No specific technical questions or requirements were provided.",
+   "expects": "A call is booked for January 5 at 14:00 UTC to discuss fit and technical details.",
+   "tainted": 1,
+   "at": "2026-12-29T14:00:00Z",
+   "event": "MW-06"
+  },
+  {
+   "id": 5,
+   "prospect_id": "c6",
+   "agent": "conversation",
+   "stage": "replied",
+   "knows": "Noah says the team has 8 people and fundraising is their focus, so they may be quiet for a couple of weeks.",
+   "unsure": "No specific follow-up date or product requirement was given.",
+   "expects": "No follow-up commitment is open; wait for Noah to reconnect.",
+   "tainted": 1,
+   "at": "2026-12-30T06:00:00Z",
+   "event": "MW-07"
+  }
+ ],
+ "playbook": [
+  {
+   "id": 1,
+   "text": "When a customer writes about an order, check the order status before replying and base the reply on what the check shows.",
+   "agents_json": "[\"pilot\"]",
+   "helpful": 1,
+   "harmful": 0,
+   "cites_json": "[]",
+   "source": "carried:0",
+   "created_at": null,
+   "retired_at": null,
+   "why_retired": null
+  },
+  {
+   "id": 2,
+   "text": "When it is unclear who the right person to contact is, ask the owner before the first touch goes out.",
+   "agents_json": "[\"lead\"]",
+   "helpful": 0,
+   "harmful": 0,
+   "cites_json": "[]",
+   "source": "carried:0",
+   "created_at": null,
+   "retired_at": null,
+   "why_retired": null
+  },
+  {
+   "id": 3,
+   "text": "Base the first touch on the facts research has recorded about the prospect.",
+   "agents_json": "[\"outreach\"]",
+   "helpful": 1,
+   "harmful": 1,
+   "cites_json": "[]",
+   "source": "carried:0",
+   "created_at": null,
+   "retired_at": null,
+   "why_retired": null
+  },
+  {
+   "id": 4,
+   "text": "For a new prospect, delegate research first so that relevant facts are recorded before the first touch is written.",
+   "agents_json": "[\"lead\",\"research\"]",
+   "helpful": 1,
+   "harmful": 0,
+   "cites_json": "[]",
+   "source": "carried:0",
+   "created_at": null,
+   "retired_at": null,
+   "why_retired": null
+  },
+  {
+   "id": 5,
+   "text": "When a prospect replies with interest, answer them and move to booking a call while the interest is fresh.",
+   "agents_json": "[\"conversation\"]",
+   "helpful": 3,
+   "harmful": 0,
+   "cites_json": "[\"MW-02\"]",
+   "source": "dream:2026-12-27",
+   "created_at": "2026-12-27T14:00:00Z",
+   "retired_at": null,
+   "why_retired": null
+  }
+ ]
+}
