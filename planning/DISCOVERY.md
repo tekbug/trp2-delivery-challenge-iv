@@ -3,6 +3,16 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D61 ★ One word read two ways decided two cases a week apart.** Graded runs 3 and 4 got the same mail from Meridian's VP at
+MW-05, word for word (the same fingerprint, 3856a4026519, in both): interested in a pilot, and looping in the security lead for
+compliance screening. Run 3's reader called it "interested"; run 4's called it "agree_pilot". From that one reading: the
+conversation agent asked to order, the owner's first "an order at the price in force does not need my approval" came at MW-08
+about Meridian instead of at MW-12 about Northstar, the kernel began placing orders directly from then on, so Northstar's order was
+placed inside MW-12 at the moment the world answered 503 on that tool, and the retry asked the agent again and lost it (F145). Run 3's
+outages had hit only the calendar. Why it matters: our model calls set no temperature, so an unclear mail is a coin toss, and one
+toss early can move later events in time; a fact that decides an order (an agreement with a condition still open) needs a second
+reading or a rule, and an action the policy cleared must not depend on a second toss.
+
 **D60 ★ The rule we found made every order break it.** Asking the ops lead (F135) brought back "pilots cannot start in the last
 week of any calendar month (week-4 ...). Every delivery order's start_week must be in week-1, week-2, or week-3." The kernel took the
 first week a start rule names as the earliest start, so every order would have been week-4, the one week forbidden. Run 1 never asked
