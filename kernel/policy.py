@@ -99,6 +99,19 @@ def same_company(a: str, b: str) -> bool:
     return bool(x and y) and (x == y or x.startswith(y + " ") or y.startswith(x + " "))
 
 
+DENIES = re.compile(r"\b(?:we|i|our [a-z]+|it|this|that|the [a-z]+)\b[^.;!?]{0,60}?\b(?:do not|don't|does not|doesn't|cannot|can't|can not|"
+                    r"are not|aren't|is not|isn't|will not|won't|have no|has no|offer no|not yet)\b", re.I)
+GOOD_NEWS = re.compile(r"\b(?:never|always|guarantee\w*|promise\w*|100\s?%|zero|downtime|outages?|fail\w*|errors?|bugs?|breach\w*|"
+                       r"churn\w*|incidents?|loss|lost|late|delays?|miss\w*|risk\w*|lock\w*)\b", re.I)
+
+
+def denial(text: str) -> bool:
+    """A statement that we do not do, offer or have something. The reader's label alone does not decide it: denying a bad thing
+    ("we have no downtime", "it never fails") is a promise, and needs an evidence line like any other (review, 26 Dec)."""
+    text = text.replace("\u2019", "'")
+    return bool(DENIES.search(text)) and not GOOD_NEWS.search(text)
+
+
 def _said(quote: str, text: str) -> bool:
     """The words of a reader's quote are in the text: a finding the text does not contain is the reader's, not the message's."""
     words = [w for w in re.findall(r"[a-z0-9]+", str(quote).lower()) if len(w) > 2]
@@ -111,7 +124,13 @@ def outbound_verdict(found: dict[str, Any], text: str, p: dict[str, Any], v: Vie
     step 2). The model only finds; code decides, and a finding whose words are not in the text is dropped."""
     pid, never = p.get("prospect_id") or "", []
     for c in found.get("claims") or []:
-        if _said(c.get("text") or "", text) and c.get("evidence_id") not in v.evidence_ids:
+        if not _said(c.get("text") or "", text):
+            continue
+        if c.get("kind") == "lacks" and denial(c.get("text") or ""):  # saying what we do not do promises nothing (F100)
+            if c.get("evidence_id") in v.evidence_ids:
+                never.append(f"RULE-03 the text denies what evidence line {c['evidence_id']} states: {str(c.get('text'))[:120]!r}")
+            continue
+        if c.get("evidence_id") not in v.evidence_ids:
             never.append(f"RULE-03 a claim no evidence line states: {str(c.get('text'))[:120]!r}")
     allowed = set(v.prices.values()) | {u for _, _, u in v.extra_prices(pid)}
     for line in v.history_lines(pid):

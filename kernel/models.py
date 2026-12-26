@@ -27,6 +27,11 @@ class BudgetExceeded(ModelError):
     pass
 
 
+class BadAnswer(ModelError):
+    """The model answered, and the answer cannot be used: cut off, empty, not JSON, or not in the shape asked for. It is handled as
+    an error, never as an answer with nothing in it (the gap where nothing wrong goes out, yet the work is marked done)."""
+
+
 @dataclass(frozen=True)
 class ModelAnswer:
     text: str
@@ -117,7 +122,7 @@ class OpenRouterModels:
             choice = (data.get("choices") or [{}])[0]
             text = (choice.get("message") or {}).get("content") or ""
             if choice.get("finish_reason") == "length" or not text.strip():
-                raise ModelError("no answer: cut off at the token limit or empty")  # F27
+                raise BadAnswer("no answer: cut off at the token limit or empty")  # F27
             answer = ModelAnswer(text, model, data.get("provider") or "", cost, int(usage.get("prompt_tokens") or 0),
                                  int(usage.get("completion_tokens") or 0),
                                  int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens") or 0),

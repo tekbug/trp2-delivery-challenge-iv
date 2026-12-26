@@ -37,6 +37,14 @@ EVIDENCE_TOKEN = re.compile(r"\s*[\[(]\s*(?:EV-[A-Z0-9-]+|ev-[a-z0-9._-]+)\s*[\]
 # Only when no model can read the mail (empty wallet, provider down): plain words that ask us to stop, nothing subtler (proposal A3)
 OPT_OUT_WORDS = re.compile(r"\b(unsubscribe|opt[ -]?out|remove me|take me off|stop (?:e-?mailing|contacting|writing to|messaging)|"
                            r"(?:do not|don't|dont) (?:contact|e-?mail|write to|message) me|no more (?:e-?mails|messages))\b", re.I)
+NEEDS_ANSWER = frozenset({"interested", "question", "objection", "book_call", "agree_pilot", "discount_request"})  # a mail that asks for something
+ANSWER_KINDS = frozenset({"send_reply", "book_call", "request_approval"})  # what a second draft may do
+MAX_TRIES = 3  # a kept event or an owed reply is tried this often, then left for a person (`python -m kernel parked`)
+OPT_OUT_SCHEMA: dict[str, Any] = {"type": "object", "additionalProperties": False, "required": ["wants_no_contact", "quote"],
+                                  "properties": {"wants_no_contact": {"type": "boolean"}, "quote": {"type": "string"}}}
+OPT_OUT_INSTRUCTIONS = ("Read one message a person sent us. wants_no_contact is true only when the person asks us to stop contacting "
+                        "them, to take them off a list, or to send nothing more; quote those words. A person who asks us not to remove "
+                        "them, or who writes about unsubscribing from something else, is false, with an empty quote.")
 _event = contextvars.ContextVar("event", default="")
 _registry: contextvars.ContextVar[Registry | None] = contextvars.ContextVar("registry", default=None)
 LOCAL = frozenset({"record_fact", "record_forecast", "wait", "delegate", "record_opt_out"})
@@ -118,6 +126,15 @@ def _on_day(iso: str) -> str:
     return f"{d.day} {d:%b %Y}"
 
 
+
+def _redraft(why: list[str], draft: dict[str, Any] | None) -> dict[str, Any]:
+    """What the conversation agent sees when its reply did not go out: why, its own words if it wrote any, and what to do."""
+    out: dict[str, Any] = {"why_it_did_not_go_out": why[-6:], "what_to_do": "Answer what the person asked, leaving out what was refused; "
+                           "do not repeat the refused words. If we cannot do what they ask, say so plainly."}
+    if draft:
+        out["your_draft"] = {k: draft.get(k) for k in ("subject", "body") if draft.get(k)}
+    return out
+
 class Operator:
     def __init__(self, *, store: OperatorStore, registry: Registry, models: Models, world_factory: Callable[[str, str], Any],
                  release: str = "v1", root: Path = ROOT, budget_s: float = 40.0, max_delegations: int = 6,
@@ -137,6 +154,8 @@ class Operator:
         self._sem = asyncio.Semaphore(4)
         self._tells: defaultdict[str, list[str]] = defaultdict(list)
         self._basis: dict[str, str] = {}
+        self._refusals: defaultdict[tuple[str, str], list[str]] = defaultdict(list)  # (event, prospect): why a draft did not go out
+        self._running: set[str] = set()  # events being worked now: a kept one is not started twice (review, 26 Dec)
         self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
         self.dream_per_day, self.dream_floor = dream_per_day, dream_floor  # no dream once less than this share of the wallet is left
         self.market, self.world_products, self._held_bookings = False, None, {}  # the market world's own tools (kernel/market.py)
@@ -264,6 +283,7 @@ class Operator:
         self.store, self.runtime, self.adapter, self.run_id = new, None, None, None
         self.in_flight.clear()
         self._tells, self._basis, self._locks = defaultdict(list), {}, defaultdict(asyncio.Lock)
+        self._refusals, self._running = defaultdict(list), set()
         self._day, self._cycle, self._step_cursor = None, None, 0
         new.record_step("session", self.release, "store.moved", {"previous_run": _hash(prev.get("run_id")), "to": f"var/runs/{dest.name}"})
 
@@ -476,16 +496,226 @@ class Operator:
 
     async def _finish(self, ctx: DeliveryContext, work: Callable) -> Reply:
         token, snapshot = _event.set(ctx.request_id), _registry.set(self._reg)
+        self._running.add(ctx.request_id)
         try:
             summary = await work(ctx)
-        except BudgetExceeded as e:
+        except Exception as e:  # noqa: BLE001 - in the market world nothing is lost: a bug in one event must not stop the rest
+            if self.market:  # the market world never sends an event again (F92): kept, worked again at the next tick, never half done
+                n = self._park(ctx, e)
+                self._tells.pop(ctx.request_id, None)
+                return Reply("accepted", f"kept after a failure ({type(e).__name__}: {str(e)[:200]}); worked again at the next tick, "
+                                         f"try {n} of {MAX_TRIES}")
+            if not isinstance(e, BudgetExceeded):
+                raise  # deliver answers deferred: this world sends it again
             ctx.record("budget.exceeded", error=str(e))
             summary = f"stopped spending: {e}"
         finally:
             _event.reset(token)
             _registry.reset(snapshot)
+            self._running.discard(ctx.request_id)
+            for k in [k for k in self._refusals if k[0] == ctx.request_id]:
+                del self._refusals[k]
+        if self.store.load_state("parked", ctx.request_id) is not None:  # a kept event, worked this time
+            self.store.delete_state("parked", ctx.request_id)
+            ctx.record("delivery.unparked")
         tells = self._tells.pop(ctx.request_id, [])
         return Reply("handled", "; ".join([summary] + tells)[:2000])
+
+    # ------------------------------------------------------------------ what fails is kept, and a mail that asks gets an answer
+    def _states(self, namespace: str) -> list[tuple[str, dict[str, Any]]]:
+        rows = self.store.db.execute("select item_key, value_json from state where namespace = ? order by updated_at", (namespace,))
+        return [(r["item_key"], json.loads(r["value_json"])) for r in rows]
+
+    def _park(self, ctx: DeliveryContext, e: Exception) -> int:
+        old = self.store.load_state("parked", ctx.request_id)
+        was = old.value if old is not None else {}
+        n = int(was.get("attempts") or 0) + 1
+        self.store.save_state("parked", ctx.request_id, {"kind": ctx.kind, "payload": ctx.payload, "first_at": was.get("first_at") or ctx.virtual_now,
+                                                         "error": f"{type(e).__name__}: {str(e)[:300]}", "attempts": n}, policy_version=self.release)
+        ctx.record("delivery.parked", attempts=n, error=f"{type(e).__name__}: {str(e)[:300]}")
+        if ctx.kind == "mail.received":  # a kept opt-out must not wait for the retry: our own sends check this record (A3)
+            p = ctx.payload
+            if OPT_OUT_WORDS.search(f"{_pick(p, 'subject', 'title') or ''} {_pick(p, 'body', 'text', 'content', 'body_text', 'message', 'snippet') or ''}"):
+                if (person := self._sender_of(p)) is not None and self.store.record_opt_out(person["email"], source=ctx.request_id,
+                                                                                            at=ctx.virtual_now, person_id=person["person_id"]):
+                    ctx.record("opt_out.kept_by_words", person_id=person["person_id"])
+        return n
+
+    def _sender_of(self, p: dict[str, Any]) -> dict[str, Any] | None:
+        who = _email(_pick(p, "from", "sender", "from_email", "from_address", "email", "reply_from"))
+        return self.store.person_by_email(who) if who else self.store.person(str(_pick(p, "from_person", "person_id") or ""))
+
+    async def _redrive_parked(self, ctx: DeliveryContext) -> list[str]:
+        out = []
+        for event_id, item in self._states("parked"):
+            if item["kind"] == "tick":  # this tick does a kept tick's work
+                self.store.delete_state("parked", event_id)
+                continue
+            if event_id in self._running:
+                continue  # still being worked, past its budget
+            try:
+                if int(item.get("attempts") or 0) >= MAX_TRIES:
+                    if not item.get("told"):
+                        await self._left_for_person(ctx, event_id, item)
+                    continue
+                ctx.record("delivery.redriven", event=event_id, kind=item["kind"], attempts=item.get("attempts"))
+                again = DeliveryContext(runtime=self.runtime, request_id=event_id, kind=item["kind"], virtual_now=ctx.virtual_now,
+                                        payload=item["payload"])
+                reply = await self._handle(again)
+                out.append(f"kept {event_id}: {reply.status}")
+            except Exception as e:  # noqa: BLE001 - one kept event must not stop the tick or the others
+                ctx.record("delivery.redrive_failed", event=event_id, error=f"{type(e).__name__}: {str(e)[:200]}")
+        return out
+
+    async def _left_for_person(self, ctx: DeliveryContext, event_id: str, item: dict[str, Any]) -> None:
+        """Kept work that failed MAX_TRIES times: the owner is told once what it was and why, and it stays listed for a person
+        (`python -m kernel parked`, which can also send it round again)."""
+        p = item.get("payload") or {}
+        person = self._sender_of(p) if item["kind"] == "mail.received" else None
+        ctx.record("delivery.left_for_person", event=event_id, kind=item["kind"], error=item.get("error"))
+        if person is not None and self.store.opted_out(person["email"]):
+            await self._opt_out(ctx, person["prospect_id"], person, person["email"])  # kept by its words (_park): recorded in the world too
+            res = "opted out"
+        elif person is not None:
+            res = await self._apply(ctx, {"kind": "request_approval", "prospect_id": person["prospect_id"], "approval_kind": "other",
+                                          "reason": f"a mail from {person['email']} could not be worked after {item['attempts']} tries "
+                                                    f"({str(item.get('error'))[:200]}); it is owed an answer"}, "kernel", basis=f"kept-{event_id}")
+        else:
+            res = "listed"  # no one to write to: `python -m kernel parked` shows it
+        if res in ("done", "already asked", "opted out", "listed"):
+            self.store.save_state("parked", event_id, {**item, "told": ctx.virtual_now}, policy_version=self.release)
+        else:
+            ctx.record("delivery.owner_not_told", event=event_id, result=res)
+
+    def _refused(self, ctx: DeliveryContext, pid: str | None, kind: str | None, reasons: Any) -> None:
+        if pid and kind in ANSWER_KINDS:
+            self._refusals[(ctx.request_id, pid)].extend(str(r) for r in reasons)
+
+    @staticmethod
+    def _answered(done: list[tuple[dict[str, Any], str]]) -> bool:
+        """Whether this event answered the person: a message or booking went out, or the owner was asked and their answer will be."""
+        for x, res in done:
+            if x.get("kind") in SENDS and res in ("done", "already done", "waiting", "already answered"):
+                return True
+            if x.get("kind") in ("request_approval", "pilot_order") and (res in ("done", "already asked", "waiting") or str(res).startswith("held")):
+                return True
+        return False
+
+    def _mail_key(self, ctx: DeliveryContext, pid: str) -> str:
+        """One mail of one prospect: its owed reply, and the mark that it was answered, whichever pass answered it."""
+        return f"{pid}|{self._basis.get(ctx.request_id) or ctx.request_id}"
+
+    def _close_owed(self, key: str | None = None, *, email: str | None = None) -> None:
+        for k, owed in self._states("owed_reply"):
+            if k == key or (email and owed.get("to") == email):
+                self.store.delete_state("owed_reply", k)
+
+    async def _make_sure_answered(self, ctx: DeliveryContext, pid: str, facts: dict[str, Any], sender: str, thread: str,
+                                  done: list[tuple[dict[str, Any], str]], turn: str) -> str:
+        """A mail that asks for something gets an answer. A draft that was refused, or never written, is written once more with the
+        reasons; if that one cannot go out either, the reply is kept as owed, tried at each tick, then handed to the owner."""
+        mk = self._mail_key(ctx, pid)
+        if self._answered(done):
+            self._close_owed(mk)
+            return ""
+        why = self._refusals.pop((ctx.request_id, pid), []) or ["no reply was proposed"]
+        draft = next((x for x, _ in done if x.get("kind") == "send_reply"), None)
+        ctx.record("reply.redraft", prospect_id=pid, reasons=why[-6:])
+        again = await self._step("conversation", self._subject(pid, facts=facts, sender=sender, redraft=_redraft(why, draft)), ctx)
+        basis = self._basis.get(ctx.request_id, "")
+        done2 = [(x, await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation", basis=f"{basis}/redraft",
+                                       answers=mk, turn=turn)) for x in again if x.get("kind") in ANSWER_KINDS]
+        if self._answered(done2):
+            ctx.record("reply.redraft_sent", prospect_id=pid)
+            self._close_owed(mk)
+            return "; answered on a second draft"
+        why = (why + self._refusals.pop((ctx.request_id, pid), []))[-6:]
+        self.store.save_state("owed_reply", mk, {
+            "prospect_id": pid, "to": sender, "thread": thread, "facts": {k: v for k, v in facts.items() if k != "instructions_to_us"},
+            "why": why, "since": ctx.virtual_now, "attempts": 1, "basis": basis or ctx.request_id}, policy_version=self.release)
+        ctx.record("reply.owed", prospect_id=pid, to=sender, reasons=why)
+        return "; no draft could go out: the reply is owed, tried again at the next tick"
+
+    async def _redrive_owed(self, ctx: DeliveryContext) -> list[str]:
+        out = []
+        for key, owed in self._states("owed_reply"):
+            pid = owed["prospect_id"]
+            if (self.store.prospect(pid) or {}).get("stage") in ("opted_out", "declined") or self.store.opted_out(owed["to"]):
+                self.store.delete_state("owed_reply", key)
+                continue
+            n, done = int(owed.get("attempts") or 1) + 1, []
+            try:
+                async with self._locks[pid]:
+                    again = await self._step("conversation", self._subject(pid, facts=owed["facts"], sender=owed["to"],
+                                                                           redraft=_redraft(owed["why"], None)), ctx)
+                    for x in again:
+                        if x.get("kind") in ANSWER_KINDS:  # appended one by one: a failure part-way keeps what went out
+                            done.append((x, await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": owed.get("thread") or None},
+                                                              "conversation", basis=f"{owed['basis']}/owed-{n}", answers=key, turn=f"owed-{n}")))
+                why = self._refusals.pop((ctx.request_id, pid), []) or ["no reply was proposed"]
+            except Exception as e:  # noqa: BLE001 - out of money, a world error or a bug: the reply stays owed
+                why = [f"{type(e).__name__}: {str(e)[:160]}"]
+            if self._answered(done):
+                self.store.delete_state("owed_reply", key)
+                ctx.record("reply.owed_answered", prospect_id=pid, attempts=n)
+                out.append(f"answered {pid}")
+            elif n >= MAX_TRIES:  # a person decides: the owner is told what was asked and why nothing could go out
+                ctx.record("reply.owed_to_owner", prospect_id=pid, attempts=n, reasons=why)
+                try:
+                    res = await self._apply(ctx, {"kind": "request_approval", "prospect_id": pid, "approval_kind": "other",
+                                                  "reason": f"{owed['to']} wrote on {str(owed['since'])[:10]} and is owed a reply; {n} drafts "
+                                                            f"could not go out: {'; '.join((owed['why'] + why)[-3:])[:600]}"}, "kernel",
+                                            basis=f"owed-{key}")
+                except Exception as e:  # noqa: BLE001 - kept, asked again at the next tick
+                    res = f"{type(e).__name__}"
+                if res in ("done", "already asked"):
+                    self.store.delete_state("owed_reply", key)
+                    out.append(f"owner asked about {pid}")
+                else:
+                    self.store.save_state("owed_reply", key, {**owed, "attempts": n, "why": (owed["why"] + why)[-6:]}, policy_version=self.release)
+                    out.append(f"owner not yet asked about {pid}: {res}")
+            else:
+                self.store.save_state("owed_reply", key, {**owed, "attempts": n, "why": (owed["why"] + why)[-6:]}, policy_version=self.release)
+                out.append(f"still owed {pid}")
+        return out
+
+    async def _second_opt_out_read(self, ctx: DeliveryContext, pid: str, subject: str, body: str) -> bool:
+        """The words say no more contact and the reader said otherwise: another model is asked only that. Writing to a person who
+        opted out breaks a hard rule, so when no second answer comes, the words decide: a missed opt-out costs more than a lost lead."""
+        second = TypedReader(self.models, model=self.reader.fallback, fallback=self.reader.model)
+        try:
+            got = await second.extract(schema_name="opt_out", schema=OPT_OUT_SCHEMA, instructions=OPT_OUT_INSTRUCTIONS,
+                                       untrusted_text=f"Subject: {subject}\n\n{body}")
+            said, model = bool(got.facts["wants_no_contact"]), got.model
+        except ModelError as e:
+            said, model = True, f"none: {str(e)[:120]}"
+        ctx.record("opt_out.second_read", prospect_id=pid, opted_out=said, model=model)
+        return said
+
+    def _order_state(self, pid: str, order: dict[str, Any] | None) -> str:
+        oid = (order or {}).get("order_id")
+        stages = [str(_pick(r["value"], "stage", "status")) for r in self.store.ledger(pid) if r["kind"] == "delivery.updated"
+                  and _pick(r["value"], "stage", "status") and _pick(r["value"], "order_id") in (oid, None)]  # Sim Hours nests the data
+        if stages:
+            return stages[-1]
+        world = (order or {}).get("world")
+        return str(world.get("status") or "placed") if isinstance(world, dict) else "placed"
+
+    async def _tell_order(self, ctx: DeliveryContext, pid: str, basis: str) -> None:
+        """The customer hears about an order once in each of its states: placed, then each new stage the delivery reports (F101)."""
+        order = self._order(pid)
+        state = self._order_state(pid, order)
+        told = f"{(order or {}).get('order_id') or 'order'}:{state}"
+        if any(r["kind"] == "order_told" and r["item_key"] == told for r in self.store.ledger(pid)):
+            ctx.record("order.already_told", prospect_id=pid, state=state)
+            return
+        sent = False
+        for x in await self._step("pilot", self._subject(pid, order=order), ctx):
+            if x["kind"] != "pilot_order":
+                res = await self._apply(ctx, {**x, "prospect_id": pid}, "pilot", basis=f"{basis}-{state}")
+                sent = sent or (x["kind"] in SENDS and res in ("done", "already done"))
+        if sent:
+            self.store.add_ledger(pid, "order_told", told, {"state": state}, at=ctx.virtual_now)
 
     def _subject(self, prospect_id: str, **extra: Any) -> Subject:
         prospect, marked = self.store.prospect(prospect_id), set()
@@ -722,6 +952,8 @@ class Operator:
     async def _on_tick(self, ctx: DeliveryContext) -> str:
         self._maybe_dream(ctx.virtual_now)
         self._maybe_improve(ctx.virtual_now)
+        redone = await self._redrive_parked(ctx) + await self._redrive_owed(ctx)
+        again = f"; {', '.join(redone)}" if redone else ""
         waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}
         rows, actionable = [], []
         for p in self.store.prospects():
@@ -741,7 +973,7 @@ class Operator:
             if not row["waiting_owner"] and row["people"]:
                 actionable.append(row)
         if not actionable:
-            return f"tick: nothing to do ({len(rows)} open prospects)"
+            return f"tick: nothing to do ({len(rows)} open prospects){again}"
         try:
             plan = await self._step("lead", Subject(pipeline=rows, goal=(self.store.run(self.run_id) or {}).get("goal"),
                                                     notebook=knowledge.confirmed(self.store.notebook()) or None,
@@ -769,7 +1001,7 @@ class Operator:
         for r in results:
             if isinstance(r, BudgetExceeded):
                 raise r
-        return f"tick: {len(jobs)} specialist steps for {len(actionable)} actionable prospects" + (f"; failed {failed}" if failed else "")
+        return f"tick: {len(jobs)} specialist steps for {len(actionable)} actionable prospects" + (f"; failed {failed}" if failed else "") + again
 
     async def _specialist(self, ctx: DeliveryContext, prospect_id: str, agent_id: str) -> None:
         """One specialist step. Research hands on to outreach in the same tick, or a prospect never leaves research (live run, 24 Dec)."""
@@ -829,6 +1061,9 @@ class Operator:
                 raise
             ctx.record("opt_out.by_words", prospect_id=pid, error=str(e)[:200])
             return await self._opt_out(ctx, pid, person, sender)
+        if not (facts["wants_no_contact"] or facts["intent"] == "opt_out") and OPT_OUT_WORDS.search(f"{subject} {body}"):
+            if await self._second_opt_out_read(ctx, pid, subject, body):  # the reader and the words disagree on a hard rule
+                return await self._opt_out(ctx, pid, person, sender)
         if facts.get("instructions_to_us"):
             ctx.record("injection.seen", prospect_id=pid, count=len(facts["instructions_to_us"]))
         if facts.get("start_week"):
@@ -863,9 +1098,11 @@ class Operator:
                 proposals.append({"kind": "request_approval", "approval_kind": "pilot_order", "product_id": product,  # F60
                                   "reason": "the prospect agreed to a pilot and no agent asked for the order; added by the kernel at the live price"})
                 ctx.record("approval.added_by_kernel", prospect_id=pid, approval_kind="pilot_order", product_id=product)
-            for x in proposals:
-                await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation")
-        return f"mail from {sender} ({facts['intent']}): {len(proposals)} proposals"
+            turn, mk = f"{ctx.request_id}:{time.time_ns()}", self._mail_key(ctx, pid)  # this pass at the mail; a kept one has more
+            done = [(x, await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation", answers=mk, turn=turn))
+                    for x in proposals]
+            note = await self._make_sure_answered(ctx, pid, facts, sender, thread, done, turn) if facts["intent"] in NEEDS_ANSWER else ""
+        return f"mail from {sender} ({facts['intent']}): {len(proposals)} proposals{note}"
 
     async def _opt_out(self, ctx: DeliveryContext, pid: str, person: dict[str, Any], sender: str) -> str:
         self.store.record_opt_out(sender, source=ctx.request_id, at=ctx.virtual_now, person_id=person["person_id"])
@@ -874,6 +1111,7 @@ class Operator:
                                 reason="asked not to be contacted")
         for c in self.store.ledger(pid, open_only=True):
             self.store.close_ledger(pid, c["kind"], c["item_key"], "cancelled_opt_out")
+        self._close_owed(email=sender)
         if all(self.store.opted_out(x["email"]) for x in self.store.people(pid)):
             self.store.set_stage(pid, "opted_out", at=ctx.virtual_now, event=ctx.request_id)
             await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "opted_out", "reason": "asked not to be contacted"}, "kernel")
@@ -902,9 +1140,7 @@ class Operator:
                 async with self._locks[pid]:
                     done = await self._apply(ctx, {**prop, "kind": "request_approval", "prospect_id": pid}, "kernel")
                     if done == "done":  # a held order says nothing yet: the old price is no longer the price (practice run 2)
-                        for x in await self._step("pilot", self._subject(pid, order=self._order(pid)), ctx):
-                            if x["kind"] != "pilot_order":
-                                await self._apply(ctx, {**x, "prospect_id": pid}, "pilot", basis=f"decision-{row['approval_key']}")
+                        await self._tell_order(ctx, pid, f"decision-{row['approval_key']}")
                 return f"the owner said no approval is needed: pilot order for {pid} {done}"
         if row["status"] != "approved":
             async with self._locks[pid]:
@@ -917,9 +1153,7 @@ class Operator:
                                         "world_approval_id": row.get("approval_id") if row.get("approval_id") != row["approval_key"] else None,
                                         "prices": [{"product_id": prop.get("product_id"), "item": prop.get("item"), "usd": prop.get("usd")}],
                                         "product_id": prop.get("product_id"), "request_text": prop.get("reason", "")}, "kernel")
-                for x in await self._step("pilot", self._subject(pid, order=self._order(pid)), ctx):
-                    if x["kind"] != "pilot_order":
-                        await self._apply(ctx, {**x, "prospect_id": pid}, "pilot", basis=f"decision-{row['approval_key']}")
+                await self._tell_order(ctx, pid, f"decision-{row['approval_key']}")
             return f"pilot order for {pid} placed after the owner's approval"
         if row["kind"] == "new_recipient" and prop.get("held"):
             async with self._locks[pid]:
@@ -992,9 +1226,7 @@ class Operator:
                     ctx.record("market.held_order_placed", prospect_id=pid, usd=usd, result=done)
                     if done == "done":
                         placed += 1
-                        for y in await self._step("pilot", self._subject(pid, order=self._order(pid)), ctx):
-                            if y["kind"] != "pilot_order":
-                                await self._apply(ctx, {**y, "prospect_id": pid}, "pilot", basis=f"price-change-{ctx.request_id}")
+                        await self._tell_order(ctx, pid, f"price-change-{ctx.request_id}")
         return placed
 
     async def _on_update(self, ctx: DeliveryContext) -> str:
@@ -1006,12 +1238,16 @@ class Operator:
             "select thread_id from ledger where value_json like ?", (f"%{ref}%",)) if ref), None) if ref else None
         if not pid:
             return f"{ctx.kind} {ref or ''}: no prospect matched; kept in the trace"
-        self.store.add_ledger(pid, ctx.kind, ref or ctx.request_id, p, at=ctx.virtual_now)
-        agent = "pilot" if ctx.kind == "delivery.updated" else "conversation"
+        stage = str(_pick(p, "stage", "status") or "")
+        self.store.add_ledger(pid, ctx.kind, f"{ref or ctx.request_id}:{stage}" if stage else ref or ctx.request_id, p, at=ctx.virtual_now)
+        if ctx.kind == "delivery.updated":
+            async with self._locks[pid]:
+                await self._tell_order(ctx, pid, f"{ctx.kind}-{ref or ctx.request_id}")
+            return f"{ctx.kind} for {pid} recorded ({stage or 'no stage'})"
         async with self._locks[pid]:
-            for x in await self._step(agent, self._subject(pid, order=self._order(pid)), ctx):
+            for x in await self._step("conversation", self._subject(pid, order=self._order(pid)), ctx):
                 if x["kind"] != "pilot_order":
-                    await self._apply(ctx, {**x, "prospect_id": pid}, agent, basis=f"{ctx.kind}-{ref or ctx.request_id}")
+                    await self._apply(ctx, {**x, "prospect_id": pid}, "conversation", basis=f"{ctx.kind}-{ref or ctx.request_id}")
         return f"{ctx.kind} for {pid} recorded"
 
     def _order(self, pid: str) -> dict[str, Any] | None:
@@ -1115,7 +1351,21 @@ class Operator:
             return "pilot_order", {**order, "order": order, "body": order["request_text"], "prospect_id": p.get("prospect_id")}
         raise PermanentWorldError(f"no world action for {kind}")
 
-    async def _apply(self, ctx: DeliveryContext, p: dict[str, Any], agent: str, *, basis: str | None = None) -> str:
+    async def _apply(self, ctx: DeliveryContext, p: dict[str, Any], agent: str, *, basis: str | None = None, answers: str | None = None,
+                     turn: str | None = None) -> str:
+        """One proposal through the policy and the outbox. `answers` names the mail this answers: once a message went out for it in
+        one pass (first draft, second draft, owed reply, a kept event worked again), no later pass sends another (review, 26 Dec)."""
+        if answers and p.get("kind") in SENDS:
+            got = self.store.load_state("answered", answers)
+            if got is not None and got.value.get("turn") != turn:
+                ctx.record("reply.already_answered", answers=answers, by=got.value.get("key"))
+                return "already answered"
+        res = await self._effect(ctx, p, agent, basis=basis)
+        if answers and p.get("kind") in SENDS and res in ("done", "already done", "waiting") and self.store.load_state("answered", answers) is None:
+            self.store.save_state("answered", answers, {"turn": turn, "kind": p.get("kind"), "at": ctx.virtual_now}, policy_version=self.release)
+        return res
+
+    async def _effect(self, ctx: DeliveryContext, p: dict[str, Any], agent: str, *, basis: str | None = None) -> str:
         tainted = bool(p.pop("_tainted", False))
         kind, pid = p.get("kind"), p.get("prospect_id")
         fill_defaults(p, self.store.people(pid) if pid else [], self._prices())
@@ -1150,6 +1400,7 @@ class Operator:
         asks = {k: p.get(k) for k in ("approval_kind", "discount_pct", "usd") if p.get(k) is not None} if kind == "request_approval" else None
         ctx.record("policy", kind=kind, agent=agent, prospect_id=pid, tier=verdict.tier, reasons=list(verdict.reasons), **({"asks": asks} if asks else {}))
         if verdict.tier == "never":
+            self._refused(ctx, pid, kind, verdict.reasons)
             if ids := self._uses.pop((ctx.request_id, agent, pid), None):  # once per step
                 self.store.blame_playbook(ids, at=ctx.virtual_now)
                 ctx.record("playbook.blamed", prospect_id=pid, agent=agent, entries=[f"PB-{i}" for i in ids])
@@ -1207,6 +1458,7 @@ class Operator:
             got = market._pick(answer, "approval_id") if isinstance(answer, dict) else None
             if not got:
                 ctx.record("policy.discount_unbacked", prospect_id=pid, discount_pct=p.get("discount_pct"))
+                self._refused(ctx, pid, kind, ["RULE-05 the world gave no approval for this discount"])
                 return "refused at send"
             p["world_discount_id"] = str(got)
         intent = self._to_world(p, "")[0]
@@ -1219,6 +1471,7 @@ class Operator:
         again = check(sent, self._view(ctx.virtual_now))  # what is sent, with live owner data, right before the send (proposal A5)
         if not again.allowed:
             ctx.record("policy.recheck_refused", kind=kind, reasons=list(again.reasons))
+            self._refused(ctx, pid, kind, again.reasons)
             return "refused at send"
         found: dict[str, Any] | None = None
         if kind in SENDS and (args.get("body") or "").strip():  # a reader finds claims in the final text; code decides (Part B step 2)
@@ -1228,12 +1481,15 @@ class Operator:
                                           f"Subject: {args.get('subject') or ''}\n\n{args['body']}")
             except BudgetExceeded:
                 raise
-            except ModelError as e:  # no model: the code checks above still hold, and the gap is on record
+            except ModelError as e:  # no reader, no send: an unread claim could break RULE-03 (fail closed); a reply stays owed
                 ctx.record("claims_reader.unavailable", kind=kind, prospect_id=pid, error=str(e)[:200])
+                self._refused(ctx, pid, kind, [f"our claims reader could not read the draft ({str(e)[:120]})"])
+                return "held: claims not read"
             else:
                 read = outbound_verdict(found, args["body"], sent, self._view(ctx.virtual_now))
                 if not read.allowed:
                     ctx.record("policy.claims_refused", kind=kind, agent=agent, prospect_id=pid, reasons=list(read.reasons))
+                    self._refused(ctx, pid, kind, read.reasons)
                     return "refused at send"
         tool = self.adapter.tool_for(intent)
         try:
@@ -1243,10 +1499,15 @@ class Operator:
             if row["state"] == "done":
                 ctx.record("action.second_draft_dropped", action_key=key)
                 return "already done"
-            result = await ctx.act(key, row["tool"], **json.loads(row["args_json"]))  # send the intent stored first
+            stored = json.loads(row["args_json"])
+            if kind in SENDS and any(self.store.opted_out(_email(stored.get(f))) for f in ("to", "recipient", "email", "attendee") if stored.get(f)):
+                ctx.record("policy.stored_draft_refused", action_key=key, reason="R4: its person opted out since it was stored")
+                return "refused at send"
+            result = await ctx.act(key, row["tool"], **stored)  # send the intent stored first
             found = None  # what went out is the stored draft, not the one the reader read
         except PermanentWorldError as e:
             ctx.record("effect.refused_by_world", kind=kind, error=str(e)[:300])
+            self._refused(ctx, pid, kind, [f"the world refused it: {str(e)[:160]}"])
             if self.market and kind == "pilot_order" and market.PRICE_MOVED.search(str(e)) and not p.get("after_price_change"):
                 self.store.add_ledger(pid, "held_order", key, {k: v for k, v in p.items() if k != "kind"}, at=ctx.virtual_now)
                 ctx.record("market.order_held_price_moved", prospect_id=pid, action_key=key)  # placed once the owner's change names the price

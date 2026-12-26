@@ -3,6 +3,28 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D45 ★ Every new way to answer is a new way to answer twice.** We added three ways for a mail to get its reply: a second draft, an
+owed reply at the next tick, and a kept event worked again. Each drafted under its own idempotency key. A fresh reviewer, given only
+the code and the contract, showed that a mail answered on its second draft and then worked again would send its first draft too,
+under a key no one had used (F107). The keys were right for each path and wrong for the mail. Now the mail is marked answered by
+whichever pass answers it first. Exactly once has to be keyed by what the customer receives, not by the path that wrote it.
+
+**D44 ★ A denial is a claim too, and an honest one.** We built the claims wall to stop promises no evidence line backs. Practice run 5
+showed the real reader lists a denial the same way, "We do not support air-gapped on-prem deployment", with no evidence line, so the
+wall refused the one true answer and the prospect heard nothing (F100). The fix asks the reader which way each claim points (`has` or
+`lacks`). In the next live mock week the real reader filed "I can't state an uptime commitment from the information I have" as `lacks`,
+and it went out (`traces/mock/market-week-live-20261225T233440Z.jsonl`). A check on claims has to know which way a claim points: for a
+denial, having no evidence line is the normal case.
+
+**D43 ★ A peer's gap was in our own parser, and our mock passed it for the wrong reason.** A peer said their agent marks a task done
+when the model's answer is cut off, so a prospect never hears back. We expected F27 to cover it: a cut-off answer raises. It did not.
+When the provider calls an answer finished, and it stops inside its JSON, our parser turned the text into an empty answer:
+`start >= 0 < end` is false when there is no closing brace, so the event was `handled` with no proposals (F102). The first mock run of
+the case passed anyway. The new second-draft step answered the question, and only the trace showed zero proposals and no bad answer
+recorded (`traces/mock/market-week-scripted-20261225T232712Z.jsonl`). The truthful-no case passed for a wrong reason too: our mock
+reader quoted the subject line with the sentence, so the quote check dropped it (fixed in `twin/script.py`). A count of passed checks
+says what happened, not why. Read the path one case took before you trust its pass.
+
 **D42 ★ A pass by one second is not a margin.** Practice run 3 got the owner's person's answer inside the brief phase, so we
 counted that fix as holding. Run 4, on the same code, missed it: the pages took 31.7 s to read instead of 20.5 s, and the answer
 came after our 45 s wait. The world logged the ask in the next phase (F99). Once every answer was kept (D40), this was the only case

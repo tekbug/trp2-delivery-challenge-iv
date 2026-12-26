@@ -117,6 +117,38 @@ $0.005157).
 **What it does not show.** The mock's shapes for `approval.decided`, the team chat channel and a quote with no discount are our guess
 (F84). The research agent still asks the owner's people again in the first tick (F85).
 
+**A reply for every mail that asks, after practice run 5 (26 December, 02:10 to 02:35 EAT).** The question was a peer's: what happens
+when the model answers and the answer cannot be used. First the mock (`twin/market_week.py`) got the untidy cases:
+- an answer reported finished but cut off inside its JSON (e14);
+- a draft the claims wall refuses, a false 99.99% uptime guarantee (e15);
+- an outage that outlasts every retry and the fallback while one mail is read (e16);
+- an opt-out the reader misses (e17);
+- a mail no model can read (e18);
+- a `delivery.updated` that repeats the order's state;
+- the mock reader filing denials as claims, as the real one did in run 5.
+
+On v6 the scripted week passed `30/38` (`traces/mock/market-week-scripted-20261225T232033Z.jsonl`), failing the eight new or touched
+checks. After the fix (DESIGN U27, `planning/RELIABILITY.md`) it passed `38/38` twice. The first of those passed the cut-off case for the
+wrong reason (D43); F102's fix made the second take the right path. With e18 added after the fix it passed `39/39` scripted, and `39/39`
+live on the real agents for `$0.02546` (`traces/mock/market-week-live-20261225T233440Z.jsonl`). All numbers are in
+`E013-market-week/runs.jsonl`. Live:
+- Luna's cut-off answer was asked for again and sent;
+- the real reader filed a truthful "can't" as `lacks`, so it went out (D44);
+- the repeated order state sent nothing (`order.already_told`).
+
+**What it does not show.** The second draft and the second opt-out read did not run live: Luna wrote no false guarantee, and the real
+reader caught the opt-out itself. Parking on out-of-money and on a world outage is untested. The e18 case was added after the fix, so
+it was never seen failing; the code before had no parking, so that mail would have been `deferred` and lost.
+
+**After the fresh review (26 December, 02:45 to 03:05 EAT).** The review's fixes (F107 to F111, D45) passed `39/39` scripted
+(`traces/mock/market-week-scripted-20261225T235850Z.jsonl`; the 23:47 scripted run in `runs.jsonl` is the reviewer's own, on the code
+before them). One live week passed `38/39` for `$0.03211` (`traces/mock/market-week-live-20261226T000117Z.jsonl`). Its miss was the
+check, not the operator. p1's order message promised "I'll confirm a feasible start date after checking with our Delivery Lead"
+(commitment C-6). At the late tick the pilot agent confirmed week 3, and the kernel recorded that as keeping C-6. The check counted
+any second message as F101. It now allows one message per order state, plus one per promise kept. Counted from that run's trace, the
+run meets the check (2 messages, 1 promise kept). Run 5's F101, two messages and no promise, still fails it. The scripted week passed
+`39/39` on the new check (`traces/mock/market-week-scripted-20261226T000203Z.jsonl`). No live run was paid for after the change.
+
 ## E012: E010 again at k=3, promoted (25 December 2026, 10:30 EAT, capped at $0.25)
 
 **Question.** E011 says a clean fix of one family passes this gate about half the time at k=2 and 71% at k=3. With refused versions

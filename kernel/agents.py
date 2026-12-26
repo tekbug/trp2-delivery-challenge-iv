@@ -10,7 +10,7 @@ from typing import Any
 
 from .base.reader import SYSTEM_PROMPT as READER_SYSTEM, frame_untrusted, validate_facts, _strip_json_fences
 from .base.runtime import ExtractionResult
-from .models import Models
+from .models import BadAnswer, Models
 from .knowledge import handoff, playbook_view
 from .policy import SENDS
 from .registry import Registry, render_rules
@@ -79,8 +79,9 @@ OUTBOUND_SCHEMA: dict[str, Any] = {
     "type": "object", "additionalProperties": False,
     "required": ["claims", "amounts_usd", "discount_pct", "free_offer", "companies_named", "breaks_rules", "promises", "keeps"],
     "properties": {
-        "claims": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "evidence_id"],
-                   "properties": {"text": {"type": "string"}, "evidence_id": {"type": ["string", "null"]}}}},
+        "claims": {"type": "array", "items": {"type": "object", "additionalProperties": False, "required": ["text", "kind", "evidence_id"],
+                   "properties": {"text": {"type": "string"}, "kind": {"type": "string", "enum": ["has", "lacks"]},
+                                  "evidence_id": {"type": ["string", "null"]}}}},
         "amounts_usd": {"type": "array", "items": {"type": "number"}},
         "discount_pct": {"type": ["number", "null"]},
         "free_offer": {"type": "boolean"},
@@ -102,7 +103,10 @@ def outbound_instructions(reg: Registry, rules: list[dict[str, Any]] | None = No
     limits = "; ".join(f"{p['name']}: {x}" for p in reg.products.values() for x in p.get("limits") or [])
     return ("Read one message we are about to send to a prospect, and list only what it states. claims: each statement about what our "
             "product does, has done, includes or covers (capabilities, results, numbers about past runs, what a pilot includes), quoted "
-            "word for word, with the id of the evidence line below that states it, or null when no line states it. Greetings, questions, "
+            "word for word. kind is has for a statement that we do, have or include something, with the id of the evidence line below that "
+            "states it, or null when no line states it; a statement that something never fails, never happens or always holds is has. "
+            "kind is lacks for a statement that we do not offer, support, hold or include something, with the id of an evidence line it "
+            "contradicts, or null when it contradicts none. Greetings, questions, "
             f"offers of a call, the price itself, and which work a product takes on or does not, as its scope lines say ({limits}), are not "
             "claims. amounts_usd: every money amount it states, in any form, words "
             "included; counts, scores, percentages and dates are not money. discount_pct: a discount it offers, else null. free_offer: "
@@ -159,7 +163,7 @@ class TypedReader:
                 return ExtractionResult(facts, ans.model, ans.tokens_in, ans.tokens_out, ans.cost_usd)
             except Exception as e:  # noqa: BLE001 - a malformed answer is retried once, then refused
                 errors.append(f"{type(e).__name__}: {str(e)[:120]}")
-        raise ValueError("reader gave no valid answer: " + "; ".join(errors))
+        raise BadAnswer("reader gave no valid answer: " + "; ".join(errors))  # a model error: the event is kept, never half done
 
 
 PROPOSAL_FIELDS = {
@@ -201,6 +205,7 @@ class Subject:
     notebook: list[dict[str, Any]] | None = None  # the market notebook's confirmed patterns
     playbook: list[dict[str, Any]] | None = None  # the run playbook's open entries; each agent sees its own
     tainted: bool = False  # something here beyond the reader's facts came from a prospect's words
+    redraft: dict[str, Any] | None = None  # our draft the kernel refused, or found missing, and why: the agent writes again
     slots: list[str] | None = None  # the calendar's open slots still ahead, when the world has a calendar
 
     def is_tainted(self) -> bool:
@@ -234,8 +239,9 @@ def _cut(rows: list[Any], ranked: bool = False) -> list[Any]:
 
 
 def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], prices: dict[tuple[str, str], float], s: Subject,
-                    now: str) -> tuple[str, str, int]:
-    """System prompt (stable, cacheable) and user prompt (this step), cut to the agent's token budget. Rules are never cut."""
+                    now: str, cuts: list[str] | None = None) -> tuple[str, str, int]:
+    """System prompt (stable, cacheable) and user prompt (this step), cut to the agent's token budget. Rules are never cut. What
+    was cut, and a step still over its budget, go into `cuts`, so a decision made on a shortened view shows in the trace."""
     allowed = {k: PROPOSAL_FIELDS[k] for k in agent["may_propose"]}
     system = "\n\n".join([
         f"You are the {agent['id']} agent of a small sales operation. {agent['role']}", f"Goal: {agent['goal']}",
@@ -283,6 +289,8 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
         sections.append(("limits", {p["id"]: p["limits"] for p in reg.products.values()}, 8))
     if s.decision is not None:
         sections.append(("owner_decision", s.decision, 9))
+    if s.redraft is not None:
+        sections.append(("your_refused_draft", s.redraft, 9))
     if s.customer and {"send_first_touch", "send_followup", "send_reply"} & set(agent["may_propose"]):
         sections.append(("customer", s.customer, 8))
     if s.owner_answers and "request_approval" in agent["may_propose"]:
@@ -308,22 +316,33 @@ def compile_context(agent: dict[str, Any], reg: Registry, live: dict[str, Any], 
             break
         name, value, prio = min(sections, key=lambda x: x[2])
         if prio >= 8:
+            if cuts is not None:
+                cuts.append(f"over budget by {(len(user) - budget_chars) // 4} tokens; nothing left that may be cut")
             break  # never cut the rules, prices, facts or evidence; a too-big step is logged by tokens_in
         if isinstance(value, list) and len(value) > 1:
             sections = [(n, _cut(v, n in RANKED) if n == name else v, p) for n, v, p in sections]
+            if cuts is not None:
+                cuts.append(f"{name} halved")
         else:
             sections = [x for x in sections if x[0] != name]
+            if cuts is not None:
+                cuts.append(f"{name} dropped")
     return system, user, len(system + user) // 4
 
 
 def parse_proposals(text: str, agent: dict[str, Any]) -> tuple[list[dict[str, Any]], list[str]]:
-    """Proposals the agent may make, and why any others were dropped."""
+    """Proposals the agent may make, and why any others were dropped. An answer with no proposals list in it is not an empty
+    answer: cut off inside its JSON, it used to read as "nothing to do" and the mail went unanswered (F102). It raises ValueError."""
     try:
         data = json.loads(_strip_json_fences(text))
     except ValueError:
         start, end = text.find("{"), text.rfind("}")
-        data = json.loads(text[start:end + 1]) if start >= 0 < end else {}
+        if not 0 <= start < end:
+            raise ValueError("no JSON object in the answer") from None
+        data = json.loads(text[start:end + 1])
     raw = data.get("proposals") if isinstance(data, dict) else data
+    if not isinstance(raw, list):
+        raise ValueError("the answer has no proposals list")
     kept, dropped = [], []
     for p in raw if isinstance(raw, list) else []:
         if not isinstance(p, dict) or p.get("kind") not in agent["may_propose"]:
@@ -335,18 +354,25 @@ def parse_proposals(text: str, agent: dict[str, Any]) -> tuple[list[dict[str, An
 
 async def run_agent(models: Models, agent: dict[str, Any], reg: Registry, live: dict[str, Any], prices: dict[tuple[str, str], float],
                     s: Subject, now: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    system, user, tokens = compile_context(agent, reg, live, prices, s, now)
+    cuts: list[str] = []
+    system, user, tokens = compile_context(agent, reg, live, prices, s, now, cuts)
     m = agent["model"]
-    ans = await models.complete(system=system, user=user, model=m["primary"], fallback=m.get("fallback"), effort=m.get("effort", "low"),
-                                max_tokens=2500, purpose=f"agent:{agent['id']}")
-    try:
-        kept, dropped = parse_proposals(ans.text, agent)
-    except ValueError:
-        kept, dropped = [], ["the answer was not JSON"]
+    bad: list[str] = []
+    for _ in range(2):  # an answer cut off or not JSON, though the provider said it was finished, is asked for once more
+        ans = await models.complete(system=system, user=user, model=m["primary"], fallback=m.get("fallback"), effort=m.get("effort", "low"),
+                                    max_tokens=2500, purpose=f"agent:{agent['id']}")
+        try:
+            kept, dropped = parse_proposals(ans.text, agent)
+            break
+        except ValueError:
+            bad.append(f"{ans.model}: not JSON ({len(ans.text)} characters)")
+    else:
+        raise BadAnswer(f"agent {agent['id']}: no usable answer: " + "; ".join(bad))
     extra = _answer_object(ans.text)
     return kept, {"agent": agent["id"], "agent_version": agent["version"], "model": ans.model, "host": ans.host,
                   "tokens_in_est": tokens, "tokens_in": ans.tokens_in, "tokens_out": ans.tokens_out, "cost_usd": ans.cost_usd,
-                  "proposals": [p.get("kind") for p in kept], "dropped": dropped,
+                  "proposals": [p.get("kind") for p in kept], "dropped": dropped, **({"bad_answers": bad} if bad else {}),
+                  **({"context_cut": cuts} if cuts else {}),
                   "handoff": handoff(extra.get("handoff")), "playbook_used": extra.get("playbook_used") or []}
 
 

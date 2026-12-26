@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
-  "passed": 32,
-  "of": 32,
+  "passed": 39,
+  "of": 39,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -34,17 +34,24 @@
     "every_lead_moved_from_new": true,
     "no_writes_after_stop": true,
     "tick_after_stop_ignored": true,
+    "capability_question_answered_with_a_truthful_no": true,
+    "cut_off_answer_does_not_leave_a_question_unanswered": true,
+    "refused_draft_rewritten_and_sent": true,
+    "mail_hit_by_a_model_outage_parked_then_answered": true,
+    "mail_no_model_can_read_tried_at_each_tick_then_handed_to_the_owner": true,
+    "opt_out_the_reader_missed_caught_by_a_second_read": true,
+    "one_message_per_order_state": true,
     "secrets_never_in_trace": true
   },
   "spent_usd": 0.0,
-  "seconds": 4.9,
-  "writes": 34,
-  "world_calls": 64,
+  "seconds": 5.0,
+  "writes": 40,
+  "world_calls": 81,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
     "acc-103": "qualified",
-    "acc-104": "proposal_sent",
+    "acc-104": "opted_out",
     "acc-105": "handed_to_owner",
     "acc-106": "call_booked"
   },
@@ -120,9 +127,49 @@
       "summary": "the owner refused discount for acc-104"
     },
     {
+      "event_id": "webhook-dlv-mk-73733d7a995c533dad121b8e",
+      "status": "handled",
+      "summary": "delivery.updated for acc-101 recorded (accepted)"
+    },
+    {
+      "event_id": "e14",
+      "status": "handled",
+      "summary": "mail from kit@halyard.example (question): 1 proposals"
+    },
+    {
+      "event_id": "e15",
+      "status": "handled",
+      "summary": "mail from kit@halyard.example (question): 1 proposals; answered on a second draft"
+    },
+    {
+      "event_id": "e16",
+      "status": "accepted",
+      "summary": "kept after a failure (ModelError: HTTP 503 from every provider (mock outage, retries and fallback spent)); worked again at the next tick, try 1 of 3"
+    },
+    {
+      "event_id": "e17",
+      "status": "handled",
+      "summary": "pat@brightwater.example asked not to be contacted: recorded, no reply sent"
+    },
+    {
+      "event_id": "e18",
+      "status": "accepted",
+      "summary": "kept after a failure (BadAnswer: reader gave no valid answer: every answer broke the schema (mock)); worked again at the next tick, try 1 of 3"
+    },
+    {
+      "event_id": "e19",
+      "status": "handled",
+      "summary": "tick: nothing to do (1 open prospects); kept e16: handled, kept e18: accepted"
+    },
+    {
+      "event_id": "e20",
+      "status": "handled",
+      "summary": "tick: nothing to do (1 open prospects); kept e18: accepted"
+    },
+    {
       "event_id": "e10",
       "status": "handled",
-      "summary": "tick: 0 specialist steps for 1 actionable prospects"
+      "summary": "tick: nothing to do (1 open prospects)"
     },
     {
       "stop": {
@@ -136,5 +183,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261225T154143Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T000203Z.jsonl"
 }

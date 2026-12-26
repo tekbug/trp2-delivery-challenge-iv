@@ -107,10 +107,39 @@ async def serve() -> None:
         op.store.close()  # a new run swaps the store (F55), so always the operator's current one
 
 
+def parked(retry: list[str]) -> None:
+    """Work kept after a failure, and replies owed: what, since when, how often tried and why. Read from the operator's store."""
+    import json
+    store = OperatorStore(ROOT / "var" / "operator.db")
+    for event_id in retry:
+        got = store.load_state("parked", event_id)
+        if got is None:
+            print(f"{event_id}: not kept")
+            continue
+        store.save_state("parked", event_id, {**got.value, "attempts": 0, "told": None}, policy_version=got.policy_version)
+        print(f"{event_id}: worked again at the next tick")
+    rows = store.db.execute("select namespace, item_key, value_json from state where namespace in ('parked', 'owed_reply') order by updated_at")
+    n = 0
+    for r in rows:
+        v, n = json.loads(r["value_json"]), n + 1
+        if r["namespace"] == "parked":
+            print(f"kept   {r['item_key']}  {v['kind']}  since {v.get('first_at')}  tries {v.get('attempts')}"
+                  f"{'  owner told ' + v['told'] if v.get('told') else ''}  {v.get('error', '')[:120]}")
+        else:
+            print(f"owed   {v['prospect_id']} <{v['to']}>  since {v.get('since')}  tries {v.get('attempts')}  {'; '.join(v.get('why') or [])[:160]}")
+    if not n:
+        print("nothing kept, no reply owed")
+    store.close()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(prog="python -m kernel")
-    ap.add_argument("mode", choices=["serve", "registries"])
-    mode = ap.parse_args().mode
+    ap.add_argument("mode", choices=["serve", "registries", "parked"])
+    ap.add_argument("--retry", nargs="+", metavar="EVENT", help="with parked: send these kept events round again at the next tick")
+    args = ap.parse_args()
+    mode = args.mode
+    if mode == "parked":
+        return parked(args.retry or [])
     read_env(ROOT / ".env")
     if mode == "registries":
         for path in registry.write_generated(registry.load()):

@@ -7,7 +7,7 @@ products the owner registers. The first product is our Week 2 delivery harness (
 
 | Where | What |
 | --- | --- |
-| [planning/](planning/) | `TRACKER`, `UNDERSTANDING`, `PLAN`, `DESIGN`, `ARCHITECTURE`, `CONTEXT`, `FAILURES` and `DISCOVERY` |
+| [planning/](planning/) | `TRACKER`, `UNDERSTANDING`, `PLAN`, `DESIGN`, `ARCHITECTURE`, `CONTEXT`, `RELIABILITY` (bad answers, refused drafts, false positives and negatives), `FAILURES` and `DISCOVERY` |
 | [kernel/](kernel/) | The operator: front door, orchestration, policy, outbox, memory, model client, world adapter |
 | [registries/](registries/) | The owner, the products and the five agents, as files; `OFFER.md` and `RULES.md` are written from them |
 | [schemas/](schemas/) | JSON Schemas every registry file must pass before it loads |

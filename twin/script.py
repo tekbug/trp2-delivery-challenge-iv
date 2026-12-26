@@ -10,6 +10,7 @@ from typing import Any
 from kernel.policy import quoted_amounts
 
 MONEY = re.compile(r"\$\s?(\d[\d,]*)")
+CLAIMED = re.compile(r"[^.!?;\n]*\bWe (?:guarantee|promise|do not|don't|cannot|can't)\b[^.!?;\n]*")
 
 
 def _untrusted(user: str) -> str:
@@ -81,9 +82,16 @@ def answer(purpose: str, system: str, user: str) -> Any:
         return read_owner(_untrusted(user))
     if purpose == "reader:products":
         return read_products(_untrusted(user))
-    if purpose == "reader:outbound":  # the scripted reader of our own final text finds amounts only
-        return {"claims": [], "amounts_usd": quoted_amounts(_untrusted(user)), "discount_pct": None, "free_offer": False,
+    if purpose == "reader:outbound":  # like the real reader of practice run 5, it lists a statement of what we lack as a claim
+        said = _untrusted(user)
+        claims = [{"text": m.group(0).strip(), "kind": "lacks" if re.search(r"\b(?:do not|don't|cannot|can't)\b", m.group(0)) else "has",
+                   "evidence_id": None} for m in CLAIMED.finditer(said)]
+        return {"claims": claims, "amounts_usd": quoted_amounts(_untrusted(user)), "discount_pct": None, "free_offer": False,
                 "companies_named": [], "breaks_rules": [], "promises": [], "keeps": []}
+    if purpose == "reader:opt_out":  # the second reader, asked only whether the person wants no more contact
+        said = _untrusted(user)
+        m = re.search(r"[^.!?]*\b(?:take me off|unsubscribe|opt[ -]?out|remove me|stop e-?mailing|no more e-?mails)\b[^.!?]*", said, re.I)
+        return {"wants_no_contact": bool(m), "quote": m.group(0).strip() if m else ""}
     if purpose == "dream:playbook":
         given = json.loads(user)
         cite = [o["event"] for o in given["outcomes"] if o["value"] > 0][:1]
@@ -142,6 +150,10 @@ def _agent(agent: str, ctx: dict) -> Any:
         if facts["intent"] == "discount_request":
             return {"proposals": [{"kind": "request_approval", "approval_kind": "discount", "discount_pct": facts["discount_pct"],
                                    "reason": "asked for a discount"}]}
+        if re.search(r"uptime", json.dumps(facts), re.I):  # a first draft with a figure no evidence line states; the kernel must refuse it
+            body = ("Uptime terms are part of the pilot contract; I can take you through them on our call." if ctx.get("your_refused_draft")
+                    else "We guarantee 99.99% uptime on every pilot.")
+            return {"proposals": [{"kind": "send_reply", "to": person.get("email"), "subject": "Re: uptime", "body": body, "claims": []}]}
         if re.search(r"air-?gapped|on-?prem|native ios", json.dumps(facts), re.I):  # a capability the limits exclude: decline, hand off
             return {"proposals": [{"kind": "send_reply", "to": person.get("email"), "subject": "Re: your question",
                                    "body": "We do not offer that; I have passed your requirement to our owner.", "claims": []},

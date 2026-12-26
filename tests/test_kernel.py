@@ -286,7 +286,8 @@ def test_the_kernel_adds_the_price_history_line_only_for_a_close_or_frequent_cus
     assert sent["kit@halyard.example"][0].endswith("You took the Repository audit at $550 on 2 Nov 2026; today it is $600.")  # frequent
     assert "You took" not in sent["sam@corvid.example"][0] + sent["dana@larch.example"][0]   # a price cut; a new prospect
     found = learning.mistakes(learning.steps(op.store.db), learning._days(op.store.db), learning.outcomes(op.store.db))
-    assert [(m["agent"], m["rule"]) for m in found] == [("conversation", "RULE-09")] * 3      # cut, new prospect, own figure
+    assert {(m["agent"], m["rule"]) for m in found} == {("conversation", "RULE-09")}         # cut, new prospect, own figure; the
+    assert len({m["event"] for m in found}) == 3                                             # redraft of the last repeats its figure
 
 
 def test_the_reader_of_the_final_text_finds_and_code_decides():
@@ -311,9 +312,12 @@ def test_the_reader_of_the_final_text_finds_and_code_decides():
     dated = "We will deliver by Friday."
     assert outbound_verdict({**none, "breaks_rules": [{"rule_id": "OWN-01", "quote": "deliver by Friday"}]}, dated, SEND, v).tier == "never"
     assert outbound_verdict({**none, "breaks_rules": [{"rule_id": "RULE-99", "quote": "deliver by Friday"}]}, dated, SEND, v).allowed
+    no, sly = "We do not support air-gapped on-prem deployment.", "We have no downtime, ever."
+    assert outbound_verdict({**none, "claims": [{"text": no, "kind": "lacks", "evidence_id": None}]}, no, SEND, v).allowed  # a truthful no (F100)
+    assert outbound_verdict({**none, "claims": [{"text": sly, "kind": "lacks", "evidence_id": None}]}, sly, SEND, v).reasons[0].startswith("RULE-03")
 
 
-def test_a_send_the_reader_refuses_is_not_sent_and_without_a_reader_the_code_checks_still_hold():
+def test_a_send_the_reader_refuses_is_not_sent_and_without_a_reader_nothing_is_sent_and_the_reply_is_owed():
     import json
     from kernel.models import ModelError, ScriptedModels
     from kernel.operator import Operator
@@ -326,7 +330,7 @@ def test_a_send_the_reader_refuses_is_not_sent_and_without_a_reader_the_code_che
         if purpose == "reader:outbound":
             if down["on"]:
                 raise ModelError("no model answered")
-            return {"claims": [{"text": "we also build native iOS apps", "evidence_id": None}], "amounts_usd": [], "discount_pct": None,
+            return {"claims": [{"text": "we also build native iOS apps", "kind": "has", "evidence_id": None}], "amounts_usd": [], "discount_pct": None,
                     "free_offer": False, "companies_named": [], "breaks_rules": [], "promises": [], "keeps": []}
         if purpose != "agent:conversation":
             return answer(purpose, system, user)
@@ -353,9 +357,55 @@ def test_a_send_the_reader_refuses_is_not_sent_and_without_a_reader_the_code_che
 
     op = asyncio.run(go(Path(tempfile.mkdtemp())))
     to = [m["args"]["recipient"] for m in market.mails()]
-    assert "pat@brightwater.example" not in to and "kit@halyard.example" in to       # refused by the reader; sent when it is down
+    assert "pat@brightwater.example" not in to and "kit@halyard.example" not in to   # refused by the reader; held when it is down
     names = [r["step"] for r in op.store.db.execute("select step from steps order by id")]
-    assert "policy.claims_refused" in names and "claims_reader.unavailable" in names
+    assert "policy.claims_refused" in names and "claims_reader.unavailable" in names and names.count("reply.owed") == 2
+
+
+def test_a_mail_answered_on_its_second_draft_and_worked_again_gets_no_second_reply():
+    import json
+    from kernel.base.runtime import DeliveryContext
+    from kernel.models import ModelError, ScriptedModels
+    from kernel.operator import Operator
+    from kernel.state import OperatorStore
+    from twin.market import MockMarket
+    from twin.week import BRIEF, mail
+    reads = {"n": 0}
+
+    def script(purpose, system, user):
+        if purpose == "reader:outbound":
+            reads["n"] += 1
+            if reads["n"] == 1:
+                raise ModelError("no model answered")  # the first draft is held, the second goes out
+            return {"claims": [], "amounts_usd": [], "discount_pct": None, "free_offer": False, "companies_named": [], "breaks_rules": [],
+                    "promises": [], "keeps": []}
+        if purpose != "agent:conversation":
+            return answer(purpose, system, user)
+        c = json.loads(user)
+        return {"proposals": [{"kind": "send_reply", "to": c["latest_message_facts"]["from"], "subject": "Re: scope", "claims": [],
+                               "body": f"Hi, thank you for asking ({reads['n']}).", "prices": []}]}
+
+    market = MockMarket()
+    event = {"event_id": "m1", "kind": "mail.received", "virtual_now": "2027-01-05T10:00:00Z",
+             "payload": mail("pat@brightwater.example", "Do you build iOS apps?", message_id="m-1")}
+
+    async def go(work):
+        op = Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(script),
+                      world_factory=lambda url, token: market, root=work)
+        await op.start_session({"run_id": "r1", "brief": BRIEF, "goal": {"text": "x", "measure": "y"}, "virtual_now": "2027-01-04T08:00:00Z",
+                                "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}})
+        await asyncio.wait_for(op.ready.wait(), 10)
+        await op.deliver(event)
+        once = len(market.mails())
+        await op._handle(DeliveryContext(runtime=op.runtime, request_id="m1", kind="mail.received",  # a kept event, worked again
+                                         virtual_now="2027-01-06T09:00:00Z", payload=event["payload"]))
+        for t in list(op._tasks):
+            t.cancel()
+        return op, once
+
+    op, once = asyncio.run(go(Path(tempfile.mkdtemp())))
+    names = [r["step"] for r in op.store.db.execute("select step from steps order by id")]
+    assert once == 1 and len(market.mails()) == 1 and "reply.already_answered" in names
 
 
 def test_a_name_for_a_known_person_is_their_address_and_a_pilot_yes_is_asked_for_when_no_agent_asks():
