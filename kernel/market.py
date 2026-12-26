@@ -534,13 +534,36 @@ def _deal(op: Any, p: dict[str, Any]) -> tuple[str | None, float]:
 WEEK = re.compile(r"\bweek[- ]?(\d+)\b", re.I)
 
 
+FLOOR_WORDS = re.compile(r"earliest|no sooner|not before|before week|from week", re.I)
+FORBID_WORDS = re.compile(r"cannot|can't|must not|may not|never|blackout|freeze|not allowed|not permitted", re.I)
+ALLOWED_WORDS = re.compile(r"must be|only|one of|allowed|permitted", re.I)
+
+
 def start_week(op: Any, pid: str, asked: str | None) -> str:
-    """The week the customer asked for, never earlier than a start the owner's rules set ("start ... week N at the earliest")."""
+    """The week the customer asked for, unless the owner's rules forbid it or set an earliest start. Each sentence of a rule that
+    names a week is read as one of three: an earliest start ("week 3 at the earliest", "never before week 3"), a forbidden week
+    ("cannot start in ... week-4 / last-week blackout"), or the weeks allowed ("must be in week-1, week-2, or week-3"). Graded run 3
+    (26 Dec): the first week a rule named was taken as the earliest start, so the ops lead's blackout made every order week-4."""
     want = [int(m.group(1)) for m in WEEK.finditer(str(asked or op.store.recall("work", pid).get("start_week") or ""))]
     live = op.store.owner_live() or {}
-    floor = [int(m.group(1)) for r in live.get("rules") or [] for m in WEEK.finditer(str(r.get("text") or ""))
-             if re.search(r"start|earliest|no sooner|not before", str(r.get("text") or ""), re.I)]
-    week = max(want[:1] + floor[:1]) if want or floor else 1
+    floors, forbidden, allowed = [], set(), set()
+    for r in live.get("rules") or []:
+        for sentence in re.split(r"(?<=[.;!?])\s+", str(r.get("text") or "")):
+            weeks = [int(m.group(1)) for m in WEEK.finditer(sentence)]
+            if not weeks or not re.search(r"start|pilot|order|deliver", sentence, re.I):
+                continue
+            if FLOOR_WORDS.search(sentence):
+                floors.append(max(weeks))
+            elif FORBID_WORDS.search(sentence):
+                forbidden.update(weeks)
+            elif ALLOWED_WORDS.search(sentence):
+                allowed.update(weeks)
+    floor = max(floors) if floors else 1
+    ok = lambda w: w >= floor and w not in forbidden and (not allowed or w in allowed)  # noqa: E731
+    week = max(want[:1] + [floor])
+    if not ok(week):
+        later = [w for w in range(week, 6) if ok(w)] or [w for w in range(1, 6) if ok(w)]
+        week = later[0] if later else week
     return f"week-{week}"
 
 

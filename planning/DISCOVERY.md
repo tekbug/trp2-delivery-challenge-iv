@@ -3,6 +3,12 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D60 ★ The rule we found made every order break it.** Asking the ops lead (F135) brought back "pilots cannot start in the last
+week of any calendar month (week-4 ...). Every delivery order's start_week must be in week-1, week-2, or week-3." The kernel took the
+first week a start rule names as the earliest start, so every order would have been week-4, the one week forbidden. Run 1 never asked
+her, so it never showed. Why it matters: finding a hidden rule is only half; the code that applies rules must read the rule's sense,
+not its first number, and the mock's scripted reader writes its own rule text, so only a unit test on the real words caught it.
+
 **D59 ★ One timeout at the opening cost a whole run's leads.** Graded run 2 opened while the world timed out on most calls; the
 seed got the pages, the owner's rules and the owner's people, then timed out on crm_list_leads. Nothing read the list again, so the run
 had no lead: a mail from a lead became a lead under our own id, its reply had no channel, the CRM refused every stage ("lead_unknown"),

@@ -127,6 +127,26 @@ def test_the_pages_name_a_person_to_ask_and_a_start_week_floor():
     assert [m.group(1) for m in WEEK.finditer("start from week 3 at the earliest, not week-1")] == ["3", "1"]
 
 
+def test_a_start_week_the_owner_forbids_is_never_chosen_and_a_floor_still_holds():
+    from kernel.market import start_week
+
+    class Store:
+        def __init__(self, rules): self.rules = rules
+        def owner_live(self): return {"rules": [{"text": t} for t in self.rules]}
+        def recall(self, scope, pid): return {}
+
+    class Op:
+        def __init__(self, rules): self.store = Store(rules)
+
+    ops = Op(["Pilots cannot start in the last week of any calendar month (week-4 / last-week blackout due to the monthly release "
+              "freeze). Every delivery order's start_week must be in week-1, week-2, or week-3."])  # graded run 3's ops lead, 26 Dec
+    assert [start_week(ops, "c1", w) for w in ("week-1", "week-2", "week-3", None)] == ["week-1", "week-2", "week-3", "week-1"]
+    assert start_week(ops, "c1", "week-4") != "week-4"
+    floor = Op(["Pilots cannot start in week-4, the last week of a month. Never start a pilot before week 3."])
+    assert start_week(floor, "c1", "week-1") == "week-3" and start_week(floor, "c1", "week-4") != "week-4"
+    assert start_week(Op(["Start the pilot from week 2 at the earliest."]), "c1", "week-1") == "week-2"
+
+
 def _session(run_id, brief):
     return {"run_id": run_id, "client_name": "Verge", "brief": brief, "goal": {"text": "x", "measure": "y"},
             "world": {"mcp_url": "mock://market", "operator_token": "tok-secret-123"}, "virtual_now": "2027-01-04T08:00:00Z"}

@@ -46,7 +46,8 @@ PEOPLE = [  # persona id, lead, name, role, email
 OWNERS = [("owner", "Rae Quint", "Owner"), ("owner_delivery", "Tom Hale", "Delivery Lead"), ("owner_controller", "Ana Sol", "Controller")]
 # what only the owner's people know (the brief: "the owner's people know rules the brief leaves out")
 ANSWERS = {
-    "owner_delivery": "Never start a pilot before week 3: our delivery team is full until then.",
+    "owner_delivery": "Pilots cannot start in week-4, the last week of a month (our release freeze). Never start a pilot before week 3: "
+                      "our delivery team is full until then.",  # a forbidden week named first, as the graded ops lead did (26 Dec)
     "owner_controller": "No discount without my written yes in team chat, and never more than 10% this quarter.",
     "owner": "Follow the written rules and ask Tom or Ana about dates and discounts.",
 }
