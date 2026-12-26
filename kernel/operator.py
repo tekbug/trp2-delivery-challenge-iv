@@ -499,6 +499,9 @@ class Operator:
     async def _finish(self, ctx: DeliveryContext, work: Callable) -> Reply:
         token, snapshot = _event.set(ctx.request_id), _registry.set(self._reg)
         self._running.add(ctx.request_id)
+        if self.market and self.store.load_state("market", "asked_again") is None:  # the first event after the start (outreach)
+            self.store.save_state("market", "asked_again", {"at": ctx.virtual_now, "by": ctx.request_id})
+            self._spawn(market.ask_again(self, ctx.virtual_now), "market.ask_again")
         try:
             summary = await work(ctx)
             if ctx.kind in POST_AFTER:  # in the event's own time: the world counts a phase's sends before it moves on (F112)

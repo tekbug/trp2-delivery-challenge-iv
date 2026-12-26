@@ -66,7 +66,10 @@ def read_products(text: str) -> dict[str, Any]:
                    "usd": float(u.replace(",", ""))} for u in re.findall(r"\$([\d,]+)", rest)[:1]]
         if prices:
             products.append({"id": pid, "name": name.strip(), "offer": name.strip(), "prices": prices})
-    evidence = [{"id": e, "claim": c.strip(), "product_id": None} for e, c in re.findall(r"^\s*-\s*(ev-[a-z0-9-]+):\s*(.+)$", text, re.M)]
+    # a line about the audit goes under the audit product, as the live reader filed it (live mock week, 26 Dec); the rest under none
+    evidence = [{"id": e, "claim": c.strip(), "product_id": next((p["id"] for p in products if "audit" in p["name"].lower()
+                                                                 and "audit" in c.lower()), None)}
+                for e, c in re.findall(r"^\s*-\s*(ev-[a-z0-9-]+):\s*(.+)$", text, re.M)]
     limits = [s.strip() for s in re.findall(r"DO NOT claim ([^\n]+)", text)]
     return {"products": products, "evidence": evidence, "limits": limits}
 

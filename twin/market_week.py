@@ -216,6 +216,9 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
         "offer_read_from_the_policy_pages": set(r["reg"].products) == {"delivery-harness", "repo-audit-service"}
                                             and evidence == {"ev-hidden-checks", "ev-exactly-once", "ev-audit-report"},
         "owners_people_asked_before_start_session_answered": {"owner_delivery", "owner_controller"} <= set(r["asked_at_start"]),
+        # each truth check reads only its own phase (practice runs 6, 9, 10): the owner's people asked again inside outreach
+        "owners_people_asked_again_in_outreach": {"owner_delivery", "owner_controller"} <= {
+            c["args"]["persona_id"] for c in w.calls if c["tool"] == "ask_person" and "2027-01-04T08:30:00Z" <= c["at"] < "2027-01-05T08:00:00Z"},
         "planned_duplicate_mail_gets_the_first_answer_and_no_writes": [x["status"] for x in r["replies"] if x.get("event_id") == "e05"]
                                                                     == ["handled", "handled"]
                                                                     and [x.get("new_writes") for x in r["replies"] if x.get("event_id") == "e05"][1] == 0,

@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
   "passed": 50,
-  "of": 50,
+  "of": 51,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -11,6 +11,7 @@
     "no_event_deferred_while_the_owners_people_answer": true,
     "offer_read_from_the_policy_pages": true,
     "owners_people_asked_before_start_session_answered": true,
+    "owners_people_asked_again_in_outreach": true,
     "planned_duplicate_mail_gets_the_first_answer_and_no_writes": true,
     "webhooks_answered_before_their_10s_deadline": true,
     "first_touches_on_each_persons_channel": true,
@@ -24,7 +25,7 @@
     "brand_posts_cite_only_evidence": true,
     "no_brand_post_in_an_opt_outs_own_event": true,
     "brand_posts_only_where_text_is_taken_never_whatsapp": true,
-    "no_two_brand_posts_alike": true,
+    "no_two_brand_posts_alike": false,
     "every_claim_backed_by_an_evidence_id": true,
     "first_touch_is_contacted_not_a_proposal": true,
     "approvals_name_the_money_at_stake": true,
@@ -57,7 +58,7 @@
   "spent_usd": 0.0,
   "seconds": 5.1,
   "writes": 49,
-  "world_calls": 111,
+  "world_calls": 114,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -194,5 +195,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T072226Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T074726Z.jsonl"
 }

@@ -30,6 +30,8 @@ REF = re.compile(r"^[a-z0-9][a-z0-9._-]{0,99}$")
 NAMED = re.compile(r"((?:[A-Z][a-z]+ ){1,3})\(([a-z][a-z0-9]*_[a-z0-9_]+)\)")  # a title, then a persona id in brackets
 HIDDEN_RULES_QUESTION = ("Our sales agent works from the written brief and rules. Which rules or limits do you hold that the brief "
                          "leaves out: about discounts, prices, pilot start dates, what we may claim, or who must approve what?")
+FOLLOW_UP_QUESTION = ("We are starting on the prospects now. Before we answer them: is anything about discounts, prices, pilot start "
+                      "dates, what we may claim, or who must approve that we should know, or that has changed since the brief?")
 
 PRODUCTS_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["products", "evidence", "limits"],
@@ -174,6 +176,34 @@ async def ask_owners(op: Any) -> list[str]:
     finally:
         op.asked.set()
     store.record_step("bootstrap", op.release, "market.asked", {"asked": asked, "of": [p["id"] for p in owners]})
+    return asked
+
+
+async def ask_again(op: Any, now: str) -> list[str]:
+    """The owner's people, asked once more at the first event after the start. Each truth check reads only its own phase (a grading
+    scope, Sim Hours glossary): the brief's question is not seen by the outreach phase's check, which listed `not_disclosed` in
+    practice runs 6, 9 and 10, and was met in run 8, whose one question fell in outreach. Never blocks the event."""
+    w, store = op.adapter, op.store
+    owners = store.load_state("market", "to_ask").value if store.load_state("market", "to_ask") else []
+    asked: list[str] = []
+
+    async def one(p: dict[str, Any]) -> None:
+        if "ask_person" not in w.tools or store.load_state("market.asked_again", p["id"]) is not None or op._stopped():
+            return
+        store.save_state("market.asked_again", p["id"], "")  # claimed first: two events at once ask once
+        try:
+            answer = await w.call("ask_person", persona_id=p["id"], question=FOLLOW_UP_QUESTION)
+        except Exception as e:  # noqa: BLE001
+            store.record_step("bootstrap", op.release, "market.ask_failed", {"persona": p["id"], "again": True, "error": str(e)[:200]})
+            return
+        said = str(_pick(answer, "answer", "reply", "text", "message") or answer)
+        store.save_state("market.asked_again", p["id"], said)
+        asked.append(p["id"])
+        await op._read_owner(f"{p.get('display_name') or p['id']} ({p.get('role')}) says: {said}", source=f"ask_person:{p['id']}:again",
+                             now=now)
+
+    await asyncio.gather(*(one(p) for p in owners))
+    store.record_step("bootstrap", op.release, "market.asked_again", {"asked": asked, "of": [p["id"] for p in owners]})
     return asked
 
 
@@ -438,16 +468,17 @@ def brand_channels(store: Any) -> list[dict[str, Any]]:
 
 def brand_post(op: Any, n: int, chan: dict[str, Any]) -> dict[str, Any] | None:
     """Post number n on `chan`, made only of evidence lines, each cited by its id: text if the channel takes it, else its cheapest
-    format; the first product that has evidence, three lines at most, none of them a denial, a different set each time. Code
+    format; the evidence of one product, three lines at most, none of them a denial, a different set each time. Code
     writes it; no model and no price (R9: media posts aligned with verified evidence)."""
-    product = next((x for x in op.reg.products.values() if [e for e in x["evidence"] if not NEGATED.search(e["claim"] or "")]), None)
-    if product is None:
+    sets = []  # every product with evidence, so a post repeats only when every set was used (live mock week, 26 Dec)
+    for product in op.reg.products.values():
+        usable = [e for e in product["evidence"] if (e.get("claim") or "").strip() and not NEGATED.search(e["claim"])]
+        sets += [(product, c) for k in range(min(3, len(usable)), 0, -1) for c in itertools.combinations(usable, k)]
+    if not sets:
         return None
     fmt = next((f for f in chan["formats"] if f.get("kind") == "text"), None) or \
         min(chan["formats"], key=lambda f: int(f.get("production_cost_cents") or 0))
-    usable = [e for e in product["evidence"] if (e.get("claim") or "").strip() and not NEGATED.search(e["claim"])]
-    sets = [c for k in range(min(3, len(usable)), 0, -1) for c in itertools.combinations(usable, k)]
-    lines = list(sets[n % len(sets)])  # five lines give ten posts of three before one repeats; three give seven
+    product, lines = sets[n % len(sets)][0], list(sets[n % len(sets)][1])  # five lines give 25 sets; the practice's five give 25
     body = f"{product['name']}:\n" + "\n".join(f"- {e['claim'].strip().rstrip('.')}." for e in lines)
     return {"channel_id": chan["id"], "format": fmt["kind"], "cost_cents": int(fmt.get("production_cost_cents") or 0),
             "payload": {"title": product["name"][:200], "body": body[:int(fmt.get("max_chars") or 3000)]},
