@@ -19,7 +19,7 @@ stores; the words are ours, in `records/claims.md`. The submitted sales week is 
 | Memory is scoped, replaced rather than edited, and kept per simulated week | `memory/run-3/week-1.json`, `planning/CONTEXT.md` |
 | The agents learn inside a run and across runs: daily dreams write playbook lines, outcomes credit them, and lines with credit and no harm carry into the next run | `traces/live/graded-run-4-steps-20261226.jsonl`, `RESULTS.md` |
 | A change to an agent's instructions must pass a do-no-harm gate; at run 4's opening it refused one on a single unsafe replay | `traces/live/graded-run-4-steps-20261226.jsonl`, `releases/releases.jsonl` |
-| The evals hold 136 cases built from traces, rules, the market and our interim scenarios; 6 learning cycles were gated on them | `evals/cases.jsonl`, `releases/releases.jsonl` |
+| The evals hold 136 cases built from traces, rules, the market and our interim scenarios; 7 learning cycles were gated on them | `evals/cases.jsonl`, `releases/releases.jsonl` |
 | Cost: run 3 used 77 model calls for $0.0964; run 4 used 539 for $0.2357, of which $0.1089 was the learning cycle at its opening | `RESULTS.md` |
 
 ## Known gaps
