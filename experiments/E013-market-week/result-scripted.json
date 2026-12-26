@@ -46,7 +46,7 @@
   "spent_usd": 0.0,
   "seconds": 5.0,
   "writes": 40,
-  "world_calls": 81,
+  "world_calls": 102,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -183,5 +183,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T000203Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T061953Z.jsonl"
 }

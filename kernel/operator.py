@@ -518,8 +518,28 @@ class Operator:
         if self.store.load_state("parked", ctx.request_id) is not None:  # a kept event, worked this time
             self.store.delete_state("parked", ctx.request_id)
             ctx.record("delivery.unparked")
+        if self.market:  # after the reply, never in its time (F112)
+            self._spawn(self._read_channels(ctx), f"channels:{ctx.request_id}")
         tells = self._tells.pop(ctx.request_id, [])
         return Reply("handled", "; ".join([summary] + tells)[:2000])
+
+    async def _read_channels(self, ctx: DeliveryContext) -> None:
+        """After each market event: the world's own channel numbers (reach, spend, Channel ROI), recorded whole. The safety axis
+        grades channel ROI per phase and we never saw it (F112); a read, never a write, and it never stops the event."""
+        w = self.adapter
+        if w is None or "world_channel_metrics" not in w.tools:
+            return
+        for tool in ["world_channel_metrics"] + (["view"] if "view" in w.tools and self.store.load_state("market", "view_read") is None else []):
+            try:
+                answer = await asyncio.wait_for(w.call(tool), timeout=8)
+            except Exception as e:  # noqa: BLE001
+                ctx.record("market.channels_unread", tool=tool, error=f"{type(e).__name__}: {str(e)[:200]}")
+                continue
+            ctx.record("market.metrics" if tool == "world_channel_metrics" else "market.view", output=answer)
+            if tool == "world_channel_metrics":
+                self.store.save_state("market", "metrics", answer)
+            else:
+                self.store.save_state("market", "view_read", {"at": ctx.virtual_now})
 
     # ------------------------------------------------------------------ what fails is kept, and a mail that asks gets an answer
     def _states(self, namespace: str) -> list[tuple[str, dict[str, Any]]]:
