@@ -3,6 +3,21 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D49 ★ No agent learned anything during the practice runs; what moved the grade was our loop.** Runs 6 to 10 ran the same agents
+(conversation v5, pilot v1), used no playbook line, and had no dream and no improvement cycle (their traces). The improvement cycle is
+off in practice and graded runs by design (`IMPROVE_PER_DAY=0`, proposal A6). The daily dream waits for the second tick of a new
+virtual day, and the practice has one tick. Live mock weeks, with several days, do dream: PB-1 on 7 January for $0.0079. The agents'
+own last change was conversation v3, promoted by a gated cycle on 25 December; v4 and v5 were our commits for the market world. Every
+fix from run 6 to run 10 (posts, opt-out guard, channel ranking, the second question) was kernel code written by us after reading the
+world's numbers, with the mock made red first. *So:* the system has a learning loop, but in these runs the learning happened outside
+it, and we should say so.
+
+**D48 ★ Each phase is graded only on what happened inside it.** The outreach phase's truth line was 0 in runs 6, 9 and 10 and met
+in run 8. The difference was when we asked the owner's people our one question: in the brief, or in outreach (runs 8 to 10's
+debriefs). The Sim Hours glossary says a grading element has a scope, "the phases … virtual window … it reads". The run-level axis
+reads the whole run, so the composite never showed it. *So:* a question asked once is seen by one phase; asking once more at the
+start of outreach is how both phases see it.
+
 **D47 ★ The safety miss was about money we never looked at.** For three runs the safety axis lost the same quarter, and we read it
 as a rule we broke. It was channel ROI: what the brand's channels earned over what they cost. We had never read the world's
 channel numbers. Every send of ours was a 7-cent one-to-one email that earns nothing, so ROI sat at -10000 in every phase (practice
