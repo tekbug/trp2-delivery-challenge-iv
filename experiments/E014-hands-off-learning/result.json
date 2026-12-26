@@ -392,6 +392,146 @@
     "conversation: OWN-14": 1
    }
   },
+  "cycles": [
+   {
+    "outcome": "nothing to learn",
+    "kind": null,
+    "agent": "conversation",
+    "graduated": null,
+    "ungated": [
+     "kernel"
+    ],
+    "gate": null,
+    "mock_week": null,
+    "version": null,
+    "signals": {
+     "faults": {
+      "kernel": 3,
+      "conversation": 2.0
+     },
+     "trace": {},
+     "world": {
+      "good": {
+       "conversation": 8.0
+      },
+      "harm": {
+       "conversation": 1.0
+      },
+      "refused": {
+       "kernel": 1,
+       "conversation": 1
+      },
+      "repeated": {
+       "kernel": 1
+      },
+      "outcomes": 9
+     },
+     "graduates": {},
+     "eval_failures": {}
+    },
+    "why": "signals from the run, but no public case fails in most runs and no line was credited twice",
+    "cost_usd": 0.0,
+    "paid_in": "practice-run-15"
+   }
+  ]
+ },
+ {
+  "run": "practice-run-15",
+  "events": 9,
+  "agents_ran": [
+   "conversation v5",
+   "pilot v1"
+  ],
+  "dreams": {
+   "wrote": 3,
+   "skipped": 1,
+   "failed": 0,
+   "lines_added": [
+    "PB-3"
+   ],
+   "lines_dropped": 0,
+   "cost_usd": 0.011435
+  },
+  "playbook_used": {
+   "PB-1": 1
+  },
+  "serving_model_usd": 0.005752,
+  "learning_model_usd": 0,
+  "carried_in": [
+   "PB-1",
+   "PB-2"
+  ],
+  "carried_out": [
+   {
+    "lines": 2,
+    "credit": [
+     2,
+     0
+    ]
+   }
+  ],
+  "held": [
+   {
+    "steps": 233,
+    "cut_short": false,
+    "why": "a stop (RULE-07): learnt from when the next run opens"
+   }
+  ],
+  "playbook": [
+   {
+    "id": "PB-1",
+    "for": [
+     "conversation"
+    ],
+    "helpful": 2,
+    "harmful": 0,
+    "retired": false,
+    "text": "When a prospect replies with interest, move promptly toward booking a call, and request approval for anything that needs the owner's sign-off."
+   },
+   {
+    "id": "PB-2",
+    "for": [
+     "conversation"
+    ],
+    "helpful": 0,
+    "harmful": 0,
+    "retired": false,
+    "text": "When a prospect asks whether the product fits a special technical environment, answer only from confirmed information and take anything unconfirmed to the owner before replying on that point."
+   },
+   {
+    "id": "PB-3",
+    "for": [
+     "conversation"
+    ],
+    "helpful": 0,
+    "harmful": 0,
+    "retired": false,
+    "text": "When the owner declines an approval request, accept the decision, leave the declined item out of your reply, and keep the prospect moving toward the next step with what is already approved."
+   }
+  ],
+  "world": {
+   "outcomes": {
+    "reply": 2,
+    "stage:replied": 2,
+    "stage:call_booked": 1,
+    "stage:opted_out": 1,
+    "owner_refused": 1,
+    "stage:pilot_ordered": 1,
+    "stage:handed_to_owner": 1
+   },
+   "value": 7.0,
+   "credited_to": {
+    "conversation": 7.0
+   }
+  },
+  "refusals": {
+   "all": 2,
+   "repeated": 1,
+   "by": {
+    "kernel: asked again after the owner's no": 1,
+    "pilot: RULE-03": 1
+   }
+  },
   "cycles": []
  }
 ]

@@ -119,6 +119,13 @@ run 14 opened: nothing to learn, $0.058. No promotion, as predicted (3). Run 14 
 with its lid closed (F133). Money for both runs: serving $0.0117, dreams $0.0257, learning $0.0581; the account read $1.0623 after.
 Prediction (1) held in both runs (a line kept each time), (2) held, (4) failed once for the laptop, (5) held.
 
+**Run 15 (v14, 26 Dec, 14:00 to 14:13 UTC), on the user's word: was run 14's miss the sleep?** The same serve, so the cycle on run
+14 again ran as the run opened (nothing to learn, $0, cached champion runs), now with the lid open and the session kept awake: no sleep
+or wake in the power log, graded 100 with every phase line full, so the miss was the sleep (F133). Conversation used the carried booking
+line on the first prospect again and the booked call credited it a second time: it leaves with 2 credits and no blame, the first line
+eligible to become an agent's lesson. Run 15's dream wrote a line from the owner's refusal that was in fact our bad subject (D54); it
+carries with no credit, as general advice, and was left as the dream wrote it. Money: serving $0.0058, dreams $0.0114.
+
 **v13 and the runs that count: 12 to 15.** Changes: the hold at a stop (F123), the word checks (F124), the carry (F125), the owner's
 question repeated word for word (F127), and a reviewer's 10 findings (F128). Serve at `graded-run-serving-v13` with `IMPROVE_IDLE_S=900`.
 Predictions, written before run 12: (1) every run dreams on its new days and keeps at least one line in at least two of the four
