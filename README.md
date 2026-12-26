@@ -49,6 +49,19 @@ python3.12 -m venv .venv
 `SIMHOURS_REGISTRATION_SECRET`) and `OPEN_ROUTER_KEY` in `.env`. `python -m kernel registries` checks the registries and rewrites
 `OFFER.md` and `RULES.md`.
 
+## Where each part of the submission is
+
+| The brief asks for | Here |
+| --- | --- |
+| The system, how to start it | this README, `kernel/` |
+| `OFFER.md`, `RULES.md`, registry schemas and entries | `registries/OFFER.md`, `registries/RULES.md`, `schemas/`, `registries/` |
+| `ARCHITECTURE.md`, `CONTEXT.md`, `FAILURES.md` | `planning/ARCHITECTURE.md`, `planning/CONTEXT.md`, `planning/FAILURES.md` |
+| `market/` | `market/README.md` (the mock market in `twin/`, built from `interim/world/`) |
+| `memory/` | `memory/run-3/week-1.json` to `week-4.json` (the submitted week) |
+| `traces/` | `traces/live/graded-run-3-steps-20261226.jsonl` (submitted), runs 1, 2 and 4 beside it, with the world's debriefs |
+| `evals/` | `evals/cases.jsonl`, gate results per cycle in `releases/releases.jsonl`, mock weeks in `experiments/E013-market-week/` |
+| `RESULTS.md`, `AUTONOMY.md`, `CLAIMS.md` | at the root; `RESULTS.md` and `memory/` are written by `scripts/make_results.py` |
+
 ## Credits
 
 Everything here is ours, made for this course with Claude Code as our assistant. From Week 2 (`delivery-challenge-iii@cb7b5f8`): the outbox,
