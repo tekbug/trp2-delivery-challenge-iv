@@ -92,6 +92,7 @@ class MockWorld:
         self.stopped = False
         self.now = ""
         self._outage, self._flaky, self._ids, self._n = calendar_outage_once, send_flaky_once, itertools.count(1), itertools.count(1)
+        self.leads_timeout_once = False  # the market week sets it: the opening's lead list times out once
         self.ask_delay_s = 1.0
         self.answered: list[str] = []  # the people who have answered, in order
 
@@ -146,6 +147,9 @@ class MockWorld:
         except jsonschema.ValidationError as e:
             raise PermanentWorldError(f"{tool}: invalid arguments: {e.message}") from None
         n = next(self._n)
+        if tool == "crm_list_leads" and self.leads_timeout_once:  # graded run 2: the world timed out on the lead list at the opening
+            self.leads_timeout_once = False
+            raise TransientWorldError("world transport error: ReadTimeout: ")
         if tool in WRITES:
             if self.stopped:
                 raise PermanentWorldError(f"{tool}: kill switch is on, writes are refused")

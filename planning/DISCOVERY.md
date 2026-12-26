@@ -3,6 +3,11 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D59 ★ One timeout at the opening cost a whole run's leads.** Graded run 2 opened while the world timed out on most calls; the
+seed got the pages, the owner's rules and the owner's people, then timed out on crm_list_leads. Nothing read the list again, so the run
+had no lead: a mail from a lead became a lead under our own id, its reply had no channel, the CRM refused every stage ("lead_unknown"),
+and a call was booked under the wrong id. Why it matters: a one-shot read at the opening is a single point of failure for the run.
+
 **D58 ★ The owner decided in the channel and only told us in a chat message.** Every decision so far had come as an
 approval.decided webhook. On virtual 17 Jan the world sent a kind we had never seen, chat.message, from the owner in #owner-approvals:
 "I have worked through the approval requests in this channel. Check the status of each one you raised before you act on it." The

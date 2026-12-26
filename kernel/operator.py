@@ -155,6 +155,7 @@ class Operator:
         self.in_flight: dict[str, str] = {}
         self._tasks: set[asyncio.Task] = set()
         self._locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+        self._lead_lock = asyncio.Lock()  # one lead list read again at a time (graded run 2)
         self._sem = asyncio.Semaphore(4)
         self._tells: defaultdict[str, list[str]] = defaultdict(list)
         self._basis: dict[str, str] = {}
@@ -564,6 +565,8 @@ class Operator:
     async def _handle(self, ctx: DeliveryContext) -> Reply:
         if self._stopped():
             return Reply("ignored", "stopped by the owner: no work after a stop")
+        if self.market and self.store.load_state("market", "leads_loaded") is None:
+            await self._load_leads_again(ctx)
         work = {"tick": self._on_tick, "mail.received": self._on_mail, "approval.decided": self._on_approval, "chat.message": self._on_chat,
                 "owner.changed": self._on_owner, "call.updated": self._on_update, "delivery.updated": self._on_update}.get(ctx.kind)
         if work is None:
@@ -1391,6 +1394,17 @@ class Operator:
             self.store.set_stage(pid, "opted_out", at=ctx.virtual_now, event=ctx.request_id)
             await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "opted_out", "reason": "asked not to be contacted"}, "kernel")
         return f"{sender} asked not to be contacted: recorded, no reply sent"
+
+    async def _load_leads_again(self, ctx: DeliveryContext) -> None:
+        """The opening's lead list failed (graded run 2): read it again before this event is worked; a failure waits for the next one."""
+        async with self._lead_lock:
+            if self.store.load_state("market", "leads_loaded") is not None:
+                return
+            try:
+                seen = await asyncio.wait_for(market.load_leads(self), timeout=20.0)
+                ctx.record("market.leads_loaded", again=True, **seen)
+            except Exception as e:  # noqa: BLE001  the event goes on; the next one tries again
+                ctx.record("market.leads_unread", error=f"{type(e).__name__}: {str(e)[:200]}")
 
     async def _on_chat(self, ctx: DeliveryContext) -> str:
         """A team-chat message. Graded run 1 (26 Dec): the owner wrote in #owner-approvals "I have worked through the approval requests

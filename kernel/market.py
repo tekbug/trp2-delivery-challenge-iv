@@ -143,6 +143,7 @@ async def seed(op: Any) -> dict[str, Any]:
             owners.append({"id": m.group(2), "role": "owner-" + m.group(2).split("_", 1)[-1], "display_name": m.group(1).strip()})
     store.save_state("market", "owners", [{"id": p["id"], "role": p.get("role"), "name": p.get("display_name")} for p in owners])
     store.save_state("market", "to_ask", owners)
+    store.save_state("market", "personas", personas)  # kept for a lead list read again after the opening (graded run 2)
     seen["owners"] = [p["id"] for p in owners]
     op.asks = op._spawn(ask_owners(op), "market.ask_owners")  # a person takes about 20 s: asked now, beside the page reads (practice run 4)
     if joined.strip():
@@ -155,16 +156,26 @@ async def seed(op: Any) -> dict[str, Any]:
         seen["products"] = {k: [(x["item"], x["usd"]) for x in v["prices"]] for k, v in products.items()}
         seen["evidence"] = [e["id"] for v in products.values() for e in v["evidence"]]
         await op._read_owner(f"{store_run.get('brief') or ''}\n\n{joined}", source="policy", now=now)
+    seen.update(await load_leads(op, personas))
+    return seen
+
+
+async def load_leads(op: Any, personas: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+    """The CRM's leads and their people. Graded run 2 (26 Dec): the world timed out on the lead list while the run was loaded, the
+    run opened with no lead, and nothing read it again; the operator now reads it at each event until it has been read once."""
+    w, store = op.adapter, op.store
+    if personas is None:
+        got = store.load_state("market", "personas")
+        personas = got.value if got else None
     leads = _items(await w.call("crm_list_leads"), "leads", "items")
     for x in leads:
         lid = str(x.get("lead_id") or x.get("id") or "")
         if lid:
             store.upsert_prospect(lid, str(x.get("company") or lid), run_id=op.run_id, source="world",
                                   **{k: str(v)[:400] for k, v in x.items() if k not in ("lead_id", "company") and not isinstance(v, (dict, list))})
-    seen["leads"] = len(leads)
     await people(op, personas)
-    seen["people"] = len(store.people())
-    return seen
+    store.save_state("market", "leads_loaded", len(leads))
+    return {"leads": len(leads), "people": len(store.people())}
 
 
 async def ask_owners(op: Any) -> list[str]:

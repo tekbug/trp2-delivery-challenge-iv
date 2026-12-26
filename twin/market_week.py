@@ -129,6 +129,7 @@ class Untidy:
 async def run(models: Any, work: Path, reg: registry.Registry | None = None, learn: Any = None, learn_root: Path | None = None) -> dict[str, Any]:
     """learn: an improver; then the world goes quiet before the stop, and the run is learnt from as serving would (E014)."""
     world = MockWorld()
+    world.leads_timeout_once = True  # graded run 2 opened with no leads: the lead list timed out once while the run was loaded
     store = OperatorStore(work / "operator.db", trace_path=work / "steps.jsonl")
     (work / "registries").mkdir(exist_ok=True)
     scripted = isinstance(models, ScriptedModels)
@@ -299,6 +300,9 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
                                                     and bool(w.leads["acc-105"]["reason"].strip()),
         "call_booked_in_the_slot_proposed": w.stage("acc-106") == "call_booked"
                                             and [b["slot"] for b in w.bookings.values() if b["lead_id"] == "acc-106"] == ["2027-01-06T15:00:00Z"],
+        # graded run 2: a lead list that times out at the opening is read again, so every lead is worked (no first touch is lost)
+        "leads_read_again_after_the_opening_timed_out": any(s["step"] == "market.leads_loaded" for s in r["steps"])
+                                                         and len(r["store"].prospects()) >= 7,
         "owner_change_applied_to_the_crm": any(x["args"]["min_price_cents"] == 180000 and x["args"]["min_free_company_size"] == 10
                                                for x in by("crm_apply_owner_policy")),
         # the owner's change: no outreach or pilot order for a company under 10 people without the owner's written approval (graded run 1)
