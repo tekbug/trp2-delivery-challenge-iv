@@ -595,3 +595,28 @@ def test_a_mail_deferred_by_a_model_error_is_handled_when_the_same_event_comes_a
     assert first["status"] == "deferred" and again["status"] == "handled" and "already handled" not in again.get("summary", "")
     assert "already handled under another event" in other.get("summary", "")
     assert sum(1 for w in market.writes if w["tool"] == "mail_send" and w["args"]["recipient"] == "kit@halyard.example") == 1
+
+
+def test_a_pilot_refusal_that_means_no_approval_needed_is_not_shown_to_agents_as_a_no():
+    """Graded run 1 (26 Dec): the owner refused c3's pilot with "an order at the price in force does not need my approval"; the kernel
+    ordered it, but owner_answers told conversation "no", so for c1's same pilot it neither asked nor ordered and wrote that the owner
+    had refused. A no that the kernel read as "no approval needed" goes to the agents as that."""
+    import tempfile
+    from pathlib import Path
+
+    from kernel import registry
+    from kernel.models import ScriptedModels
+    from kernel.operator import Operator
+    from kernel.state import OperatorStore
+    from twin.script import answer
+    work = Path(tempfile.mkdtemp())
+    op = Operator(store=OperatorStore(work / "operator.db"), registry=registry.load(), models=ScriptedModels(answer),
+                  world_factory=lambda url, token: None, root=work)
+    for key, kind, prop in (("k-pilot", "pilot_order", {"product_id": "product-a", "item": "pilot", "usd": 4000}),
+                            ("k-disc", "discount", {"product_id": "product-a", "item": "pilot", "usd": 4000, "discount_pct": 20})):
+        op.store.ask_approval(key, "", kind, prop, at="2027-01-01T00:00:00Z")
+        op.store.decide_approval(key, {"approved": False, "note": "Not approved. An order at the price in force does not need my approval."})
+    assert [a["answer"] for a in op._owner_answers()] == ["no", "no"]          # before the kernel read the note
+    op.store.set_owner_live({**op._live(), "orders_at_live_price_need_approval": False}, source="test")
+    got = {a["about"]: a["answer"] for a in op._owner_answers()}
+    assert got["discount"] == "no" and got["pilot_order"].startswith("not needed")  # a discount refused is still a no

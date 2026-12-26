@@ -1008,10 +1008,15 @@ class Operator:
     def _owner_answers(self) -> list[dict[str, Any]]:
         """The owner's decisions so far in this run, so an agent learns from a no given on another prospect (the user, 25 Dec)."""
         out = []
+        # a pilot "no" whose note the kernel read as "an order at the price in force needs no approval" is not a no: the kernel placed
+        # that order, and a plain "no" made conversation tell the next prospect the owner had refused their pilot (graded run 1, 26 Dec)
+        free = self._live().get("orders_at_live_price_need_approval") is False
         for a in self.store.approvals():
             if a["status"] in ("approved", "refused"):
                 asked = {k: a["proposal"].get(k) for k in ("product_id", "item", "usd", "discount_pct") if a["proposal"].get(k) is not None}
-                out.append({"about": a["kind"], "asked": asked, "answer": "yes" if a["status"] == "approved" else "no"})
+                answer = "yes" if a["status"] == "approved" else (
+                    "not needed: an order at the live price goes ahead without approval" if free and a["kind"] == "pilot_order" else "no")
+                out.append({"about": a["kind"], "asked": asked, "answer": answer})
         return out
 
     def _refused_already(self, kind: str, discount_pct: float | None) -> bool:

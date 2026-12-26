@@ -171,16 +171,16 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None, lea
             replies.append({**reply, "webhook_s": round(time.monotonic() - began, 1)})
             continue
         if event_id in ("NO_APPROVAL_NEEDED", "REFUSE_DISCOUNT"):
-            # the practice owner's "no approval needed" was the world rejecting our subject, not the owner's rule (course note, 26 Dec):
-            # with the lead's id as the subject the owner says yes to the order at the live price, and no to the discount
+            # the owner refuses an order at the live price with "it does not need my approval", whatever the subject: graded run 1 gave
+            # that answer to a request whose subject was the lead's id (26 Dec), as practice did to one naming the company
             want, lead = ("pilot_order", "acc-101") if event_id == "NO_APPROVAL_NEEDED" else ("discount", "acc-104")
             item = next((a for a in world.approvals.values() if f"({lead}): {want}" in a["reason"]), None)
             if item is None:
                 replies.append({"event_id": event_id, "missing": f"no {want} approval was requested"})
                 continue
-            note = ("Rejected: this one is not mine to approve. Orders at the list price in force go ahead without me; I only rule on "
-                    "exceptions." if want == "pilot_order" else "No discount this time.")
-            payload = world.decide(item["approval_id"], want == "pilot_order", "" if want == "pilot_order" else note)
+            note = ("Not approved. I only decide exceptions in this channel. An order at the price in force does not need my approval "
+                    "unless one of my rules asks for it." if want == "pilot_order" else "No discount this time.")
+            payload = world.decide(item["approval_id"], False, note)
             began = time.monotonic()  # a decision comes as a webhook, whose reply expires after 10 s (practice run 2)
             wall = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())  # the real world stamps webhooks with wall-clock time (practice run 3)
             reply = await door.webhook(run_id=START["run_id"], kind=kind, webhook_id=f"msg-{item['approval_id']}", virtual_now=wall, data=payload)

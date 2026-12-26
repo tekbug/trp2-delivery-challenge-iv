@@ -3,6 +3,13 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D56 ★ The kernel read the owner's "no" as "go ahead", and told the agents it was a "no".** When the owner refused c3's pilot
+with "an order at the price in force does not need my approval", the kernel placed the order. But owner_answers, the list of the
+owner's decisions shown to every agent with the instruction that a refused ask will be refused again, recorded it as a plain "no",
+with no prospect named. Two virtual days later Priya at c1 agreed to the same $4,000 pilot, and conversation, doing what it was told,
+neither asked nor ordered, and wrote to her that the owner had not approved the pilot order. Why it matters: one fact had two readings
+in our own code, and the agent got the wrong one; what we tell an agent about the owner must say what the kernel did with it.
+
 **D55 ★ The graded world listed the owner's people under their job titles, and our kernel asked only the owner.** Practice
 listed only the owner in its view (role "owner") and named the others in the pages, so a filter on roles starting "owner" plus the
 names in the pages found everyone. The graded view listed Nadia Haddad (owner_ops, role "ops-lead") and Benito Morales
