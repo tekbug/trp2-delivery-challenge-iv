@@ -3,6 +3,15 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D53 ★ The loop closed once, with no hand in it: a line the dream wrote in one run earned the world's credit in the next.** Run
+13's dream wrote "When a prospect replies with interest, move promptly toward booking a call, and request approval for anything that
+needs the owner's sign-off." It went on to run 14 with no credit; conversation used it on the first prospect and the call was booked,
+so it left run 14 with one credit and no blame. The other carried line earned nothing in run 14 and stayed behind, as the carry rule
+says. The cycle that ran when run 14 opened found nothing to learn ($0.058): no line had two credits yet (`curve.md`). Why it
+matters: the loop now runs end to end on its own; the next credit would make that line a candidate for conversation's lessons. Run 14
+also lost one case to the laptop, not the agents: the lid was closed on battery and the Mac slept while the opt-out mail waited
+(F133).
+
 **D52 ★ The dream was silent because the run's best outcome was credited to no one.** We read six empty dreams as a shy model.
 Rebuilding each dream's input from run 12's store showed that five of its six outcomes had no agent behind them. Conversation booked
 P1's call and asked the owner to approve the pilot in one step; the call outcome took that step's credit, so the owner's answer and the

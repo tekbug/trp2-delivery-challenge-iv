@@ -112,6 +112,13 @@ three runs keep a line; (2) lines go on with their credit, and a line used on th
 prospect's call is the only valued outcome after an agent's work in this scenario; (3) so no line reaches two credits before run 15, and
 the lesson cycle on it would start when a run after 15 opens; (4) every run grades 100; (5) cycles cost at most $0.30 each.
 
+**Runs 13 and 14 (v14, 26 Dec, 13:26 to 13:54 UTC), the end of the series on the user's word.** From `curve.py` (`curve.md`,
+`result.json`): run 13 graded 100, its dreams kept 2 lines and carried both on; run 14 carried them in, conversation used one on the
+first prospect, the booked call credited it, and it left with 1 credit; run 14's dream added a third line. The cycle on run 13 ran when
+run 14 opened: nothing to learn, $0.058. No promotion, as predicted (3). Run 14 graded 88: the opt-out reply expired while the Mac slept
+with its lid closed (F133). Money for both runs: serving $0.0117, dreams $0.0257, learning $0.0581; the account read $1.0623 after.
+Prediction (1) held in both runs (a line kept each time), (2) held, (4) failed once for the laptop, (5) held.
+
 **v13 and the runs that count: 12 to 15.** Changes: the hold at a stop (F123), the word checks (F124), the carry (F125), the owner's
 question repeated word for word (F127), and a reviewer's 10 findings (F128). Serve at `graded-run-serving-v13` with `IMPROVE_IDLE_S=900`.
 Predictions, written before run 12: (1) every run dreams on its new days and keeps at least one line in at least two of the four
