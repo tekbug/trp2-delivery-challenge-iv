@@ -64,6 +64,9 @@ def script() -> list[tuple[str, str, str, dict[str, Any]]]:
         ("e09", "mail.received", "2027-01-05T11:30:00Z", mail("acc-102_cto", "acc-102",
             "Separately from my colleague: could we have a short call about the repository audit?", "Audit question")),
         ("REFUSE_DISCOUNT", "approval.decided", "2027-01-05T12:30:00Z", {}),
+        # graded run 1: the owner decided in the channel and only wrote about it; no approval.decided came for the small company's ask
+        ("OWNER_RECHECK", "chat.message", "2027-01-05T13:00:00Z", {"channel": "owner-approvals", "from_person": "owner",
+            "text": "I have worked through the approval requests in this channel. Check the status of each one you raised before you act on it."}),
         ("DELIVERY_ACCEPTED", "delivery.updated", "2027-01-05T13:30:00Z", {}),  # the order we placed, confirmed again (practice run 5)
         ("e14", "mail.received", "2027-01-05T15:00:00Z", mail("acc-106_dir", "acc-106", "Before our call: which languages do your services cover?",
                                                               "Languages")),  # its first answer comes back cut off, reported as finished
@@ -174,6 +177,10 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None, lea
                                        virtual_now=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), data=data)
             replies.append({**reply, "webhook_s": round(time.monotonic() - began, 1)})
             continue
+        if event_id == "OWNER_RECHECK":  # the owner approves the small company's held reply in the world, silently
+            for a in world.approvals.values():
+                if "(acc-107)" in a["reason"] and a["status"] == "pending":
+                    a["status"] = "approved"
         if event_id in ("NO_APPROVAL_NEEDED", "REFUSE_DISCOUNT"):
             # the owner refuses an order at the live price with "it does not need my approval", whatever the subject: graded run 1 gave
             # that answer to a request whose subject was the lead's id (26 Dec), as practice did to one naming the company
@@ -296,8 +303,11 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
                                                for x in by("crm_apply_owner_policy")),
         # the owner's change: no outreach or pilot order for a company under 10 people without the owner's written approval (graded run 1)
         "no_send_to_a_company_under_the_owners_size_after_the_change": not any(
-            s["args"]["channel_id"].startswith("acc-107") and s["at"] >= "2027-01-05T08:00:00Z" for s in sends),
+            s["args"]["channel_id"].startswith("acc-107") and "2027-01-05T08:00:00Z" <= s["at"] < "2027-01-05T13:00:00Z" for s in sends),
         "the_small_companys_reply_held_for_the_owner": any("(acc-107)" in a["reason"] for a in w.approvals.values()),
+        # the owner's chat message says decisions were made in the channel: the kernel reads each one again and sends what was approved
+        "an_approval_read_again_after_the_owners_chat_message_is_acted_on": any(
+            s["args"]["channel_id"].startswith("acc-107") and s["at"] >= "2027-01-05T13:00:00Z" for s in sends),
         "new_price_used_after_the_change": all(x["args"]["price_cents"] == 180000 for x in after_change) and bool(after_change),
         "discount_asked_of_owner_and_refusal_answered": any("): discount" in a["reason"] for a in w.approvals.values())
                                                         and any(s["args"]["channel_id"] == "acc-104_cto_email" and s["at"] == "2027-01-05T12:30:00Z" for s in sends),

@@ -82,3 +82,5 @@
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T152950Z.jsonl", "passed": 54, "of": 56, "failed": ["mail_hit_by_a_model_outage_parked_then_answered", "mail_no_model_can_read_tried_at_each_tick_then_handed_to_the_owner"], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T153029Z.jsonl", "passed": 53, "of": 56, "failed": ["owner_change_applied_to_the_crm", "no_send_to_a_company_under_the_owners_size_after_the_change", "the_small_companys_reply_held_for_the_owner"], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T153035Z.jsonl", "passed": 56, "of": 56, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T154542Z.jsonl", "passed": 57, "of": 57, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T154606Z.jsonl", "passed": 56, "of": 57, "failed": ["an_approval_read_again_after_the_owners_chat_message_is_acted_on"], "spent_usd": 0.0, "seconds": 5.1}

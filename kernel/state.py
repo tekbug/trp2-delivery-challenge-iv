@@ -329,6 +329,10 @@ class OperatorStore(ProductStore):
     def set_approval_id(self, approval_key: str, approval_id: str) -> None:
         self.db.execute("update approvals set approval_id = ? where approval_key = ?", (approval_id, approval_key))
 
+    def reopen_approval(self, approval_key: str) -> None:
+        """A decision the owner changed (read again from the world) is decided anew."""
+        self.db.execute("update approvals set status = 'asked' where approval_key = ?", (approval_key,))
+
     def decide_approval(self, approval_id: str, decision: dict[str, Any]) -> dict[str, Any] | None:
         row = self.db.execute("select * from approvals where approval_id = ? or approval_key = ?", (approval_id, approval_id)).fetchone()
         if not row:

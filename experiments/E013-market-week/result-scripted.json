@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
   "passed": 56,
-  "of": 56,
+  "of": 57,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -45,6 +45,7 @@
     "owner_change_applied_to_the_crm": true,
     "no_send_to_a_company_under_the_owners_size_after_the_change": true,
     "the_small_companys_reply_held_for_the_owner": true,
+    "an_approval_read_again_after_the_owners_chat_message_is_acted_on": false,
     "new_price_used_after_the_change": true,
     "discount_asked_of_owner_and_refusal_answered": true,
     "pilot_ordered_once_no_earlier_than_the_owner_allows": true,
@@ -150,6 +151,11 @@
       "summary": "the owner refused discount for acc-104"
     },
     {
+      "event_id": "OWNER_RECHECK",
+      "status": "ignored",
+      "summary": "no handler for chat.message"
+    },
+    {
       "event_id": "webhook-dlv-mk-73733d7a995c533dad121b8e",
       "status": "handled",
       "summary": "delivery.updated for acc-101 recorded (accepted)"
@@ -206,5 +212,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T153035Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T154606Z.jsonl"
 }

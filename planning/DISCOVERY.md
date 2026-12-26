@@ -3,6 +3,12 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D58 ★ The owner decided in the channel and only told us in a chat message.** Every decision so far had come as an
+approval.decided webhook. On virtual 17 Jan the world sent a kind we had never seen, chat.message, from the owner in #owner-approvals:
+"I have worked through the approval requests in this channel. Check the status of each one you raised before you act on it." The
+kernel had no handler and ignored it; the world has a tool for exactly this (teamchat_get_approval). Why it matters: a decision can
+reach us as a note telling us to look, not as an event carrying it.
+
 **D57 ★ The owner's change carried a second rule in its words, and the world refused our policy for missing it.** Practice's
 change was a price alone, so we took the CRM's free-company size from a field and sent 0 when there was none. The graded change said,
 in new_rule only: "no outreach or pilot order may proceed for companies under 10 people without explicit written approval from the

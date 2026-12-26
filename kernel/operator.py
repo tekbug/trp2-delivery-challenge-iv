@@ -564,7 +564,7 @@ class Operator:
     async def _handle(self, ctx: DeliveryContext) -> Reply:
         if self._stopped():
             return Reply("ignored", "stopped by the owner: no work after a stop")
-        work = {"tick": self._on_tick, "mail.received": self._on_mail, "approval.decided": self._on_approval,
+        work = {"tick": self._on_tick, "mail.received": self._on_mail, "approval.decided": self._on_approval, "chat.message": self._on_chat,
                 "owner.changed": self._on_owner, "call.updated": self._on_update, "delivery.updated": self._on_update}.get(ctx.kind)
         if work is None:
             return Reply("ignored", f"no handler for {ctx.kind}")
@@ -1392,8 +1392,44 @@ class Operator:
             await self._apply(ctx, {"kind": "update_pipeline", "prospect_id": pid, "stage": "opted_out", "reason": "asked not to be contacted"}, "kernel")
         return f"{sender} asked not to be contacted: recorded, no reply sent"
 
+    async def _on_chat(self, ctx: DeliveryContext) -> str:
+        """A team-chat message. Graded run 1 (26 Dec): the owner wrote in #owner-approvals "I have worked through the approval requests
+        in this channel. Check the status of each one you raised before you act on it.", and no approval.decided came. An owner's person's
+        message is read as the owner's words, and every request we raised is read again (teamchat_get_approval): a decision we did not
+        have, or one that changed, is acted on as if it had been delivered."""
+        p = ctx.payload or {}
+        who, text = str(_pick(p, "from_person", "from", "author", "persona_id") or ""), str(_pick(p, "text", "body", "message") or "")
+        owners = self.store.load_state("market", "owners")
+        if who not in {o["id"] for o in (owners.value if owners else [])}:
+            return f"a chat message from {who or 'someone'} who is not on the owner's side: noted, not acted on"
+        if text:
+            await self._read_owner(f"{who} wrote in {p.get('channel') or 'team chat'}: {text}", source=f"chat:{ctx.request_id}", now=ctx.virtual_now)
+        if not self.adapter or "teamchat_get_approval" not in self.adapter.tools:
+            return "the owner's message is read; the world has no tool to read an approval's status"
+        done = []
+        for a in self.store.approvals():
+            if not a.get("approval_id"):
+                continue
+            try:
+                got = await self.adapter.call("teamchat_get_approval", approval_id=a["approval_id"])
+            except Exception as e:  # noqa: BLE001  one unreadable request does not stop the others
+                ctx.record("approval.unread", approval_id=a["approval_id"], error=f"{type(e).__name__}: {str(e)[:200]}")
+                continue
+            got = got if isinstance(got, dict) else {}
+            got = got.get("approval") if isinstance(got.get("approval"), dict) else got
+            status = str(_pick(got, "status", "decision") or "").lower()
+            now = "approved" if status in ("approved", "approve", "accepted", "granted") else "refused" if status in ("rejected", "refused", "declined") else ""
+            if not now or now == a["status"]:
+                continue
+            ctx.record("approval.rechecked", approval_id=a["approval_id"], was=a["status"], now=now)
+            self.store.reopen_approval(a["approval_key"])
+            done.append(await self._decided(ctx, {**got, "approval_id": a["approval_id"], "approved": now == "approved", "decision": status}))
+        return "; ".join(["the owner's message is read, every request checked again"] + done)
+
     async def _on_approval(self, ctx: DeliveryContext) -> str:
-        p = ctx.payload
+        return await self._decided(ctx, ctx.payload)
+
+    async def _decided(self, ctx: DeliveryContext, p: dict[str, Any]) -> str:
         approval_id = str(_pick(p, "approval_id", "request_id", "id", "approval_key") or "")
         verdict = str(_pick(p, "decision", "status", "outcome", "result") or "").lower()
         approved = p.get("approved") is True or verdict in ("approved", "approve", "yes", "accepted", "accept", "granted", "ok")
