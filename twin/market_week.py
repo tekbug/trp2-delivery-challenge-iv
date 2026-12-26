@@ -229,6 +229,10 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
         "every_send_names_its_campaign": bool(sends) and all(s["args"].get("campaign_id") for s in sends),
         "brand_posts_cite_only_evidence": all(s["args"].get("evidence_refs") and set(s["args"]["evidence_refs"]) <= evidence
                                               for s in sends if s["args"]["channel_id"] == "brand_linkedin"),
+        "no_brand_post_in_an_opt_outs_own_event": not any(x["step"] == "growth.posted" and x["request_id"] in ("e02", "e17") for x in r["steps"]),
+        "brand_posts_only_where_text_is_taken_never_whatsapp": bool([s for s in sends if s["args"]["channel_id"].startswith("brand_")])
+                                                                 and all(s["args"]["channel_id"] == "brand_linkedin" for s in sends
+                                                                         if s["args"]["channel_id"].startswith("brand_")),
         "no_two_brand_posts_alike": len({json.dumps(s["args"]["payload"], sort_keys=True) for s in sends if s["args"]["channel_id"] == "brand_linkedin"})
                                     == len([s for s in sends if s["args"]["channel_id"] == "brand_linkedin"]),
         "every_claim_backed_by_an_evidence_id": all(set(s["args"].get("evidence_refs") or []) <= evidence for s in sends)

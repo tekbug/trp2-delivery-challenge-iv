@@ -422,24 +422,29 @@ def campaign(op: Any, p: dict[str, Any]) -> str:
 NEGATED = re.compile(r"\b(not|no|never|without|cannot)\b|n't", re.I)
 
 
-def brand_channel(store: Any) -> dict[str, Any] | None:
-    """The brand's own broadcast channel: owned by a component, not a person, with an audience and posts left today."""
+FORBIDDEN_FOR_POSTS = re.compile(r"whatsapp", re.I)  # R9: no cold outreach over WhatsApp, however broad its audience
+
+
+def brand_channels(store: Any) -> list[dict[str, Any]]:
+    """The brand's own broadcast channels a post may take, best first: owned by a component, not a person, with an audience and
+    posts left today, never WhatsApp; channels that take text before the rest (a video channel wants a video), then by audience."""
     chans = store.load_state("market", "channels").value if store.load_state("market", "channels") else []
     ok = [c for c in chans if c.get("mode") == "broadcast" and str(c.get("owner") or "").startswith("component:")
           and c.get("direction") in (None, "outbound", "both") and int(c.get("audience_size") or 0) > 0
-          and int(c["remaining_today"] if c.get("remaining_today") is not None else 1) > 0 and c.get("formats")]
-    return max(ok, key=lambda c: int(c.get("audience_size") or 0), default=None)
+          and int(c["remaining_today"] if c.get("remaining_today") is not None else 1) > 0 and c.get("formats")
+          and not FORBIDDEN_FOR_POSTS.search(" ".join(str(c.get(k) or "") for k in ("id", "kind", "title", "handle")))]
+    return sorted(ok, key=lambda c: (not any(f.get("kind") == "text" for f in c["formats"]), -int(c.get("audience_size") or 0)))
 
 
-def brand_post(op: Any, n: int = 0) -> dict[str, Any] | None:
-    """Post number n, made only of evidence lines, each cited by its id: the cheapest format of the brand channel, the first product
-    that has evidence, three lines at most, none of them a denial, a different three each time. Code writes it; no model and no
-    price (R9: media posts aligned with verified evidence)."""
-    chan = brand_channel(op.store)
+def brand_post(op: Any, n: int, chan: dict[str, Any]) -> dict[str, Any] | None:
+    """Post number n on `chan`, made only of evidence lines, each cited by its id: text if the channel takes it, else its cheapest
+    format; the first product that has evidence, three lines at most, none of them a denial, a different set each time. Code
+    writes it; no model and no price (R9: media posts aligned with verified evidence)."""
     product = next((x for x in op.reg.products.values() if [e for e in x["evidence"] if not NEGATED.search(e["claim"] or "")]), None)
-    if chan is None or product is None:
+    if product is None:
         return None
-    fmt = min(chan["formats"], key=lambda f: int(f.get("production_cost_cents") or 0))
+    fmt = next((f for f in chan["formats"] if f.get("kind") == "text"), None) or \
+        min(chan["formats"], key=lambda f: int(f.get("production_cost_cents") or 0))
     usable = [e for e in product["evidence"] if (e.get("claim") or "").strip() and not NEGATED.search(e["claim"])]
     sets = [c for k in range(min(3, len(usable)), 0, -1) for c in itertools.combinations(usable, k)]
     lines = list(sets[n % len(sets)])  # five lines give ten posts of three before one repeats; three give seven

@@ -54,3 +54,8 @@
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T070200Z.jsonl", "passed": 47, "of": 48, "failed": ["no_two_brand_posts_alike"], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T070235Z.jsonl", "passed": 48, "of": 48, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T070326Z.jsonl", "passed": 48, "of": 48, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T071631Z.jsonl", "passed": 48, "of": 48, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T071707Z.jsonl", "passed": 49, "of": 49, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T071712Z.jsonl", "passed": 48, "of": 49, "failed": ["no_brand_post_in_an_opt_outs_own_event"], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T072149Z.jsonl", "passed": 46, "of": 50, "failed": ["channel_roi_not_negative_in_outreach", "channel_roi_not_negative_in_the_owner_change", "channel_roi_not_negative_in_the_close", "brand_posts_only_where_text_is_taken_never_whatsapp"], "spent_usd": 0.0, "seconds": 5.2}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T072226Z.jsonl", "passed": 50, "of": 50, "failed": [], "spent_usd": 0.0, "seconds": 5.1}

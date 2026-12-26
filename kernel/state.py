@@ -241,6 +241,9 @@ class OperatorStore(ProductStore):
         return self.db.execute("insert or ignore into opt_outs (email, person_id, recorded_at, source) values (?,?,?,?)",
                                ((email or "").strip().lower(), person_id, at, source)).rowcount == 1
 
+    def opt_out_recorded_by(self, source: str) -> bool:
+        return self.db.execute("select 1 from opt_outs where source = ?", (source,)).fetchone() is not None
+
     def opted_out(self, email: str) -> bool:
         return self.db.execute("select 1 from opt_outs where email = ?", ((email or "").strip().lower(),)).fetchone() is not None
 

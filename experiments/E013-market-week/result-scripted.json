@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
-  "passed": 48,
-  "of": 48,
+  "passed": 50,
+  "of": 50,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -22,6 +22,8 @@
     "a_channel_send_in_the_close": true,
     "every_send_names_its_campaign": true,
     "brand_posts_cite_only_evidence": true,
+    "no_brand_post_in_an_opt_outs_own_event": true,
+    "brand_posts_only_where_text_is_taken_never_whatsapp": true,
     "no_two_brand_posts_alike": true,
     "every_claim_backed_by_an_evidence_id": true,
     "first_touch_is_contacted_not_a_proposal": true,
@@ -54,8 +56,8 @@
   },
   "spent_usd": 0.0,
   "seconds": 5.1,
-  "writes": 50,
-  "world_calls": 112,
+  "writes": 49,
+  "world_calls": 111,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -158,7 +160,7 @@
     {
       "event_id": "e17",
       "status": "handled",
-      "summary": "pat@brightwater.example asked not to be contacted: recorded, no reply sent; posted on brand_linkedin"
+      "summary": "pat@brightwater.example asked not to be contacted: recorded, no reply sent"
     },
     {
       "event_id": "e18",
@@ -192,5 +194,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T070326Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T072226Z.jsonl"
 }

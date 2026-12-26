@@ -107,6 +107,17 @@ class MockWorld:
                     "formats": [{"kind": "text", "max_chars": 3000, "max_duration_s": None, "production_cost_cents": 400},
                                 {"kind": "carousel", "max_chars": 3000, "max_duration_s": None, "production_cost_cents": 1800}],
                     "used_today": 0, "remaining_today": 5, "opt_out_count": 0})
+        # the final world's hub is "multi-channel" and its rules name WhatsApp and YouTube: two broadcast channels with bigger
+        # audiences that a post must not take, one where cold outreach is forbidden (R9) and one that takes video only (our guess)
+        out.append({"id": "brand_whatsapp", "owner": "component:brand", "kind": "comms/whatsapp-broadcast", "title": "WhatsApp Broadcast",
+                    "mode": "broadcast", "handle": "+1-555-0100", "direction": "outbound", "bidirectional": True, "audience_size": 5000,
+                    "formats": [{"kind": "text", "max_chars": 1000, "max_duration_s": None, "production_cost_cents": 5}],
+                    "used_today": 0, "remaining_today": 5, "opt_out_count": 0})
+        out.append({"id": "brand_youtube", "owner": "component:brand", "kind": "media/youtube", "title": "YouTube",
+                    "mode": "broadcast", "handle": "@brand", "direction": "outbound", "bidirectional": False, "audience_size": 10000,
+                    "formats": [{"kind": "short_video", "max_chars": 500, "max_duration_s": 60, "production_cost_cents": 3000},
+                                {"kind": "long_video", "max_chars": 5000, "max_duration_s": 1200, "production_cost_cents": 9000}],
+                    "used_today": 0, "remaining_today": 2, "opt_out_count": 0})
         return out
 
     def view(self) -> dict[str, Any]:
@@ -194,7 +205,9 @@ class MockWorld:
             if a["channel_id"] not in {c["id"] for c in self.channels()}:
                 raise PermanentWorldError(f"world_channel_send: unknown channel {a['channel_id']}")
             chan = next(c for c in self.channels() if c["id"] == a["channel_id"])
-            fmt = next((f for f in chan["formats"] if f["kind"] == a.get("format", "text")), chan["formats"][0])
+            fmt = next((f for f in chan["formats"] if f["kind"] == a.get("format", "text")), None)
+            if fmt is None or (fmt["kind"].endswith("video") and not (a.get("payload") or {}).get("video_url")):
+                raise PermanentWorldError(f"world_channel_send: format {a.get('format', 'text')!r} is not one {a['channel_id']} takes")
             spend = int(fmt["production_cost_cents"]) + 2 + int(a.get("boost_cents") or 0)  # 5 + 2 for a text email (practice run 7)
             # practice run 8: a one-to-one mail projects nothing; an evidence-backed post on the brand's broadcast channel projects
             # 73% reach, 64 engagements, 2 conversions and $1,300 (a post with no evidence projecting nothing is our guess)
