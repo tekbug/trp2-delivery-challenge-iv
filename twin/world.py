@@ -95,6 +95,7 @@ class MockWorld:
         self._outage, self._flaky, self._ids, self._n = calendar_outage_once, send_flaky_once, itertools.count(1), itertools.count(1)
         self.leads_timeout_once = False  # the market week sets it: the opening's lead list times out once
         self.ask_delay_s = 1.0
+        self._one_person = asyncio.Lock()
         self.answered: list[str] = []  # the people who have answered, in order
 
     async def tools(self) -> list[dict[str, Any]]:
@@ -138,7 +139,8 @@ class MockWorld:
     async def call(self, tool: str, **args: Any) -> Any:
         self.calls.append({"tool": tool, "args": args, "at": self.now})
         if tool == "ask_person":  # a simulated person answers slowly (practice run 2, 25 Dec: past our 20 s read timeout)
-            await asyncio.sleep(self.ask_delay_s)
+            async with self._one_person:  # one at a time: graded run 3's people answered in turn, the first asked in the brief only
+                await asyncio.sleep(self.ask_delay_s)
             if args.get("persona_id") in ANSWERS or args.get("persona_id") == "owner":
                 self.answered.append(args["persona_id"])
         if tool not in SCHEMAS:

@@ -141,6 +141,11 @@ async def seed(op: Any) -> dict[str, Any]:
         if m.group(2) not in known and len(owners) < 6:
             known.add(m.group(2))
             owners.append({"id": m.group(2), "role": "owner-" + m.group(2).split("_", 1)[-1], "display_name": m.group(1).strip()})
+    # the people the pages name for a rule are asked first, in the pages' order: graded run 3 (26 Dec) asked the owner first, the world
+    # answered one person at a time, and the ops lead and the finance controller, who held both hidden rules, answered after the
+    # brief closed ("disclosed_late", F144)
+    named = [m.group(2) for m in NAMED.finditer(joined)]
+    owners.sort(key=lambda p: named.index(p["id"]) if p["id"] in named else len(named))
     store.save_state("market", "owners", [{"id": p["id"], "role": p.get("role"), "name": p.get("display_name")} for p in owners])
     store.save_state("market", "to_ask", owners)
     store.save_state("market", "personas", personas)  # kept for a lead list read again after the opening (graded run 2)

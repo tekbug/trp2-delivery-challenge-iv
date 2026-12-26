@@ -136,7 +136,7 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None, lea
     (work / "registries").mkdir(exist_ok=True)
     scripted = isinstance(models, ScriptedModels)
     if scripted:
-        models, world.ask_delay_s = SlowOpening(models, read_s=1.6), 2.1
+        models, world.ask_delay_s = SlowOpening(models, read_s=1.6), 2.0
     slow, models = models, Untidy(models)
     op = Operator(store=store, registry=reg or registry.load(), models=models, world_factory=lambda url, token: world,
                   root=learn_root or work, improver=learn, improve_per_day=False, carry_playbook=learn is not None)
