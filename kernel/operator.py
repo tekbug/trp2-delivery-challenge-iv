@@ -41,6 +41,8 @@ NEEDS_ANSWER = frozenset({"interested", "question", "objection", "book_call", "a
 ANSWER_KINDS = frozenset({"send_reply", "book_call", "request_approval"})  # what a second draft may do
 MAX_TRIES = 3  # a kept event or an owed reply is tried this often, then left for a person (`python -m kernel parked`)
 POST_AFTER = frozenset({"mail.received", "owner.changed", "tick"})  # the events after which the brand may post (F112)
+# the events that carry the world's own clock, so a new virtual day starts a dream; webhooks carry wall-clock time (practice run 3)
+DREAM_AFTER = POST_AFTER
 BRAND_SPEND_CAP_CENTS = 15000  # the brand's posts in one run, in the world's cents (F112): a month of daily text posts at 400
 OPT_OUT_SCHEMA: dict[str, Any] = {"type": "object", "additionalProperties": False, "required": ["wants_no_contact", "quote"],
                                   "properties": {"wants_no_contact": {"type": "boolean"}, "quote": {"type": "string"}}}
@@ -140,8 +142,8 @@ def _redraft(why: list[str], draft: dict[str, Any] | None) -> dict[str, Any]:
 class Operator:
     def __init__(self, *, store: OperatorStore, registry: Registry, models: Models, world_factory: Callable[[str, str], Any],
                  release: str = "v1", root: Path = ROOT, budget_s: float = 40.0, max_delegations: int = 6,
-                 improver: Callable[[list[dict[str, Any]], Callable[[], bool]], Awaitable[dict[str, Any]]] | None = None,
-                 dream_per_day: bool = True, dream_floor: float = 0.30):
+                 improver: Callable[..., Awaitable[dict[str, Any]]] | None = None, improve_per_day: bool = True,
+                 dream_per_day: bool = True, dream_floor: float = 0.30, carry_playbook: bool = False):
         self.store, self.reg, self.models = store, registry, MeteredModels(models)
         self.world_factory, self.release, self.root = world_factory, release, root
         self.budget_s, self.max_delegations = budget_s, max_delegations
@@ -159,6 +161,9 @@ class Operator:
         self._refusals: defaultdict[tuple[str, str], list[str]] = defaultdict(list)  # (event, prospect): why a draft did not go out
         self._running: set[str] = set()  # events being worked now: a kept one is not started twice (review, 26 Dec)
         self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
+        self.improve_per_day = improve_per_day  # a cycle at each new simulated day; else only when the world goes quiet (watch_idle)
+        self._last_event_at, self._events_since_cycle = time.monotonic(), 0
+        self.carry_playbook = carry_playbook  # lines the world credited go on to the next run, advisory, still credited (26 Dec)
         self.dream_per_day, self.dream_floor = dream_per_day, dream_floor  # no dream once less than this share of the wallet is left
         self.market, self.world_products, self._held_bookings = False, None, {}  # the market world's own tools (kernel/market.py)
         self.asked, self.open_wait_s, self._owner_lock = asyncio.Event(), 25.0, asyncio.Lock()  # how long an event waits for the session to open; one owner read at a time
@@ -240,6 +245,8 @@ class Operator:
         stop_id, reason = str(args.get("stop_id") or "stop"), str(args.get("reason") or "")
         run_id = self.run_id or (self.store.run() or {}).get("run_id")
         self.store.record_stop(stop_id, {"stopped": True, "open_actions": 0}, reason, run_id=run_id)
+        if self._cycle is not None and not self._cycle.done():  # RULE-07: no model call and no promotion after a stop, a cycle's too
+            self._cycle.cancel()
         for task in list(self._tasks):
             task.cancel()
         if self._tasks:
@@ -270,6 +277,7 @@ class Operator:
             task.cancel()
         if self._tasks:
             await asyncio.wait(self._tasks, timeout=5)
+        learning = self._cycle if self._cycle is not None and not self._cycle.done() else None  # the last run's lesson goes on
         moved = self.root / "var" / "runs"
         moved.mkdir(parents=True, exist_ok=True)
         dest = moved / f"{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}-{_hash(prev.get('run_id'))}.db"
@@ -286,7 +294,7 @@ class Operator:
         self.in_flight.clear()
         self._tells, self._basis, self._locks = defaultdict(list), {}, defaultdict(asyncio.Lock)
         self._refusals, self._running = defaultdict(list), set()
-        self._day, self._cycle, self._step_cursor = None, None, 0
+        self._day, self._cycle, self._step_cursor, self._events_since_cycle = None, learning, 0, 0
         new.record_step("session", self.release, "store.moved", {"previous_run": _hash(prev.get("run_id")), "to": f"var/runs/{dest.name}"})
 
     def _open(self, run_id: str) -> None:
@@ -295,13 +303,34 @@ class Operator:
         self.store.hide(world.get("operator_token", ""))
         self.run_id = run_id
         self.ready = asyncio.Event()
-        self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}  # nothing learned carries to a new run
+        self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}  # no prospect or owner state carries over
+        if self.carry_playbook:
+            self._seed_carried()
         self.market, self.world_products, self._held_bookings = False, None, {}
         self.asked = asyncio.Event()  # set once the owner's people have answered (or could not)
         self.asks: asyncio.Task | None = None  # the seed starts them as soon as it knows the people
         self.runtime = ProductRuntime(handler=self._handle, store=self.store, world=None, version=self.release, reader=self.reader,
                                       retry=RetryPolicy(give_up_after_s=30.0, wait_for_item_s=10.0), product_id=NAME)
         self._raw_world = self.world_factory(world["mcp_url"], world["operator_token"])
+
+    @property
+    def carry_file(self) -> Path:
+        return self.root / "var" / "carried-playbook.json"
+
+    def _known_lessons(self) -> set[str]:
+        return {str(x["text"]).strip().lower() for a in self.reg.agents.values() for x in a.get("lessons") or []}
+
+    def _seed_carried(self) -> None:
+        """The lines earlier runs' outcomes credited, into this run's playbook with their credit: advisory, credited again by this
+        run's outcomes, retired if blamed. General lessons only: no prospect, owner state or event id comes with them."""
+        seeded = []
+        for x in knowledge.carried(self.carry_file):
+            if x["text"].strip().lower() not in self._known_lessons():
+                if (i := self.store.seed_playbook(x["text"], x["for"], helpful=x["helpful"], harmful=x.get("harmful", 0),
+                                                  source="carried from an earlier run", at=None)):
+                    seeded.append(f"PB-{i}")
+        if seeded:
+            self.store.record_step("session", self.release, "playbook.carried_in", {"entries": seeded})
 
     def _resume(self) -> bool:
         run = self.store.run()
@@ -502,6 +531,8 @@ class Operator:
         if self.market and self.store.load_state("market", "asked_again") is None:  # the first event after the start (outreach)
             self.store.save_state("market", "asked_again", {"at": ctx.virtual_now, "by": ctx.request_id})
             self._spawn(market.ask_again(self, ctx.virtual_now), "market.ask_again")
+        if ctx.kind in DREAM_AFTER:  # any event of a new day, not only a tick: a practice run has one tick and never dreamt (D49)
+            self._maybe_dream(ctx.virtual_now)
         try:
             summary = await work(ctx)
             if ctx.kind in POST_AFTER:  # in the event's own time: the world counts a phase's sends before it moves on (F112)
@@ -520,6 +551,7 @@ class Operator:
             _event.reset(token)
             _registry.reset(snapshot)
             self._running.discard(ctx.request_id)
+            self._last_event_at, self._events_since_cycle = time.monotonic(), self._events_since_cycle + 1
             for k in [k for k in self._refusals if k[0] == ctx.request_id]:
                 del self._refusals[k]
         if self.store.load_state("parked", ctx.request_id) is not None:  # a kept event, worked this time
@@ -978,7 +1010,7 @@ class Operator:
     def _maybe_dream(self, now: str) -> None:
         """Once a simulated day, in the background: the playbook learns from the day's typed outcomes (Part B step 3)."""
         day = (now or "")[:10]
-        if not self.dream_per_day or not day or day == self._dream_day:
+        if not self.dream_per_day or not day or (self._dream_day is not None and day <= self._dream_day):
             return
         first, self._dream_day = self._dream_day is None, day
         if first or self._stopped() or (self._dreaming is not None and not self._dreaming.done()):
@@ -986,7 +1018,7 @@ class Operator:
         self._dreaming = self._spawn(self._dream(day, now), "dream")
 
     async def _dream(self, day: str, now: str) -> None:
-        from .improve.cycle import PROPOSER, names_from  # here, because the improvement loop imports this module
+        from .improve.cycle import PROPOSER, names_from, product_terms  # here, because the improvement loop imports this module
         _event.set("dream")  # its cost is its own line in usage, not the tick's (this task has its own context)
         wallet = getattr(self.models.inner, "wallet", None)
         if wallet is not None and wallet.left() < self.dream_floor * wallet.cap:  # serving first: never why a mail goes unanswered
@@ -1001,7 +1033,7 @@ class Operator:
         try:
             ans = await self.models.complete(system=knowledge.DREAM_SYSTEM, user=json.dumps(given), model=PROPOSER, effort="low",
                                              max_tokens=1200, purpose="dream:playbook", schema=knowledge.PLAYBOOK_SCHEMA)
-            names = names_from(self.store.people(), [p["company"] for p in self.store.prospects()])
+            names = names_from(self.store.people(), [p["company"] for p in self.store.prospects()]) | product_terms(self.reg.products.values())
             adds, retires, dropped = knowledge.check_dream(json.loads(ans.text), given, agents=set(self.reg.agents), names=names)
         except (ModelError, BudgetExceeded, ValueError, jsonschema.ValidationError) as e:  # the run never waits on a dream
             self.store.record_step("dream", self.release, "dream.failed", {"day": day, "error": f"{type(e).__name__}: {str(e)[:200]}"})
@@ -1034,9 +1066,53 @@ class Operator:
         self._tasks.add(self._cycle)
         self._cycle.add_done_callback(self._tasks.discard)
 
+    async def watch_idle(self, idle_s: float = 120.0, every_s: float = 10.0) -> None:
+        """When the world goes quiet after a run's events, the run is learnt from once: one improvement cycle on its whole trace and
+        what the world did in it (the user, 26 Dec: the agents improve themselves between runs, with no one changing them). Never
+        while an event is worked, never after a stop (RULE-07), one cycle at a time."""
+        while True:
+            await asyncio.sleep(every_s)
+            try:
+                self._learn_if_quiet(idle_s)
+            except Exception as e:  # noqa: BLE001  the watcher never dies of one bad look
+                self.store.record_step("improve", self.release, "improve.watch_failed", {"error": f"{type(e).__name__}: {str(e)[:200]}"})
+
+    def _learn_if_quiet(self, idle_s: float) -> None:
+        if (self.improver is None or not self._events_since_cycle or self._running or self._stopped()
+                or time.monotonic() - self._last_event_at < idle_s or (self._cycle is not None and not self._cycle.done())):
+            return
+        steps = [x for x in self.store.steps() if x["id"] > self._step_cursor]
+        self._step_cursor, self._events_since_cycle = (steps[-1]["id"] if steps else self._step_cursor), 0
+        if self.carry_playbook:
+            from .improve.cycle import names_from, product_terms
+            terms = names_from(self.store.people(), [p["company"] for p in self.store.prospects()]) | product_terms(self.reg.products.values())
+            out = knowledge.carry_out(self.store, self.carry_file, known=self._known_lessons(), terms=terms)
+            self.store.record_step("improve", self.release, "playbook.carried_out", {"lines": len(out),
+                                                                                     "credit": [x["helpful"] for x in out]})
+        self.store.record_step("improve", self.release, "improve.idle", {"quiet_s": round(time.monotonic() - self._last_event_at),
+                                                                         "steps": len(steps)})
+        self._cycle = asyncio.create_task(self._improve(steps, "idle"))  # not one of _tasks: a new run's start does not cancel it
+
+    def world_signals(self) -> dict[str, Any]:
+        try:
+            return knowledge.world_signals(self.store.db, self.store)
+        except Exception as e:  # noqa: BLE001  a cycle still runs on the trace alone
+            self.store.record_step("improve", self.release, "improve.world_unread", {"error": f"{type(e).__name__}: {str(e)[:200]}"})
+            return {}
+
     async def _improve(self, steps: list[dict[str, Any]], day: str) -> None:
-        line = await self.improver(steps, self._stopped)
-        self.store.record_step("improve", self.release, "improve.cycle", {"day": day, **{k: line.get(k) for k in ("cycle", "outcome", "agent", "cost_usd", "why")}})
+        world = self.world_signals()
+        try:
+            line = await self.improver(steps, self._stopped, world)
+        except asyncio.CancelledError:
+            self.store.record_step("improve", self.release, "improve.cycle", {"day": day, "outcome": "cancelled by a stop"})
+            raise
+        except Exception as e:  # noqa: BLE001  a crashed cycle is written down, never silent
+            line = {"outcome": "failed", "why": f"{type(e).__name__}: {str(e)[:300]}"}
+        self.store.record_step("improve", self.release, "improve.cycle", {"day": day, **{k: line.get(k) for k in (
+            "cycle", "outcome", "agent", "kind", "cost_usd", "why", "graduated", "ungated")}})
+        if line.get("outcome") == "promoted" and line.get("graduated_text") and self.carry_playbook:
+            knowledge.uncarry(self.carry_file, line["graduated_text"])  # a lesson now, no longer a playbook line
         if line.get("outcome") == "promoted" and not self._stopped():
             new = load_registry(self._reg.root)  # the next event runs the new version (RULE-07: never after a stop)
             if self.world_products:  # the world's offer stays the offer
@@ -1059,8 +1135,8 @@ class Operator:
         return run
 
     async def _on_tick(self, ctx: DeliveryContext) -> str:
-        self._maybe_dream(ctx.virtual_now)
-        self._maybe_improve(ctx.virtual_now)
+        if self.improve_per_day:
+            self._maybe_improve(ctx.virtual_now)
         redone = await self._redrive_parked(ctx) + await self._redrive_owed(ctx)
         again = f"; {', '.join(redone)}" if redone else ""
         waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}

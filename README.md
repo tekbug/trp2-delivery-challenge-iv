@@ -45,7 +45,7 @@ python3.12 -m venv .venv
 .venv/bin/python -m kernel serve
 ```
 
-`twin.week --live` runs the real agents on OpenRouter (capped at $0.25). `python -m kernel.improve.cases run` measures the live release on the eval cases; `python -m kernel.improve.cycle --trace <trace>` runs one improvement cycle (its own $10 wallet, `releases/releases.jsonl`). `kernel serve` needs `SIMHOURS_RELAY_KEY` (or
+`twin.week --live` runs the real agents on OpenRouter (capped at $0.25). `python -m kernel.improve.cases run` measures the live release on the eval cases; `IMPROVE_WHEN_IDLE=1` makes `serve` learn from each run once the world goes quiet (DESIGN C16). `python -m kernel.improve.cycle --trace <trace>` runs one improvement cycle (its own $10 wallet, `releases/releases.jsonl`). `kernel serve` needs `SIMHOURS_RELAY_KEY` (or
 `SIMHOURS_REGISTRATION_SECRET`) and `OPEN_ROUTER_KEY` in `.env`. `python -m kernel registries` checks the registries and rewrites
 `OFFER.md` and `RULES.md`.
 

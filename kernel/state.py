@@ -193,6 +193,13 @@ class OperatorStore(ProductStore):
         return self.db.execute("insert into playbook (text, agents_json, cites_json, source, created_at) values (?,?,?,?,?)",
                                (text, canonical_json(agents), canonical_json(cites), source, at)).lastrowid
 
+    def seed_playbook(self, text: str, agents: list[str], *, helpful: int, harmful: int, source: str, at: str | None) -> int | None:
+        """A line an earlier run's outcomes credited, carried into this run as advisory with its credit (26 Dec)."""
+        i = self.add_playbook(text, agents, [], source=source, at=at)
+        if i is not None:
+            self.db.execute("update playbook set helpful = ?, harmful = ? where id = ?", (int(helpful), int(harmful), i))
+        return i
+
     def retire_playbook(self, entry_id: int, *, at: str | None, why: str) -> bool:
         return self.db.execute("update playbook set retired_at = coalesce(?, datetime('now')), why_retired = ? where id = ? and retired_at is null",
                                (at, why[:200], entry_id)).rowcount == 1

@@ -5,7 +5,9 @@
 
 Keys come from .env and stay there; a setting given on the command line wins over .env. The serving wallet is RUN_BUDGET_USD
 (default $2, the per-order cap; $0.80 for the graded run, planning/TRACKER.md). Improvement cycles while serving are off unless
-IMPROVE_PER_DAY=1 (proposal A6: no gated cycles during a graded run). The run playbook is dreamt once a simulated day from the
+IMPROVE_PER_DAY=1 (proposal A6: no gated cycles during a graded run), or IMPROVE_WHEN_IDLE=1: one cycle on a run's whole trace and
+what the world did in it, once no event has come for IMPROVE_IDLE_S seconds (default 120; 26 Dec, the agents improve themselves
+between runs). The run playbook is dreamt at the first event of each new simulated day from the
 serving wallet unless DREAM_PER_DAY=0, and never once less than DREAM_FLOOR (default 0.30, so $0.24 of $0.80) of the wallet is left (Part B step 3:
 advisory, inside the run only).
 """
@@ -65,30 +67,33 @@ async def serve() -> None:
     wallet = Wallet(float(os.environ.get("RUN_BUDGET_USD") or 2.0), "run")
     models = OpenRouterModels(key, wallet, on_call=lambda c: op.store.record_step("model", os.environ.get("RELEASE", "v1"), "model.call", c))
     improver = None
-    if os.environ.get("IMPROVE_PER_DAY", "0") == "1":
+    per_day, when_idle = os.environ.get("IMPROVE_PER_DAY", "0") == "1", os.environ.get("IMPROVE_WHEN_IDLE", "0") == "1"
+    if per_day or when_idle:
         from twin.week import confirm as on_mock_week
 
-        from .improve.cycle import add_spent, improvement_room, names_from, run_cycle, spent
+        from .improve.cycle import add_spent, improvement_room, names_from, product_terms, run_cycle, spent
         from .models import account_left
 
-        async def improver(steps, stopped):  # its own wallet, apart from serving: never the serving reserve (DESIGN U15, 25 Dec)
+        async def improver(steps, stopped, world=None):  # its own wallet, apart from serving: never the serving reserve (DESIGN U15, 25 Dec)
             if (var / "STOP").exists():
                 return {"outcome": "skipped", "why": "var/STOP"}
             room = improvement_room(await asyncio.to_thread(account_left, key), spent(), float(os.environ.get("IMPROVE_CYCLE_CAP_USD") or 0.40))
-            if room < 0.05:
+            if room < float(os.environ.get("IMPROVE_MIN_ROOM_USD") or 0.15):  # a cycle that cannot finish only spends (review, 26 Dec)
                 return {"outcome": "skipped", "why": "no room: the account's balance less the serving reserve, or the week's cap"}
             w = Wallet(room, "improve")
             m = OpenRouterModels(key, w, on_call=lambda c: op.store.record_step("improve", "loop", "model.call", c))
             try:
-                return await run_cycle(m, w, steps=steps, reason="simulated day", stopped=lambda: stopped() or (var / "STOP").exists(),
-                                       names=names_from(op.store.people(), [p["company"] for p in op.store.prospects()]),
+                return await run_cycle(m, w, steps=steps, reason="the world went quiet" if world is not None else "simulated day",
+                                       stopped=lambda: stopped() or (var / "STOP").exists(), world=world, home=ROOT,
+                                       names=names_from(op.store.people(), [p["company"] for p in op.store.prospects()])
+                                       | product_terms(op.reg.products.values()),
                                        confirm=lambda agents: on_mock_week(m, agents))
             finally:
                 add_spent(w.spent)
     op = Operator(store=store, registry=registry.load(), models=models, release=os.environ.get("RELEASE", "v1"),
-                  world_factory=lambda url, token: McpWorld(url, token, timeout_s=20.0), improver=improver,
+                  world_factory=lambda url, token: McpWorld(url, token, timeout_s=20.0), improver=improver, improve_per_day=per_day, carry_playbook=when_idle,
                   dream_per_day=os.environ.get("DREAM_PER_DAY", "1") == "1", dream_floor=float(os.environ.get("DREAM_FLOOR") or 0.30))
-    store.record_step("serve", op.release, "serve.start", {"wallet_usd": wallet.cap, "improve_per_day": improver is not None,
+    store.record_step("serve", op.release, "serve.start", {"wallet_usd": wallet.cap, "improve_per_day": per_day, "improve_when_idle": when_idle,
                                                            "dream_per_day": op.dream_per_day,
                                                            "agents": {a: v["version"] for a, v in op.reg.agents.items()}})
     door = OperatorDoor(op, secret=secret or None)
@@ -99,10 +104,12 @@ async def serve() -> None:
         server = uvicorn.Server(uvicorn.Config(door.app, host=os.environ.get("HOST") or "127.0.0.1", port=int(os.environ.get("PORT") or 8765)))
         ways.append(server.serve())
     tasks = [asyncio.create_task(w) for w in ways]
+    # apart from the ways in: serving never waits on it, and it never ends serving
+    quiet = asyncio.create_task(op.watch_idle(float(os.environ.get("IMPROVE_IDLE_S") or 120))) if when_idle and improver else None
     try:
         await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
     finally:
-        for t in tasks:
+        for t in tasks + ([quiet] if quiet else []):
             t.cancel()
         op.store.close()  # a new run swaps the store (F55), so always the operator's current one
 

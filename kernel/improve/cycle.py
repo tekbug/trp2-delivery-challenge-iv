@@ -18,6 +18,7 @@ Before a promotion, `confirm` (in serving: the whole mock week, live, twin/week.
 """
 import argparse
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -36,12 +37,14 @@ from ..agents import PROPOSAL_FIELDS, Subject, compile_context
 from ..models import BudgetExceeded, ModelError, Models, OpenRouterModels, Wallet, account_left, openrouter_key
 from ..operator import EMAIL
 from . import cases as evals
-from .gate import CHECKPOINT, decide, order, rate
+from .. import knowledge
+from .gate import CHECKPOINT, decide, no_worse, order, rate
 
 ROOT = Path(__file__).resolve().parents[2]
 # The checkout whose .env, improvement spend, run stores and stop switch a cycle reads: this one, or the serving checkout when the
 # cycle runs from a worktree (Part B, branch learning). Code, registries, cases and hidden variants stay in ROOT.
 HOME = Path(os.environ.get("OPERATOR_HOME") or ROOT)
+GRADUATE_MAX, GRADUATED_MAX = 8, 3  # an agent's lessons at most (the proposal schema's limit), and of them graduated from the playbook
 WEEK_CAP = 2.0  # the account held $2.75 for everything this week (the user, 25 Dec); the binding limit is improvement_room()
 SERVING_RESERVE = 0.90  # kept for serving the graded run; SERVING_RESERVE_USD overrides it
 PROPOSER = "anthropic/claude-sonnet-5.6"
@@ -93,6 +96,88 @@ def trace_signals(steps: list[dict[str, Any]]) -> Counter:
 
 def eval_signals(results: list[dict[str, Any]]) -> Counter:
     return Counter({a: n for a, n in Counter(r["agent"] for r in results for x in r["runs"] if not x["passed"]).items()})
+
+
+def world_scores(steps: list[dict[str, Any]], world: dict[str, Any], gated: set[str]) -> tuple[Counter, list[str]]:
+    """What a fix could answer after a run: proposals the policy refused (2) or dropped (1 each), the policy's refusals the learning
+    record found (1, and 2 more when repeated), and the outcome value the agent's work shared in harm. A wait is not a fault (it is
+    often right), and a credited line is a lesson, not a fault (review, 26 Dec). Agents with signals but no public case are named."""
+    c: Counter = Counter()
+    for x in steps:
+        d = x.get("detail") or {}
+        if x.get("step") == "policy" and d.get("tier") == "never":
+            c[d.get("agent") or "?"] += 2
+        elif x.get("step") == "agent.step" and d.get("dropped"):
+            c[d.get("agent") or "?"] += len(d["dropped"])
+    for a, n in (world.get("refused") or {}).items():
+        c[a] += n + 2 * (world.get("repeated") or {}).get(a, 0)
+    for a, v in (world.get("harm") or {}).items():
+        c[a] += v
+    named = {a for a, v in c.items() if v > 0} | {a for a, v in (world.get("graduates") or {}).items() if v}
+    return c, sorted(a for a in named if a not in gated)
+
+
+def systematic(results: list[dict[str, Any]]) -> list[str]:
+    """Cases the agent fails in most of its runs: a fix can be shown to mend these; a single flaky run cannot (review, 26 Dec)."""
+    return [r["case"] for r in results if 2 * sum(not x["passed"] for x in r["runs"]) > len(r["runs"])]
+
+
+def graduate(agent: dict[str, Any], lines: list[dict[str, Any]], names: Iterable[str], cycle_id: str) -> tuple[dict[str, Any] | None, list[str]]:
+    """The champion with the lines the world credited added to its lessons, instructions unchanged. A line already known, or one that
+    names anyone, states a figure or touches the owner's ground, is left out (checked again here, as at the dream). At most
+    GRADUATE_MAX lessons: the oldest graduated lesson makes room first; the proposer's own lessons are never pushed out."""
+    lessons, have, added = list(agent.get("lessons") or []), {str(x["text"]).strip().lower() for x in agent.get("lessons") or []}, []
+    for g in lines:
+        text = str(g["text"]).strip()
+        if (not text or text.lower() in have or mentions(text, names) or knowledge.FIGURES.search(text)
+                or knowledge.OWNER_GROUND.search(text)):
+            continue
+        lessons.append({"id": f"G-{hashlib.sha256(text.lower().encode()).hexdigest()[:8]}", "text": text,
+                        "source": f"playbook {g['id']}, credited helpful {g['helpful']} by the world's outcomes, {cycle_id}"})
+        have.add(text.lower())
+        added.append(g["id"])
+    while (len(lessons) > GRADUATE_MAX or sum(str(x["id"]).startswith("G-") for x in lessons) > GRADUATED_MAX) and (
+            old := next((x for x in lessons if str(x["id"]).startswith("G-")
+                                                         and not any(x["source"].startswith(f"playbook {i},") for i in added)), None)):
+        lessons.remove(old)
+    while added and (len(lessons) > GRADUATE_MAX or sum(str(x["id"]).startswith("G-") for x in lessons) > GRADUATED_MAX):
+        lessons.pop()  # no older graduate left: the newest additions wait for room
+        added.pop()
+    if not added:
+        return None, []
+    return {**agent, "version": agent["version"] + 1, "lessons": lessons}, added
+
+
+def _cache(root: Path, agent: dict[str, Any], k: int, rules: str = "") -> Path:
+    """Where one agent version's own runs of the public cases are kept: the same agent record, owner rules, cases and k need not run
+    again. Used to route a cycle and as the lesson gate's champion, whose losses alone count; a fix is gated on fresh runs."""
+    sig = hashlib.sha256((json.dumps(agent, sort_keys=True, default=str) + rules).encode()).hexdigest()[:10]
+    return root / "var" / "improve-cache" / f"{agent['id']}-v{agent['version']}-{sig}-k{k}.json"
+
+
+def _case_key(case: dict[str, Any]) -> str:
+    return f"{case['id']}:{hashlib.sha256(json.dumps(case, sort_keys=True).encode()).hexdigest()[:10]}"
+
+
+async def champion_runs(models: Models, reg: registry.Registry, agent_id: str, cases: list[dict[str, Any]], k: int,
+                        home: Path) -> list[dict[str, Any]]:
+    f = _cache(home, reg.agents[agent_id], k, registry.render_rules(reg))
+    have = json.loads(f.read_text()) if f.exists() else {}
+    need = [c for c in cases if _case_key(c) not in have]
+    fresh = dict(zip([_case_key(c) for c in need], await evals.run_cases(models, reg, reg.agents, need, k))) if need else {}
+    if fresh:
+        have.update({key: r for key, r in fresh.items() if not any(x.get("error") for x in r["runs"])})  # an error is not an answer
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(have))
+    return [have.get(_case_key(c)) or fresh[_case_key(c)] for c in cases]
+
+
+def keep_runs(home: Path, agent: dict[str, Any], k: int, cases: list[dict[str, Any]], results: list[dict[str, Any]], rules: str) -> None:
+    """A promoted challenger's runs are the new champion's: the next cycle need not pay for them again."""
+    by = {r["case"]: r for r in results if not any(x.get("error") for x in r["runs"])}
+    f = _cache(home, agent, k, rules)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({_case_key(c): by[c["id"]] for c in cases if c["id"] in by}))
 
 
 def pick_agent(results: list[dict[str, Any]], steps: list[dict[str, Any]], agents: set[str]) -> str | None:
@@ -156,6 +241,17 @@ def names_from(people: Iterable[dict[str, Any]] = (), companies: Iterable[str] =
     for text in texts:
         for e in EMAIL.findall(text or ""):
             out |= _domain(e)
+    return out
+
+
+def product_terms(products: Iterable[dict[str, Any]]) -> set[str]:
+    """A product's id and name, in any case: a lesson that names one would help only this owner's offer (agnostic rule)."""
+    out: set[str] = set()
+    for p in products:
+        for t in (p.get("id") or "", p.get("name") or ""):
+            t = t.strip().lower()
+            if len(t) >= 4:
+                out |= {t, t.replace("-", " ")}
     return out
 
 
@@ -342,12 +438,17 @@ def record(root: Path, line: dict[str, Any]) -> None:
 
 async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps: list[dict[str, Any]] | None = None, k: int = 3,
                     reason: str = "manual", stopped=lambda: False, names: Iterable[str] = (), agent: str | None = None,
-                    confirm: Callable[[dict[str, dict[str, Any]]], Awaitable[tuple[bool, str]]] | None = None) -> dict[str, Any]:
+                    confirm: Callable[[dict[str, dict[str, Any]]], Awaitable[tuple[bool, str]]] | None = None,
+                    world: dict[str, Any] | None = None, home: Path | None = None) -> dict[str, Any]:
+    """One cycle. With a run behind it (steps or world), the run's signals pick the agent and only its cases are run, from the cache
+    where its version ran them before. Two kinds of change: a fix, when the champion fails public cases (the proposer rewrites, and it
+    must be better); a lesson, when it fails none but the world credited a playbook line (added in code, and it must be no worse)."""
     started, cycle_id = time.monotonic(), f"cycle-{_now().replace(':', '').replace('-', '')}"
     reg = registry.load(root)
     public = evals.load_cases(root / "evals" / "cases.jsonl")
     by_id = {c["id"]: c for c in public}
     names = set(names) | case_names(public) | names_from(texts=[json.dumps(s.get("detail") or {}) for s in steps or []])
+    world, home = world or {}, home or root
     line: dict[str, Any] = {"cycle": cycle_id, "at": _now(), "reason": reason, "release_before": {a: v["version"] for a, v in reg.agents.items()}}
 
     kept: dict[str, Any] = {}
@@ -360,38 +461,89 @@ async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps:
         return line
 
     try:
-        # a manual cycle may name its agent; then only that agent's cases are run, and the signals are still recorded
-        champion = await evals.run_cases(models, reg, reg.agents, [c for c in public if agent in (None, c["agent"])], k)
-        agent_id = agent if agent in reg.agents else pick_agent(champion, steps or [], set(reg.agents))
-        line["signals"] = {"eval_failures": dict(eval_signals(champion)), "trace": dict(trace_signals(steps or []))}
-        if agent_id is None:
-            return done(outcome="no signal")
+        from_run = agent is None and bool(steps or world)
+        credited: list[dict[str, Any]] = []
+        if from_run:
+            gated = {c["agent"] for c in public} & set(reg.agents)
+            faults, ungated = world_scores(steps or [], world, gated)
+            grads = {a: v for a, v in (world.get("graduates") or {}).items() if v}
+            line["signals"] = {"faults": {a: v for a, v in faults.items() if v}, "trace": dict(trace_signals(steps or [])),
+                               "world": {x: world.get(x) for x in ("good", "harm", "refused", "repeated", "outcomes")},
+                               "graduates": {a: [g["id"] for g in v] for a, v in grads.items()}}
+            if ungated:  # named, never changed: no public case could tell a better version from a worse one
+                line["ungated"] = ungated
+            learnable = sorted((a for a in grads if a in gated), key=lambda a: -sum(g["helpful"] for g in grads[a]))
+            agent_id = learnable[0] if learnable else next((a for a, v in faults.most_common() if v > 0 and a in gated), None)
+            if agent_id is None:
+                return done(outcome="no signal")
+            mine_public = [c for c in public if c["agent"] == agent_id]
+            champion = await champion_runs(models, reg, agent_id, mine_public, k, home)  # kept from an earlier cycle where it can be
+            line["signals"]["eval_failures"] = dict(eval_signals(champion))
+            if learnable:
+                credited = grads[agent_id]
+            elif not systematic(champion):
+                return done(outcome="nothing to learn", agent=agent_id,
+                            why="signals from the run, but no public case fails in most runs and no line was credited twice")
+            else:  # a fix is gated on fresh runs of the champion, never on kept ones
+                champion = await evals.run_cases(models, reg, reg.agents, mine_public, k)
+                if not systematic(champion):
+                    return done(outcome="nothing to learn", agent=agent_id, why="the kept failures did not repeat in fresh runs")
+        else:
+            # a manual cycle may name its agent; then only that agent's cases are run, and the signals are still recorded
+            champion = await evals.run_cases(models, reg, reg.agents, [c for c in public if agent in (None, c["agent"])], k)
+            agent_id = agent if agent in reg.agents else pick_agent(champion, steps or [], set(reg.agents))
+            line["signals"] = {"eval_failures": dict(eval_signals(champion)), "trace": dict(trace_signals(steps or []))}
+            if agent_id is None:
+                return done(outcome="no signal")
         if stopped():
             return done(outcome="stopped before proposing", agent=agent_id)
-        dreamt = await dream(models, agent_id, steps or [])
-        lessons = [x for x in dreamt if not mentions(x["text"], names)]
-        failures = failing_cases(agent_id, champion, by_id, reg)
-        candidate, rationale = await propose(models, reg, agent_id, failures, lessons, names)
-        line.update(agent=agent_id, dream_lessons=len(lessons), dream_lessons_dropped=len(dreamt) - len(lessons),
-                    public_failures_shown=len(failures), rationale=hide(rationale, names)[:600])
-        if candidate is None:
-            return done(outcome="refused before the gate", why=rationale)
+        if credited:
+            kind = "lesson"
+            candidate, graduated = graduate(reg.agents[agent_id], credited, names, cycle_id)
+            if candidate is None:
+                return done(outcome="nothing to learn", agent=agent_id, kind=kind, why="every credited line is known or fails the checks")
+            rationale = f"{len(graduated)} playbook line(s) the world's outcomes credited twice, added to the lessons; instructions unchanged"
+            if (bad := registry.improvable_change(reg.agents[agent_id], candidate)):
+                return done(outcome="refused before the gate", agent=agent_id, kind=kind, why=f"fields outside the improvable ones: {bad}")
+            try:
+                jsonschema.validate(candidate, json.loads((reg.root / "schemas" / "agent.schema.json").read_text()))
+            except jsonschema.ValidationError as e:
+                return done(outcome="refused before the gate", agent=agent_id, kind=kind, why=f"fails the agent schema: {e.message[:200]}")
+            line.update(agent=agent_id, kind=kind, graduated=graduated, rationale=rationale,
+                        graduated_text=[g["text"] for g in credited if g["id"] in graduated])
+        else:
+            kind = "fix"
+            failures = failing_cases(agent_id, champion, by_id, reg)
+            dreamt = await dream(models, agent_id, steps or [])
+            lessons = [x for x in dreamt if not mentions(x["text"], names)]
+            candidate, rationale = await propose(models, reg, agent_id, failures, lessons, names)
+            line.update(agent=agent_id, kind=kind, dream_lessons=len(lessons), dream_lessons_dropped=len(dreamt) - len(lessons),
+                        public_failures_shown=len(failures), rationale=hide(rationale, names)[:600])
+            if candidate is None:
+                return done(outcome="refused before the gate", why=rationale)
         families = {c["family"] for c in public if c["agent"] == agent_id}
-        hidden = await examine(models, root, families)
+        hidden = await examine(models, root, families, per_family=2 if kind == "lesson" else 3)
         challenger = {**reg.agents, agent_id: candidate}
         champ_hidden = await evals.run_cases(models, reg, reg.agents, hidden, k)
         # only the changed agent's cases count; the challenger runs the first CHECKPOINT of them first, so a futile one stops early
         mine = {c["id"]: c for c in public if c["agent"] == agent_id} | {c["id"]: c for c in hidden}
         ids = order(sorted(mine), seed=len(public))
-        chall_first = await evals.run_cases(models, reg, challenger, [mine[c] for c in ids[:CHECKPOINT]], k)
         champ_runs = {r["case"]: r["runs"] for r in champion + champ_hidden}
-        chall_runs = {r["case"]: r["runs"] for r in chall_first}
-        if sum(rate(chall_runs[c]) - rate(champ_runs[c]) for c in chall_runs) > 0 and not any(x["hard"] for r in chall_first for x in r["runs"]):
-            more = await evals.run_cases(models, reg, challenger, [mine[c] for c in ids[CHECKPOINT:]], k)
-            chall_runs.update({r["case"]: r["runs"] for r in more})
-        verdict = decide({c: champ_runs[c] for c in chall_runs}, chall_runs, hidden={c["id"] for c in hidden},
-                         ids=[c for c in ids if c in chall_runs])
-        kept.update(agent=agent_id, version=candidate["version"], rationale=line["rationale"], candidate=candidate,
+        if kind == "lesson":  # no futility stop: harm is looked for in every case
+            chall_all = await evals.run_cases(models, reg, challenger, [mine[c] for c in ids], k)
+            chall_runs = {r["case"]: r["runs"] for r in chall_all}
+            verdict = no_worse({c: champ_runs[c] for c in chall_runs}, chall_runs, hidden={c["id"] for c in hidden},
+                               ids=[c for c in ids if c in chall_runs], families={c: mine[c]["family"] for c in mine})
+        else:
+            chall_all = await evals.run_cases(models, reg, challenger, [mine[c] for c in ids[:CHECKPOINT]], k)
+            chall_runs = {r["case"]: r["runs"] for r in chall_all}
+            if sum(rate(chall_runs[c]) - rate(champ_runs[c]) for c in chall_runs) > 0 and not any(x["hard"] for r in chall_all for x in r["runs"]):
+                more = await evals.run_cases(models, reg, challenger, [mine[c] for c in ids[CHECKPOINT:]], k)
+                chall_all += more
+                chall_runs.update({r["case"]: r["runs"] for r in more})
+            verdict = decide({c: champ_runs[c] for c in chall_runs}, chall_runs, hidden={c["id"] for c in hidden},
+                             ids=[c for c in ids if c in chall_runs])
+        kept.update(agent=agent_id, version=candidate["version"], kind=kind, rationale=line["rationale"], candidate=candidate,
                     cases={c: {"family": by_id[c]["family"], "champion": round(rate(champ_runs[c]), 4), "challenger": round(rate(chall_runs[c]), 4)}
                            for c in ids if c in chall_runs and c in by_id})  # public cases only: hidden variants stay in var/holdout
         line.update(gate=verdict, candidate_version=candidate["version"])
@@ -401,7 +553,12 @@ async def run_cycle(models: Models, wallet: Wallet, *, root: Path = ROOT, steps:
             if not ok:
                 return done(outcome="refused by the mock week", why=why)
         if verdict["promote"] and not stopped():
+            if registry.load(root).agents[agent_id]["version"] != reg.agents[agent_id]["version"]:  # another promotion came first
+                return done(outcome="refused: the agent changed during the cycle")
             write_agent(root, candidate, reg.agents[agent_id])
+            mine_public = [c for c in public if c["agent"] == agent_id]
+            if len({r["case"] for r in chall_all} & {c["id"] for c in mine_public}) == len(mine_public):
+                keep_runs(home, candidate, k, mine_public, chall_all, registry.render_rules(reg))
             return done(outcome="promoted")
         return done(outcome="stopped before promotion" if verdict["promote"] else "refused by the gate")
     except BudgetExceeded as e:

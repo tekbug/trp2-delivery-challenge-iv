@@ -63,6 +63,29 @@ a call said again (N2, no promise), and a promise with no date (N3). 12 of 12 ri
 - Three of the four promises in the third week named no date and got the 72-hour default.
 - One pass is one run, not a rate. A promise the reader misses is not written; we have no count of those yet.
 
+## E014: do the agents learn on their own? (26 December 2026, 11:40 EAT, written before any paid run)
+
+**Question.** Practice runs 6 to 10 ran the same agents and learnt nothing inside them (D49). With the dream on every new virtual day,
+credited lines carried between runs, and one cycle when the world goes quiet (DESIGN C16), do the agents learn over practice runs 11 to
+14, played back to back on one frozen kernel with no change by us between them?
+
+**Setup.** One `serve` for all four runs, at tag `graded-run-serving-v12` (the command is in the tracker). Only the system writes between
+runs: `registries/agents/`, `registries/history/`, `releases/releases.jsonl`, `var/carried-playbook.json`. `IMPROVE_WHEN_IDLE=1`,
+`IMPROVE_IDLE_S=300`, `IMPROVE_CYCLE_CAP_USD=0.30`, `SERVING_RESERVE_USD=0.45` (the graded run keeps at least $0.45), `IMPROVE_MIN_ROOM_USD=0.15`.
+`curve.py` writes `result.json` and `curve.md` from the traces, the run stores and the releases file.
+
+**Predictions, written first.** (1) Every run dreams at least twice and an agent uses a dreamt line. (2) By the end of run 12 at least
+one line is credited and carried. (3) A graduation needs two credits, so the first promotion can come only after run 12; with 5 or 6
+outcomes a run, mostly credited to no agent, we expect 0 or 1 promotions in the four runs. (4) Each cycle costs at most $0.30 and the four
+runs at most $0.90 together. (5) The grade stays at 100. (6) Any promotion shows as the new agent version in the next run's steps.
+
+**Rehearsal at $0** (`rehearse.py`, `rehearsal.json`): two mock runs back to back with scripted models. Each dreamt on the four new
+days and its agents used the line 7 times. The world credited it twice and blamed it twice (an opt-out followed), so it was not carried.
+That is right. A control line from a pretend earlier run was carried into run 2 and used 11 times; it was blamed 4 times and dropped. Both
+quiet-time cycles ran the real cycle code. They routed to the conversation agent on the world's signals and named `kernel` as ungated (a
+repeated refusal no agent owns). They were refused before the gate, because the scripted proposer cannot write a proposal. That is a limit
+of the rehearsal, not of the loop.
+
 ## E013: the market week in the world's own shapes (25 December 2026, 15:20 EAT, capped at $0.10 a run)
 
 **Question.** Practice run 1 left only reads in the world's record (F80, D37). After `kernel/market.py`, does the operator leave the

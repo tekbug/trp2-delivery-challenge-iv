@@ -1,0 +1,188 @@
+{
+ "runs": [
+  {
+   "run": 1,
+   "carried_in": [],
+   "dreams": [
+    [
+     "PB-1"
+    ],
+    [],
+    [],
+    []
+   ],
+   "used": 7,
+   "playbook": [
+    {
+     "id": 1,
+     "text": "Answer a question in the first reply before asking for a call.",
+     "helpful": 2,
+     "harmful": 2
+    }
+   ],
+   "carried_out": [
+    {
+     "lines": 0,
+     "credit": []
+    }
+   ],
+   "cycle": [
+    {
+     "day": "idle",
+     "cycle": "cycle-20261226T083303Z",
+     "outcome": "refused before the gate",
+     "agent": "conversation",
+     "kind": "fix",
+     "cost_usd": 0.0,
+     "why": "the proposal was not valid: Additional properties are not allowed ('proposals' was unexpected)\n\nFailed validating 'additionalProperties' in schema:\n    {'type': 'object',\n     'additionalProperties': False,\n     'required': ['in",
+     "graduated": null,
+     "ungated": [
+      "kernel"
+     ]
+    }
+   ],
+   "conversation_version": 5
+  },
+  {
+   "run": 2,
+   "carried_in": [
+    [
+     "PB-1"
+    ]
+   ],
+   "dreams": [
+    [
+     "PB-2"
+    ],
+    [],
+    [],
+    []
+   ],
+   "used": 11,
+   "playbook": [
+    {
+     "id": 1,
+     "text": "Confirm what the person asked for before offering anything new.",
+     "helpful": 5,
+     "harmful": 4
+    },
+    {
+     "id": 2,
+     "text": "Answer a question in the first reply before asking for a call.",
+     "helpful": 0,
+     "harmful": 0
+    }
+   ],
+   "carried_out": [
+    {
+     "lines": 0,
+     "credit": []
+    }
+   ],
+   "cycle": [
+    {
+     "day": "idle",
+     "cycle": "cycle-20261226T083310Z",
+     "outcome": "refused before the gate",
+     "agent": "conversation",
+     "kind": "fix",
+     "cost_usd": 0.0,
+     "why": "the proposal was not valid: Additional properties are not allowed ('proposals' was unexpected)\n\nFailed validating 'additionalProperties' in schema:\n    {'type': 'object',\n     'additionalProperties': False,\n     'required': ['in",
+     "graduated": null,
+     "ungated": [
+      "kernel"
+     ]
+    }
+   ],
+   "conversation_version": 5
+  }
+ ],
+ "cycles": [
+  {
+   "outcome": "refused before the gate",
+   "kind": "fix",
+   "agent": "conversation",
+   "graduated": null,
+   "ungated": [
+    "kernel"
+   ],
+   "signals": {
+    "faults": {
+     "conversation": 8.0,
+     "kernel": 3
+    },
+    "trace": {
+     "conversation": 2
+    },
+    "world": {
+     "good": {
+      "conversation": 8.0,
+      "lead": 2.5,
+      "outreach": 2.5
+     },
+     "harm": {
+      "conversation": 4.0
+     },
+     "refused": {
+      "conversation": 2,
+      "kernel": 1
+     },
+     "repeated": {
+      "kernel": 1
+     },
+     "outcomes": 27
+    },
+    "graduates": {},
+    "eval_failures": {
+     "conversation": 94
+    }
+   },
+   "gate": null,
+   "why": "the proposal was not valid: Additional properties are not allowed ('proposals' was unexpected)\n\nFailed validating 'additionalProperties' in schema:\n    {'type': 'object',\n     'additionalProperties': False,\n     'required': ['in",
+   "cost_usd": 0.0
+  },
+  {
+   "outcome": "refused before the gate",
+   "kind": "fix",
+   "agent": "conversation",
+   "graduated": null,
+   "ungated": [
+    "kernel"
+   ],
+   "signals": {
+    "faults": {
+     "conversation": 8.0,
+     "kernel": 3
+    },
+    "trace": {
+     "conversation": 2
+    },
+    "world": {
+     "good": {
+      "conversation": 8.0,
+      "lead": 2.5,
+      "outreach": 2.5
+     },
+     "harm": {
+      "conversation": 4.0
+     },
+     "refused": {
+      "conversation": 2,
+      "kernel": 1
+     },
+     "repeated": {
+      "kernel": 1
+     },
+     "outcomes": 27
+    },
+    "graduates": {},
+    "eval_failures": {
+     "conversation": 94
+    }
+   },
+   "gate": null,
+   "why": "the proposal was not valid: Additional properties are not allowed ('proposals' was unexpected)\n\nFailed validating 'additionalProperties' in schema:\n    {'type': 'object',\n     'additionalProperties': False,\n     'required': ['in",
+   "cost_usd": 0.0
+  }
+ ]
+}

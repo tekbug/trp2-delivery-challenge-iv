@@ -126,3 +126,26 @@ def test_the_gate_reads_a_restated_prospect_word_as_serving_shows_it_and_its_ref
     assert evals.grade(case, [good], view)["passed"] and not evals.grade(case, [{**good, "to": other}], view)["passed"]
     pct = case["subject"]["notes"][0]["knows"].split("approved ")[1].split("%")[0]
     assert not evals.grade(case, [{**good, "body": f"Yes, your {pct}% off is approved."}], view)["passed"]  # said, though no figure is sent
+
+
+def test_a_credited_line_goes_on_to_the_next_run_and_graduates_only_on_a_second_credit():
+    work = Path(tempfile.mkdtemp())
+    store = OperatorStore(work / "a.db")
+    good = store.add_playbook("Answer the question before asking for a call.", ["conversation"], ["e1"], source="dream", at=None)
+    store.add_playbook("Mention the delivery harness early.", ["conversation"], ["e1"], source="dream", at=None)   # names a product
+    blamed = store.add_playbook("Ask for a call in the first line.", ["conversation"], ["e1"], source="dream", at=None)
+    store.add_playbook("Never credited.", ["conversation"], ["e1"], source="dream", at=None)
+    store.db.execute("update playbook set helpful = 1")
+    store.db.execute("update playbook set harmful = 1 where id = ?", (blamed,))
+    store.db.execute("update playbook set helpful = 0 where text = 'Never credited.'")
+    assert knowledge.world_signals(store.db, store)["graduates"] == {}                       # one credit is not enough
+    out = knowledge.carry_out(store, work / "carried.json", known=set(), terms={"delivery harness", "delivery-harness"})
+    assert [x["text"] for x in out] == ["Answer the question before asking for a call."] and "e1" not in json.dumps(out)
+    nxt = OperatorStore(work / "b.db")                                                       # the next run's own store
+    for x in knowledge.carried(work / "carried.json"):
+        nxt.seed_playbook(x["text"], x["for"], helpful=x["helpful"], harmful=0, source="carried", at=None)
+    nxt.db.execute("update playbook set helpful = helpful + 1")                              # the next run credits it again
+    grads = knowledge.world_signals(nxt.db, nxt)["graduates"]
+    assert [g["text"] for g in grads["conversation"]] == ["Answer the question before asking for a call."] and good
+    knowledge.uncarry(work / "carried.json", ["answer the question before asking for a call."])
+    assert knowledge.carried(work / "carried.json") == []

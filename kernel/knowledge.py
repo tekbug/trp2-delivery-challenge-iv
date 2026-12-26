@@ -172,6 +172,63 @@ def dream_input(db: Any, store: Any, day: str) -> dict[str, Any]:
                          for e in store.playbook()]}
 
 
+# A line goes on to the next run once the world's outcomes credited it and never blamed it; it may become an agent's lesson only after
+# credit from two outcomes, which a carried line can reach only in a second run (review, 26 Dec: one outcome is noise). At most CARRY_MAX
+# lines go on, the most helpful first.
+CARRY_HELP, GRADUATE_HELP, CARRY_MAX = 1, 2, 10
+
+
+def carry_out(store: Any, path: Any, *, known: set[str], terms: set[str]) -> list[dict[str, Any]]:
+    """At the end of a run: the playbook lines its outcomes credited and never blamed, with their credit, written for the next run.
+    A line that is already an agent's lesson, or that names anyone or any product, stays behind. Text and counts only: no event id."""
+    from pathlib import Path
+    from .improve.cycle import mentions
+    lines = []
+    for e in sorted(store.playbook(), key=lambda e: -e["helpful"]):
+        text = e["text"].strip()
+        if e["helpful"] >= CARRY_HELP and not e["harmful"] and text.lower() not in known and not mentions(text, terms):
+            lines.append({"text": text, "for": e["agents"], "helpful": e["helpful"], "harmful": 0})
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(json.dumps({"lines": lines[:CARRY_MAX]}, indent=1))
+    return lines[:CARRY_MAX]
+
+
+def carried(path: Any) -> list[dict[str, Any]]:
+    from pathlib import Path
+    f = Path(path)
+    return json.loads(f.read_text()).get("lines", []) if f.exists() else []
+
+
+def uncarry(path: Any, texts: list[str]) -> None:
+    """A line that became a lesson leaves the carry."""
+    from pathlib import Path
+    gone = {t.strip().lower() for t in texts}
+    if Path(path).exists():
+        Path(path).write_text(json.dumps({"lines": [x for x in carried(path) if x["text"].strip().lower() not in gone]}, indent=1))
+
+
+def world_signals(db: Any, store: Any) -> dict[str, Any]:
+    """What the world did in this run, per agent, for the improvement cycle: the outcome value it shared (good and harm), the policy's
+    refusals and which were repeated, and the playbook lines the world's outcomes credited, which may graduate into that agent's
+    lessons. Typed records only, never message text."""
+    from collections import Counter
+    from . import learning
+    trace, days, outs = learning.steps(db), learning._days(db), learning.outcomes(db)
+    good, harm = Counter(), Counter()
+    for c in learning.credit(db, trace):
+        for agent, v in c["shares"].items():
+            (good if v > 0 else harm)[agent] += round(abs(v), 4)
+    found = learning.mistakes(trace, days, outs)
+    graduates: dict[str, list[dict[str, Any]]] = {}
+    for e in store.playbook():  # open lines only; one the outcomes ever blamed never graduates
+        if e["helpful"] >= GRADUATE_HELP and not e["harmful"]:
+            for agent in e["agents"]:
+                graduates.setdefault(agent, []).append({"id": f"PB-{e['id']}", "text": e["text"], "helpful": e["helpful"]})
+    return {"good": dict(good), "harm": dict(harm), "refused": dict(Counter(m["agent"] for m in found)),
+            "repeated": dict(Counter(m["agent"] for m in found if m["repeated"])), "graduates": graduates,
+            "outcomes": len(outs), "run": (store.run() or {}).get("run_id")}
+
+
 def check_dream(answer: dict[str, Any], given: dict[str, Any], *, agents: set[str], names: set[str]) -> tuple[list[dict], list[dict], list[str]]:
     """Code keeps an addition only if it cites events it was given, names no one, states no figure and is for known agents."""
     from .improve.cycle import mentions

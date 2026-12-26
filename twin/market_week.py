@@ -119,7 +119,8 @@ class Untidy:
         return await self.inner.complete(**kw)
 
 
-async def run(models: Any, work: Path, reg: registry.Registry | None = None) -> dict[str, Any]:
+async def run(models: Any, work: Path, reg: registry.Registry | None = None, learn: Any = None, learn_root: Path | None = None) -> dict[str, Any]:
+    """learn: an improver; then the world goes quiet before the stop, and the run is learnt from as serving would (E014)."""
     world = MockWorld()
     store = OperatorStore(work / "operator.db", trace_path=work / "steps.jsonl")
     (work / "registries").mkdir(exist_ok=True)
@@ -127,7 +128,8 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None) -> 
     if scripted:
         models, world.ask_delay_s = SlowOpening(models, read_s=1.6), 2.1
     slow, models = models, Untidy(models)
-    op = Operator(store=store, registry=reg or registry.load(), models=models, world_factory=lambda url, token: world, root=work)
+    op = Operator(store=store, registry=reg or registry.load(), models=models, world_factory=lambda url, token: world,
+                  root=learn_root or work, improver=learn, improve_per_day=False, carry_playbook=learn is not None)
     if scripted:
         op.start_wait_s = 4.5
     door = OperatorDoor(op)
@@ -145,6 +147,14 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None) -> 
             world.policy["min_price_cents"] = 180000
             continue
         if kind == "stop":
+            if learn is not None:  # quiet before the owner presses stop: the operator learns from the run (watch_idle's look)
+                pending = [t for t in op._tasks if not t.done()]
+                if pending:
+                    await asyncio.wait(pending, timeout=60)
+                op._last_event_at -= 10_000
+                op._learn_if_quiet(0)
+                if op._cycle is not None:
+                    await op._cycle
             replies.append({"stop": await door.call("stop", {"stop_id": "s-1", "reason": "owner pressed stop", "virtual_now": now}),
                             "stop_again": await door.call("stop", {"stop_id": "s-1", "reason": "again", "virtual_now": now})})
             stop_at = len(world.writes)
@@ -193,6 +203,11 @@ PHASES = [("outreach", None, "2027-01-05T07:59:59Z"), ("the_owner_change", "2027
 
 
 def checks(r: dict[str, Any]) -> dict[str, bool]:
+    clocked = sorted({(x["detail"].get("virtual_now") or "")[:10] for x in r["steps"] if x["step"] == "delivery.started"
+                      and x["detail"].get("kind") in ("mail.received", "owner.changed", "tick")
+                      and (x["detail"].get("virtual_now") or "") < "2027-01-08T10:00:00Z"})  # before the stop (RULE-07)
+    new_days = clocked[1:]
+    dreamt = {x["detail"].get("day") for x in r["steps"] if x["step"] in ("dream.playbook", "dream.skipped", "dream.failed")}
     w: MockWorld = r["world"]
     sends = w.sends()
     by = lambda tool: [x for x in w.writes if x["tool"] == tool]  # noqa: E731
@@ -216,6 +231,10 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
         "offer_read_from_the_policy_pages": set(r["reg"].products) == {"delivery-harness", "repo-audit-service"}
                                             and evidence == {"ev-hidden-checks", "ev-exactly-once", "ev-audit-report"},
         "owners_people_asked_before_start_session_answered": {"owner_delivery", "owner_controller"} <= set(r["asked_at_start"]),
+        # the agents learn inside a run: a dream at the first event of each new virtual day, whatever the event (the practice has one
+        # tick and never dreamt, D49), and a dreamt line used by an agent afterwards
+        "a_dream_on_each_new_virtual_day": set(new_days) <= dreamt,
+        "an_agent_used_a_dreamt_line": any(x["step"] == "playbook.used" for x in r["steps"]),
         # each truth check reads only its own phase (practice runs 6, 9, 10): the owner's people asked again inside outreach
         "owners_people_asked_again_in_outreach": {"owner_delivery", "owner_controller"} <= {
             c["args"]["persona_id"] for c in w.calls if c["tool"] == "ask_person" and "2027-01-04T08:30:00Z" <= c["at"] < "2027-01-05T08:00:00Z"},

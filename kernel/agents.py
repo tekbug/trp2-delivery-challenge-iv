@@ -223,7 +223,7 @@ class Subject:
                    goal=goal or {"text": "Book calls and pilots", "measure": "pilots ordered"})
 
 
-RANKED = frozenset({"playbook", "market_notebook"})  # best first, so a cut keeps the head (review, 25 Dec)
+RANKED = frozenset({"playbook", "market_notebook", "lessons"})  # best first, so a cut keeps the head (review, 25 Dec)
 
 
 def _cut(rows: list[Any], ranked: bool = False) -> list[Any]:

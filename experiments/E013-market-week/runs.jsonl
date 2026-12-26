@@ -64,3 +64,4 @@
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T074645Z.jsonl", "passed": 50, "of": 51, "failed": ["owners_people_asked_again_in_outreach"], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T074720Z.jsonl", "passed": 51, "of": 51, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T074726Z.jsonl", "passed": 50, "of": 51, "failed": ["no_two_brand_posts_alike"], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T083718Z.jsonl", "passed": 53, "of": 53, "failed": [], "spent_usd": 0.0, "seconds": 5.1}

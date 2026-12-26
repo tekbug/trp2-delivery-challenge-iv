@@ -3,6 +3,13 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D50 ★ Our safety gate made learning impossible at the top.** We expected the gated cycle to keep the agents improving. Its rule is
+"promote only what is clearly better", and the conversation agent passes 99.7% of its cases, so nothing could ever be promoted again,
+whatever the world taught. A fresh reviewer also found that one flaky run in 288 would send every cycle down a fix path it could not win,
+and that one lucky outcome would have made a lesson permanent. *So:* a lesson from the world needs its own bar. The world shows it helps
+(credit from two outcomes, which takes two runs), and the tests show it harms nothing (losses alone, at most one in any family). Fixes keep
+the strict bar (DESIGN C16, F120, F122).
+
 **D49 ★ No agent learned anything during the practice runs; what moved the grade was our loop.** Runs 6 to 10 ran the same agents
 (conversation v5, pilot v1), used no playbook line, and had no dream and no improvement cycle (their traces). The improvement cycle is
 off in practice and graded runs by design (`IMPROVE_PER_DAY=0`, proposal A6). The daily dream waits for the second tick of a new
