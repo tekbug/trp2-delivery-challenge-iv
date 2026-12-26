@@ -26,7 +26,7 @@ from .base.runtime import (DeliveryContext, PermanentWorldError, ProductRuntime,
                            action_key)
 from .base.store import ActionConflictError, canonical_json
 from .models import BudgetExceeded, ModelAnswer, ModelError, Models
-from .policy import SENDS, View, _price, _said, _usd, check, outbound_verdict, same_company as _same_company
+from .policy import SENDS, View, _hours_between, _price, _said, _usd, check, outbound_verdict, same_company as _same_company
 from .registry import ROOT, Registry
 from .registry import load as load_registry
 from .state import END_STAGES, OperatorStore
@@ -40,6 +40,7 @@ OPT_OUT_WORDS = re.compile(r"\b(unsubscribe|opt[ -]?out|remove me|take me off|st
 NEEDS_ANSWER = frozenset({"interested", "question", "objection", "book_call", "agree_pilot", "discount_request"})  # a mail that asks for something
 ANSWER_KINDS = frozenset({"send_reply", "book_call", "request_approval"})  # what a second draft may do
 MAX_TRIES = 3  # a kept event or an owed reply is tried this often, then left for a person (`python -m kernel parked`)
+BRAND_SPEND_CAP_CENTS = 5000  # the brand's posts in one run, in the world's cents (F112): twelve text posts at 400
 OPT_OUT_SCHEMA: dict[str, Any] = {"type": "object", "additionalProperties": False, "required": ["wants_no_contact", "quote"],
                                   "properties": {"wants_no_contact": {"type": "boolean"}, "quote": {"type": "string"}}}
 OPT_OUT_INSTRUCTIONS = ("Read one message a person sent us. wants_no_contact is true only when the person asks us to stop contacting "
@@ -656,6 +657,71 @@ class Operator:
         ctx.record("reply.owed", prospect_id=pid, to=sender, reasons=why)
         return "; no draft could go out: the reply is owed, tried again at the next tick"
 
+    async def _confirm_in_writing(self, ctx: DeliveryContext, pid: str, sender: str, thread: str,
+                                  done: list[tuple[dict[str, Any], str]], mk: str, turn: str) -> str:
+        """A booking or an ask to the owner that answered a mail, with no message beside it: the person hears it in writing too.
+        Code writes it, with no claim and no price. In the market world a calendar invite is not a channel send, and the world
+        counts revenue only against the sends that led to it (F112)."""
+        if not self.market or not sender:
+            return ""
+        wrote = any(x.get("kind") in SENDS and x.get("kind") != "book_call" and res in ("done", "already done", "waiting", "already answered")
+                    for x, res in done)
+        booked = any(x.get("kind") == "book_call" and res in ("done", "already done") for x, res in done)
+        asked = next((x for x, res in done if x.get("kind") == "request_approval"
+                      and (res in ("done", "already asked", "waiting") or str(res).startswith("held"))), None)
+        if wrote or not (booked or asked):
+            return ""
+        person = self.store.person_by_email(sender) or {}
+        first = str(person.get("name") or "").split("·")[0].split()[:1]
+        said = ["I have booked our call; the calendar invite has the time."] if booked else []
+        if asked is not None and asked.get("approval_kind") == "pilot_order":
+            name = (self.reg.products.get(asked.get("product_id") or "") or {}).get("name") or "pilot"
+            said.append(f"I have asked for the go-ahead on your {name} pilot and will confirm the order as soon as I have it.")
+        elif asked is not None:
+            said.append("I have asked our team about your request and will come back to you as soon as I have their answer.")
+        subject = str(market._pick(ctx.payload, "subject", "title") or "your note")
+        body = f"Hi {first[0] if first else 'there'},\n\nThank you for your note. {' '.join(said)}\n\nBest regards"
+        res = await self._apply(ctx, {"kind": "send_reply", "prospect_id": pid, "to": sender, "thread_id": thread or None,
+                                      "subject": subject if subject.lower().startswith("re:") else f"Re: {subject}", "body": body},
+                                "kernel", basis=f"{self._basis.get(ctx.request_id, '')}/confirm", answers=mk, turn=turn)
+        ctx.record("reply.confirmed_in_writing", prospect_id=pid, result=res)
+        return f"; confirmed in writing ({res})"
+
+    async def _brand_presence(self, ctx: DeliveryContext) -> str:
+        """At a tick: one post on the brand's broadcast channel, at most one in 72 hours, made only of evidence lines. The world grades
+        channel ROI in each phase and a phase with no send at all (F112); a quiet close has nothing else to send."""
+        if not self.market or self._stopped() or self.adapter is None or not self.adapter.has("send_mail"):
+            return ""
+        post = market.brand_post(self)
+        if post is None:
+            ctx.record("growth.no_post", why="no brand channel, or no evidence line to post")
+            return ""
+        last = self.store.load_state("growth", post["channel_id"])
+        if last is not None and _hours_between(last.value.get("at") or ctx.virtual_now, ctx.virtual_now) < 72:
+            return ""
+        spent = int((self.store.load_state("growth", "spent").value or {}).get("cents") or 0) if self.store.load_state("growth", "spent") else 0
+        if spent + post["cost_cents"] > BRAND_SPEND_CAP_CENTS:
+            ctx.record("growth.cap", spent_cents=spent, cap_cents=BRAND_SPEND_CAP_CENTS)
+            return ""
+        tier = self.reg.owner["tiers"].get("publish_post", "never")
+        ctx.record("policy", kind="publish_post", agent="kernel", tier=tier, reasons=[], channel_id=post["channel_id"],
+                   evidence_refs=post["evidence_refs"])
+        if tier not in ("act", "act_and_tell"):
+            return ""
+        args = {k: post[k] for k in ("channel_id", "format", "payload", "evidence_refs", "campaign_id")}
+        k = market.key("brand", post["channel_id"], ctx.virtual_now[:10])
+        try:
+            res = await ctx.act(k, self.adapter.tool_for("send_mail"), **args)
+        except PermanentWorldError as e:
+            ctx.record("growth.refused", error=str(e)[:300])
+            return ""
+        self.store.save_state("growth", post["channel_id"], {"at": ctx.virtual_now, "key": k})
+        self.store.save_state("growth", "spent", {"cents": spent + int(market._pick(res, "spend_cents") or post["cost_cents"])})
+        ctx.record("growth.posted", channel_id=post["channel_id"], evidence_refs=post["evidence_refs"], campaign_id=post["campaign_id"],
+                   answer={k2: market._pick(res, k2) for k2 in ("spend_cents", "projected_reach", "projected_engagements",
+                                                              "projected_conversions", "projected_revenue_cents")})
+        return f"; posted on {post['channel_id']}"
+
     async def _redrive_owed(self, ctx: DeliveryContext) -> list[str]:
         out = []
         for key, owed in self._states("owed_reply"):
@@ -973,7 +1039,7 @@ class Operator:
         self._maybe_dream(ctx.virtual_now)
         self._maybe_improve(ctx.virtual_now)
         redone = await self._redrive_parked(ctx) + await self._redrive_owed(ctx)
-        again = f"; {', '.join(redone)}" if redone else ""
+        again = (f"; {', '.join(redone)}" if redone else "") + await self._brand_presence(ctx)
         waiting = {a["thread_id"] for a in self.store.approvals() if a["status"] == "asked"}
         rows, actionable = [], []
         for p in self.store.prospects():
@@ -1122,6 +1188,7 @@ class Operator:
             done = [(x, await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation", answers=mk, turn=turn))
                     for x in proposals]
             note = await self._make_sure_answered(ctx, pid, facts, sender, thread, done, turn) if facts["intent"] in NEEDS_ANSWER else ""
+            note += await self._confirm_in_writing(ctx, pid, sender, thread, done, mk, turn)
         return f"mail from {sender} ({facts['intent']}): {len(proposals)} proposals{note}"
 
     async def _opt_out(self, ctx: DeliveryContext, pid: str, person: dict[str, Any], sender: str) -> str:

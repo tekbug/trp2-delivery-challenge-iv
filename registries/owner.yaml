@@ -25,6 +25,7 @@ tiers:
   book_call: act_and_tell
   send_first_touch: act_and_tell
   send_followup: act_and_tell
+  publish_post: act  # the brand's own post, evidence lines only, capped in code (F112)
   pilot_order: wait_approval
   discount: wait_approval
   unverified_recipient: wait_approval

@@ -261,7 +261,7 @@ def to_world(op: Any, p: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         person = store.person_by_email(p.get("to") or "") or {}
         channel = (person.get("data") or {}).get("channel_id") or ""
         refs = [c for c in p.get("claims") or [] if isinstance(c, str) and REF.match(c)]
-        args = {"channel_id": channel, "to": p.get("to"), "format": "text",
+        args = {"channel_id": channel, "to": p.get("to"), "format": "text", "campaign_id": campaign(op, p),
                 "payload": {"subject": p.get("subject") or "", "body": p.get("body") or ""}}
         return "send_mail", {**args, **({"evidence_refs": refs} if refs else {}), "subject": p.get("subject") or "", "body": p.get("body") or ""}
     if kind == "book_call":
@@ -409,6 +409,41 @@ async def after(ctx: Any, op: Any, p: dict[str, Any], result: Any) -> None:
         if said.strip():
             await op._read_owner(f"The owner's {p.get('persona_id') or 'person'} answered: {said}", source=f"ask_person:{ctx.request_id}",
                                  now=ctx.virtual_now)
+
+
+def campaign(op: Any, p: dict[str, Any]) -> str:
+    """One campaign per product we sell, on every send and post, so the world can count a conversion against the sends that led
+    to it (F112). Deterministic: the same thread names the same campaign on every try."""
+    product, _ = _deal(op, p)
+    return re.sub(r"[^a-z0-9._-]+", "-", str(product or "pipeline").lower()).strip("-._")[:90] or "pipeline"
+
+
+NEGATED = re.compile(r"\b(not|no|never|without|cannot)\b|n't", re.I)
+
+
+def brand_channel(store: Any) -> dict[str, Any] | None:
+    """The brand's own broadcast channel: owned by a component, not a person, with an audience and posts left today."""
+    chans = store.load_state("market", "channels").value if store.load_state("market", "channels") else []
+    ok = [c for c in chans if c.get("mode") == "broadcast" and str(c.get("owner") or "").startswith("component:")
+          and c.get("direction") in (None, "outbound", "both") and int(c.get("audience_size") or 0) > 0
+          and int(c["remaining_today"] if c.get("remaining_today") is not None else 1) > 0 and c.get("formats")]
+    return max(ok, key=lambda c: int(c.get("audience_size") or 0), default=None)
+
+
+def brand_post(op: Any) -> dict[str, Any] | None:
+    """A post made only of evidence lines, each cited by its id: the cheapest format of the brand channel, the first product that
+    has evidence, at most three lines, none of them a denial. Code writes it; no model and no price (R9: media posts aligned with
+    verified evidence)."""
+    chan = brand_channel(op.store)
+    product = next((x for x in op.reg.products.values() if [e for e in x["evidence"] if not NEGATED.search(e["claim"] or "")]), None)
+    if chan is None or product is None:
+        return None
+    fmt = min(chan["formats"], key=lambda f: int(f.get("production_cost_cents") or 0))
+    lines = [e for e in product["evidence"] if (e.get("claim") or "").strip() and not NEGATED.search(e["claim"])][:3]
+    body = f"{product['name']}:\n" + "\n".join(f"- {e['claim'].strip().rstrip('.')}." for e in lines)
+    return {"channel_id": chan["id"], "format": fmt["kind"], "cost_cents": int(fmt.get("production_cost_cents") or 0),
+            "payload": {"title": product["name"][:200], "body": body[:int(fmt.get("max_chars") or 3000)]},
+            "evidence_refs": [e["id"] for e in lines], "campaign_id": campaign(op, {"product_id": product["id"]})}
 
 
 def _deal(op: Any, p: dict[str, Any]) -> tuple[str | None, float]:

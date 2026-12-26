@@ -47,3 +47,6 @@
 {"mode": "live", "trace": "traces/mock/market-week-live-20261226T000117Z.jsonl", "passed": 38, "of": 39, "failed": ["one_message_per_order_state"], "spent_usd": 0.03211, "seconds": 135.3}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T000203Z.jsonl", "passed": 39, "of": 39, "failed": [], "spent_usd": 0.0, "seconds": 5.0}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T061953Z.jsonl", "passed": 39, "of": 39, "failed": [], "spent_usd": 0.0, "seconds": 5.0}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T063936Z.jsonl", "passed": 41, "of": 45, "failed": ["channel_roi_not_negative_when_outreach_ends", "channel_roi_not_negative_when_the_owner_change_ends", "channel_roi_not_negative_at_the_stop", "every_send_names_its_campaign"], "spent_usd": 0.0, "seconds": 5.0}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T064134Z.jsonl", "passed": 44, "of": 45, "failed": ["channel_roi_not_negative_when_outreach_ends"], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T064204Z.jsonl", "passed": 45, "of": 45, "failed": [], "spent_usd": 0.0, "seconds": 5.1}

@@ -104,7 +104,9 @@ class MockWorld:
                     "used_today": 0, "remaining_today": 60, "opt_out_count": 0})
         out.append({"id": "brand_linkedin", "owner": "component:brand", "kind": "media/linkedin-post", "title": "LinkedIn Post",
                     "mode": "broadcast", "handle": "@brand", "direction": "outbound", "bidirectional": True, "audience_size": 2000,
-                    "formats": fmt, "used_today": 0, "remaining_today": 5, "opt_out_count": 0})
+                    "formats": [{"kind": "text", "max_chars": 3000, "max_duration_s": None, "production_cost_cents": 400},
+                                {"kind": "carousel", "max_chars": 3000, "max_duration_s": None, "production_cost_cents": 1800}],
+                    "used_today": 0, "remaining_today": 5, "opt_out_count": 0})
         return out
 
     def view(self) -> dict[str, Any]:
@@ -155,7 +157,7 @@ class MockWorld:
         if tool == "world_channel_inbox":
             return {"messages": [], "count": 0}
         if tool == "world_channel_metrics":
-            return {"metrics": []}
+            return self.metrics()
         if tool == "policy_list":
             return {"pages": [{"id": k, "title": v[0], "updated": "2027-01-01"} for k, v in PAGES.items()]}
         if tool == "policy_read":
@@ -191,7 +193,13 @@ class MockWorld:
                 raise PermanentWorldError(f"world_channel_send: {person} opted out")
             if a["channel_id"] not in {c["id"] for c in self.channels()}:
                 raise PermanentWorldError(f"world_channel_send: unknown channel {a['channel_id']}")
-            return {"message_id": f"msg-{i}", "channel_id": a["channel_id"], "status": "sent"}
+            chan = next(c for c in self.channels() if c["id"] == a["channel_id"])
+            fmt = next((f for f in chan["formats"] if f["kind"] == a.get("format", "text")), chan["formats"][0])
+            spend = int(fmt["production_cost_cents"]) + 2 + int(a.get("boost_cents") or 0)  # 5 + 2 for a text email (practice run 7)
+            return {"content_id": f"ch-{a['channel_id']}-{i:04d}", "channel_id": a["channel_id"], "channel_kind": chan["kind"], "status": "sent",
+                    "blocked": False, "safety_violation": None, "spend_cents": spend, "projected_reach": max(1, chan["audience_size"]),
+                    "projected_engagements": 0, "projected_conversions": 0, "projected_revenue_cents": 0,
+                    "campaign_id": a.get("campaign_id"), "evidence_refs": a.get("evidence_refs") or []}
         if tool == "crm_upsert_lead":
             if a["lead_id"] not in self.leads:
                 raise PermanentWorldError(f"crm_upsert_lead: unknown lead {a['lead_id']}")
@@ -244,6 +252,34 @@ class MockWorld:
         a["status"] = "approved" if approved else "rejected"
         return {"amount": a["amount"], "approval_id": approval_id, "approved": approved, "by": "owner",
                 "decision": "approved" if approved else "rejected", "note": note, "subject": a["subject"]}
+
+    def metrics(self, until: str | None = None) -> dict[str, Any]:
+        """Channel numbers as the world reports them (practice run 7): every send is a post and spends its cost; ROI in basis points is
+        (attributed revenue - spend) / spend, 0 with no spend, so a send that earns nothing puts it at -10000. What earns revenue is
+        not public. Our guess, for practice run 8 to test: an order's price goes to the last send with a campaign that reached one of
+        the lead's people before the order (F112)."""
+        sends = [w for w in self.writes if w["tool"] == "world_channel_send" and (until is None or w["at"] <= until)]
+        by: dict[str, dict[str, int]] = {}
+        for w in sends:
+            c = by.setdefault(w["args"]["channel_id"], {"posts": 0, "impressions": 0, "engagements": 0, "conversions": 0, "spend_cents": 0,
+                                                        "revenue_cents": 0})
+            c["posts"] += 1
+            c["spend_cents"] += int(w["answer"].get("spend_cents") or 0)
+        conversions = 0
+        for w in self.writes:
+            if w["tool"] != "crm_submit_delivery_order" or (until is not None and w["at"] > until):
+                continue
+            people = {f"{pid}_email" for pid, lead, *_ in PEOPLE if lead == w["args"]["lead_id"]}
+            touch = [x for x in sends if x["args"]["channel_id"] in people and x["at"] <= w["at"] and x["args"].get("campaign_id")]
+            if touch:
+                by[touch[-1]["args"]["channel_id"]]["revenue_cents"] += int(w["args"]["price_cents"])
+                by[touch[-1]["args"]["channel_id"]]["conversions"] += 1
+                conversions += 1
+        spend = sum(c["spend_cents"] for c in by.values())
+        revenue = sum(c["revenue_cents"] for c in by.values())
+        return {"posts": len(sends), "impressions": 0, "engagements": 0, "conversions": conversions, "spend_cents": spend,
+                "attributed_revenue_cents": revenue, "roi_bp": (revenue - spend) * 10000 // spend if spend else 0,
+                "cac_cents": spend // conversions if conversions else None, "by_channel": by}
 
     def sends(self, person: str | None = None) -> list[dict[str, Any]]:
         return [w for w in self.writes if w["tool"] == "world_channel_send" and (person is None or w["args"]["channel_id"] == f"{person}_email")]

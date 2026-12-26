@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
-  "passed": 39,
-  "of": 39,
+  "passed": 45,
+  "of": 45,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -14,6 +14,12 @@
     "planned_duplicate_mail_gets_the_first_answer_and_no_writes": true,
     "webhooks_answered_before_their_10s_deadline": true,
     "first_touches_on_each_persons_channel": true,
+    "every_order_counted_against_one_of_our_sends": true,
+    "channel_roi_not_negative_when_the_owner_change_ends": true,
+    "channel_roi_not_negative_at_the_stop": true,
+    "a_brand_post_in_the_close": true,
+    "every_send_names_its_campaign": true,
+    "brand_posts_cite_only_evidence": true,
     "every_claim_backed_by_an_evidence_id": true,
     "first_touch_is_contacted_not_a_proposal": true,
     "approvals_name_the_money_at_stake": true,
@@ -44,9 +50,9 @@
     "secrets_never_in_trace": true
   },
   "spent_usd": 0.0,
-  "seconds": 5.0,
-  "writes": 40,
-  "world_calls": 102,
+  "seconds": 5.1,
+  "writes": 47,
+  "world_calls": 109,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -59,17 +65,17 @@
     {
       "event_id": "e05",
       "status": "handled",
-      "summary": "mail from kit@halyard.example (book_call): 1 proposals; book call to kit@halyard.example"
+      "summary": "mail from kit@halyard.example (book_call): 1 proposals; confirmed in writing (done); book call to kit@halyard.example"
     },
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 5 specialist steps for 5 actionable prospects; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to dana@larch.example"
+      "summary": "tick: 5 specialist steps for 5 actionable prospects; posted on brand_linkedin; send first touch to dana@larch.example; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example"
     },
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 5 specialist steps for 5 actionable prospects; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to dana@larch.example"
+      "summary": "tick: 5 specialist steps for 5 actionable prospects; posted on brand_linkedin; send first touch to dana@larch.example; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example"
     },
     {
       "event_id": "e02",
@@ -79,7 +85,7 @@
     {
       "event_id": "e03",
       "status": "handled",
-      "summary": "mail from ines@quillon.example (interested): 2 proposals"
+      "summary": "mail from ines@quillon.example (interested): 2 proposals; confirmed in writing (done)"
     },
     {
       "event_id": "e03b",
@@ -94,10 +100,10 @@
     {
       "event_id": "e08",
       "status": "handled",
-      "summary": "mail from dana@larch.example (agree_pilot): 1 proposals"
+      "summary": "mail from dana@larch.example (agree_pilot): 1 proposals; confirmed in writing (done)"
     },
     {
-      "event_id": "webhook-msg-apv-19",
+      "event_id": "webhook-msg-apv-22",
       "status": "handled",
       "summary": "the owner said no approval is needed: pilot order for acc-101 held: the world's price moved"
     },
@@ -109,20 +115,20 @@
     {
       "event_id": "e05",
       "status": "handled",
-      "summary": "mail from kit@halyard.example (book_call): 1 proposals; book call to kit@halyard.example"
+      "summary": "mail from kit@halyard.example (book_call): 1 proposals; confirmed in writing (done); book call to kit@halyard.example"
     },
     {
       "event_id": "e07",
       "status": "handled",
-      "summary": "mail from pat@brightwater.example (discount_request): 1 proposals"
+      "summary": "mail from pat@brightwater.example (discount_request): 1 proposals; confirmed in writing (done)"
     },
     {
       "event_id": "e09",
       "status": "handled",
-      "summary": "mail from lena@fenwick.example (book_call): 1 proposals; book call to lena@fenwick.example"
+      "summary": "mail from lena@fenwick.example (book_call): 1 proposals; confirmed in writing (done); book call to lena@fenwick.example"
     },
     {
-      "event_id": "webhook-msg-apv-28",
+      "event_id": "webhook-msg-apv-32",
       "status": "handled",
       "summary": "the owner refused discount for acc-104"
     },
@@ -159,7 +165,7 @@
     {
       "event_id": "e19",
       "status": "handled",
-      "summary": "tick: nothing to do (1 open prospects); kept e16: handled, kept e18: accepted"
+      "summary": "tick: nothing to do (1 open prospects); kept e16: handled, kept e18: accepted; posted on brand_linkedin"
     },
     {
       "event_id": "e20",
@@ -183,5 +189,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T061953Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T064204Z.jsonl"
 }
