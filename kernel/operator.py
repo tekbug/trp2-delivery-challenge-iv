@@ -163,7 +163,10 @@ class Operator:
         self.improver, self._day, self._cycle, self._step_cursor = improver, None, None, 0
         self.improve_per_day = improve_per_day  # a cycle at each new simulated day; else only when the world goes quiet (watch_idle)
         self._last_event_at, self._events_since_cycle = time.monotonic(), 0
-        self.carry_playbook = carry_playbook  # lines the world credited go on to the next run, advisory, still credited (26 Dec)
+        self.carry_playbook = carry_playbook  # unblamed lines go on to the next run, advisory, still credited (26 Dec)
+        self._cycle_steps: list[dict[str, Any]] = []  # what the running cycle learns from
+        self._cycle_held = False  # the running cycle is a stopped run's, learnt in the next: never held a second time
+        self._held: tuple[list[dict[str, Any]], dict[str, Any]] | None = None  # a stopped run's lesson, learnt when the next opens
         self.dream_per_day, self.dream_floor = dream_per_day, dream_floor  # no dream once less than this share of the wallet is left
         self.market, self.world_products, self._held_bookings = False, None, {}  # the market world's own tools (kernel/market.py)
         self.asked, self.open_wait_s, self._owner_lock = asyncio.Event(), 25.0, asyncio.Lock()  # how long an event waits for the session to open; one owner read at a time
@@ -214,6 +217,7 @@ class Operator:
             await asyncio.wait_for(self._opened(), timeout=self.start_wait_s)
         except asyncio.TimeoutError:
             self.store.record_step("bootstrap", self.release, "session.answered_before_open", {"waited_s": self.start_wait_s})
+        self._start_held()  # the last run's lesson, once this run's start is answered (review, 26 Dec)
         return first
 
     async def deliver(self, args: dict[str, Any]) -> dict[str, Any]:
@@ -243,14 +247,18 @@ class Operator:
 
     async def stop(self, args: dict[str, Any]) -> dict[str, Any]:
         stop_id, reason = str(args.get("stop_id") or "stop"), str(args.get("reason") or "")
+        if (seen := self.store.db.execute("select answer_json from stops where stop_id = ?", (stop_id,)).fetchone()) is not None:
+            return json.loads(seen[0])  # a repeated stop gets the first answer and changes nothing (review, 26 Dec)
         run_id = self.run_id or (self.store.run() or {}).get("run_id")
         self.store.record_stop(stop_id, {"stopped": True, "open_actions": 0}, reason, run_id=run_id)
-        if self._cycle is not None and not self._cycle.done():  # RULE-07: no model call and no promotion after a stop, a cycle's too
+        cut = self._cycle is not None and not self._cycle.done()
+        if cut:  # RULE-07: no model call and no promotion after a stop, a cycle's too
             self._cycle.cancel()
         for task in list(self._tasks):
             task.cancel()
         if self._tasks:
             await asyncio.wait(self._tasks, timeout=5)
+        self._hold_learning(cut)  # after the run's tasks are done: their last steps and credit are in
         answer = {"stopped": True, "open_actions": self.store.open_actions()}
         self.store.db.execute("update stops set answer_json = ? where stop_id = ? and answer_json = ?",
                               (canonical_json(answer), stop_id, canonical_json({"stopped": True, "open_actions": 0})))
@@ -327,10 +335,46 @@ class Operator:
         for x in knowledge.carried(self.carry_file):
             if x["text"].strip().lower() not in self._known_lessons():
                 if (i := self.store.seed_playbook(x["text"], x["for"], helpful=x["helpful"], harmful=x.get("harmful", 0),
-                                                  source="carried from an earlier run", at=None)):
+                                                  source=f"carried:{int(x['helpful'])}", at=None)):  # the credit it came with
                     seeded.append(f"PB-{i}")
         if seeded:
             self.store.record_step("session", self.release, "playbook.carried_in", {"entries": seeded})
+
+    def _hold_learning(self, cut: bool) -> None:
+        """A stop ends the run, and RULE-07 forbids a model call after it, so the run is not learnt from now. What it would be learnt
+        from (its steps and the world's signals) is kept, with no model call, and learnt from when the next run opens (practice run
+        11: the world stops a run 358 s after its last event, before a cycle can finish)."""
+        if self.improver is None or not ((cut and not self._cycle_held) or self._events_since_cycle):
+            return
+        steps = (self._cycle_steps if cut and not self._cycle_held else []) + [x for x in self.store.steps() if x["id"] > self._step_cursor]
+        if not steps:
+            return
+        self._step_cursor, self._events_since_cycle = steps[-1]["id"], 0
+        if self.carry_playbook:
+            self._carry_out()
+        # the names are this run's: the next run's store will not know them (review, 26 Dec)
+        self._held = (steps, {**self.world_signals(), "names": sorted(self._names())})
+        self.store.record_step("improve", self.release, "improve.held", {"steps": len(steps), "cut_short": cut,
+                                                                         "why": "a stop (RULE-07): learnt from when the next run opens"})
+
+    def _start_held(self) -> None:
+        """Once the next run is open (its start answered), never during its opening."""
+        if self._held is None or self.improver is None or self._stopped():
+            return
+        if self._cycle is not None and not self._cycle.done():  # a cut cycle still finishing: try again when it is done
+            self._cycle.add_done_callback(lambda _t: self._start_held())
+            return
+        (steps, world), self._held = self._held, None
+        self._cycle_steps, self._cycle_held = steps, True
+        self._cycle = asyncio.create_task(self._improve(steps, "after the last run", world))
+
+    def _names(self) -> set[str]:
+        from .improve.cycle import names_from, product_terms
+        return names_from(self.store.people(), [p["company"] for p in self.store.prospects()]) | product_terms(self.reg.products.values())
+
+    def _carry_out(self) -> None:
+        out = knowledge.carry_out(self.store, self.carry_file, known=self._known_lessons(), terms=self._names())
+        self.store.record_step("improve", self.release, "playbook.carried_out", {"lines": len(out), "credit": [x["helpful"] for x in out]})
 
     def _resume(self) -> bool:
         run = self.store.run()
@@ -1059,6 +1103,7 @@ class Operator:
         from .improve.cycle import trace_signals  # here, because the improvement loop imports this module
         steps = [x for x in self.store.steps() if x["id"] > self._step_cursor]
         self._step_cursor = steps[-1]["id"] if steps else self._step_cursor
+        self._cycle_steps, self._cycle_held = steps, False
         if not trace_signals(steps):
             self.store.record_step("improve", self.release, "improve.skipped", {"day": day, "why": "no signal in the day's trace"})
             return
@@ -1083,12 +1128,9 @@ class Operator:
             return
         steps = [x for x in self.store.steps() if x["id"] > self._step_cursor]
         self._step_cursor, self._events_since_cycle = (steps[-1]["id"] if steps else self._step_cursor), 0
+        self._cycle_steps, self._cycle_held = steps, False
         if self.carry_playbook:
-            from .improve.cycle import names_from, product_terms
-            terms = names_from(self.store.people(), [p["company"] for p in self.store.prospects()]) | product_terms(self.reg.products.values())
-            out = knowledge.carry_out(self.store, self.carry_file, known=self._known_lessons(), terms=terms)
-            self.store.record_step("improve", self.release, "playbook.carried_out", {"lines": len(out),
-                                                                                     "credit": [x["helpful"] for x in out]})
+            self._carry_out()
         self.store.record_step("improve", self.release, "improve.idle", {"quiet_s": round(time.monotonic() - self._last_event_at),
                                                                          "steps": len(steps)})
         self._cycle = asyncio.create_task(self._improve(steps, "idle"))  # not one of _tasks: a new run's start does not cancel it
@@ -1100,8 +1142,8 @@ class Operator:
             self.store.record_step("improve", self.release, "improve.world_unread", {"error": f"{type(e).__name__}: {str(e)[:200]}"})
             return {}
 
-    async def _improve(self, steps: list[dict[str, Any]], day: str) -> None:
-        world = self.world_signals()
+    async def _improve(self, steps: list[dict[str, Any]], day: str, world: dict[str, Any] | None = None) -> None:
+        world = world if world is not None else self.world_signals()
         try:
             line = await self.improver(steps, self._stopped, world)
         except asyncio.CancelledError:
@@ -1109,10 +1151,16 @@ class Operator:
             raise
         except Exception as e:  # noqa: BLE001  a crashed cycle is written down, never silent
             line = {"outcome": "failed", "why": f"{type(e).__name__}: {str(e)[:300]}"}
+        self._cycle_steps = []
         self.store.record_step("improve", self.release, "improve.cycle", {"day": day, **{k: line.get(k) for k in (
             "cycle", "outcome", "agent", "kind", "cost_usd", "why", "graduated", "ungated")}})
-        if line.get("outcome") == "promoted" and line.get("graduated_text") and self.carry_playbook:
-            knowledge.uncarry(self.carry_file, line["graduated_text"])  # a lesson now, no longer a playbook line
+        if line.get("outcome") == "promoted" and line.get("graduated_text"):  # a lesson now, no longer a playbook line, here or carried
+            if self.carry_playbook:
+                knowledge.uncarry(self.carry_file, line["graduated_text"])
+            gone = {t.strip().lower() for t in line["graduated_text"]}
+            for e in self.store.playbook():
+                if e["text"].strip().lower() in gone:
+                    self.store.retire_playbook(e["id"], at=None, why="became a lesson")
         if line.get("outcome") == "promoted" and not self._stopped():
             new = load_registry(self._reg.root)  # the next event runs the new version (RULE-07: never after a stop)
             if self.world_products:  # the world's offer stays the offer

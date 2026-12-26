@@ -129,8 +129,7 @@ def graduate(agent: dict[str, Any], lines: list[dict[str, Any]], names: Iterable
     lessons, have, added = list(agent.get("lessons") or []), {str(x["text"]).strip().lower() for x in agent.get("lessons") or []}, []
     for g in lines:
         text = str(g["text"]).strip()
-        if (not text or text.lower() in have or mentions(text, names) or knowledge.FIGURES.search(text)
-                or knowledge.OWNER_GROUND.search(text)):
+        if not text or text.lower() in have or mentions(text, names) or knowledge.unsafe_text(text):
             continue
         lessons.append({"id": f"G-{hashlib.sha256(text.lower().encode()).hexdigest()[:8]}", "text": text,
                         "source": f"playbook {g['id']}, credited helpful {g['helpful']} by the world's outcomes, {cycle_id}"})

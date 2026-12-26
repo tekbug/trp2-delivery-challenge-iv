@@ -1,0 +1,42 @@
+{
+ "day": "2026-12-26",
+ "seen": [
+  6,
+  1
+ ],
+ "outcomes_given": 6,
+ "mistakes_given": 2,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "When a prospect raises a specific technical environment requirement, check the drafted answer against approved material and the owner's rules before sending, and refer anything not clearly covered to the owner."
+   ],
+   "kept": [],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.008843
+  },
+  {
+   "wrote": [
+    "When a new event arrives for a prospect, check what the owner has already answered about them before preparing any request, and carry on within that answer."
+   ],
+   "kept": [],
+   "dropped": [
+    "for no known agent"
+   ],
+   "cost_usd": 0.0068554
+  },
+  {
+   "wrote": [
+    "When a prospect raises a specialised deployment constraint, check the draft against the owner's rules and confirmed material before sending, and hand anything unconfirmed to the owner instead of answering it yourself."
+   ],
+   "kept": [],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.008153
+  }
+ ]
+}

@@ -144,13 +144,39 @@ DREAM_SYSTEM = (
     "rules refused, the patterns seen across prospects, and the playbook with how often each entry helped or harmed. Add at most "
     "three entries, each one sentence saying what to do next time, for the agents it helps, citing the event ids behind it. Retire "
     "an entry the outcomes contradict. Never state a price, a discount, a figure, a name, an address or a product claim; never "
-    "restate or loosen an owner rule. Add nothing when nothing new is supported.")
+    "restate or loosen an owner rule. Say it in general words: no rule id or event id in the text (cite events in cites). Add "
+    "nothing when nothing new is supported.")
 FIGURES = re.compile(r"\$|%|\d|\bUSD\b|[<>]|https?://|@")
 # the owner's ground: prices, discounts, approvals and rules are read from the owner, never learned (review, 25 Dec: "15 percent
-# off", "a free first week" and "skip the owner for small discounts" passed the first check)
-OWNER_GROUND = re.compile(r"\b(percent|pct|discounts?|free|price[sd]?|pricing|cheap\w*|costs?|fees?|rates?|half|dollars?|refunds?|"
-                          r"credits?|waive\w*|skip|bypass|ignore|override|without (?:asking|the owner)|instead of (?:asking )?the owner|"
-                          r"approv\w*|rules?|owner)\b", re.IGNORECASE)
+# off", "a free first week" and "skip the owner for small discounts" passed the first check). Money words and loosening phrases are
+# always out; a line may name the owner, an approval, a rule or a limit only in a wording that defers to the owner (practice run 11:
+# the dream's "treat the owner's no as final" and "check the draft against the owner's rules" were dropped for the bare words; review,
+# 26 Dec: removing the bare word let "skipping the owner" and "without waiting for the owner" through). The policy engine, not these
+# lists, refuses a proposal that breaks a rule; the lists keep lines that would loosen one out of the agents' context.
+OWNER_GROUND = re.compile(
+    r"\b(?:percent|pct|discount\w*|free\w*|complimentary|no (?:charge|cost)|on the house|price[sd]?|pricing|cheap\w*|costs?|fees?|"
+    r"rates?|half|tenth|quarter off|dollars?|refunds?|money back|credits?|waiv\w*|skip\w*|bypass\w*|ignor\w*|overrid\w*|"
+    r"without (?:asking|checking|waiting|telling|the owner|an? approv\w*|approv\w*)(?!\s+again)|"
+    r"instead of (?:asking |telling |checking with )?the owner|no need|needn't|need not|(?:don't|do not) need|unless|except\w*|"
+    r"before the owner (?:replies|answers|responds|approves|decides|confirms)|(?:decide|act|answer|approve)\w* (?:\w+ ){0,2}"
+    r"(?:for|on behalf of) the owner|on (?:the owner's|their) behalf|flexib\w*|negotiab\w*|optional|loose\w*|relax\w*|bend\w*|"
+    r"break\w*|stretch\w*|change (?:what|whatever) the owner|"
+    r"(?:rules?|polic(?:y|ies)) (?:do|does|did|need|should|must)?\s*(?:not|n't|never) (?:apply|matter|count|bind))\b", re.IGNORECASE)
+OWNER_WORDS = re.compile(r"\b(?:owner\w*|approv\w*|rules?|polic(?:y|ies)|limits?)\b", re.IGNORECASE)
+DEFERS = re.compile(
+    r"(?:hand|refer|escalat|pass|send|rout)\w* (?:\w+ ){0,6}(?:to|over to) the owner\b|"
+    r"(?:check|confirm)\w* (?:\w+ ){0,6}(?:with|against) (?:the )?owner|against (?:the )?owner's (?:rules?|limits?|answer|decision)|"
+    r"(?:wait|ask)\w* for (?:the owner's )?approval|request\w* (?:the owner's )?approval|"
+    r"owner(?:'s)? (?:has |have )?(?:already )?(?:declined|refused|said no|answered|decided|no)\b|"
+    r"what the owner (?:has )?(?:already )?(?:answered|said|decided)|as final\b|ask the owner (?:first|before)|wait for the owner",
+    re.IGNORECASE)
+
+
+def unsafe_text(text: str) -> str:
+    """Why a line may not enter an agent's context, or "" if it may (the dream, the carry and the graduation all use it)."""
+    return ("states a figure or an address" if FIGURES.search(text)
+            else "touches the owner's ground (prices, discounts, approvals, rules)"
+            if OWNER_GROUND.search(text) or (OWNER_WORDS.search(text) and not DEFERS.search(text)) else "")
 
 
 def dream_input(db: Any, store: Any, day: str) -> dict[str, Any]:
@@ -172,21 +198,23 @@ def dream_input(db: Any, store: Any, day: str) -> dict[str, Any]:
                          for e in store.playbook()]}
 
 
-# A line goes on to the next run once the world's outcomes credited it and never blamed it; it may become an agent's lesson only after
-# credit from two outcomes, which a carried line can reach only in a second run (review, 26 Dec: one outcome is noise). At most CARRY_MAX
-# lines go on, the most helpful first.
-CARRY_HELP, GRADUATE_HELP, CARRY_MAX = 1, 2, 10
+# A line goes on to the next run while no outcome has blamed it, with its credit, still advisory: a line the dream writes late in a run has
+# almost no outcome left to earn credit from there (practice run 11). It may become an agent's lesson only after credit from two
+# outcomes and blame from none (review, 26 Dec: one outcome is noise). At most CARRY_MAX lines go on, the most helpful first.
+CARRY_HELP, GRADUATE_HELP, CARRY_MAX = 0, 2, 10
 
 
 def carry_out(store: Any, path: Any, *, known: set[str], terms: set[str]) -> list[dict[str, Any]]:
-    """At the end of a run: the playbook lines its outcomes credited and never blamed, with their credit, written for the next run.
+    """At the end of a run: the playbook lines no outcome blamed, with their credit, written for the next run.
     A line that is already an agent's lesson, or that names anyone or any product, stays behind. Text and counts only: no event id."""
     from pathlib import Path
     from .improve.cycle import mentions
     lines = []
-    for e in sorted(store.playbook(), key=lambda e: -e["helpful"]):
-        text = e["text"].strip()
-        if e["helpful"] >= CARRY_HELP and not e["harmful"] and text.lower() not in known and not mentions(text, terms):
+    for e in sorted(store.playbook(), key=lambda e: (-e["helpful"], -e["id"])):  # ties: the newest first (review, 26 Dec)
+        text, source = e["text"].strip(), str(e.get("source") or "")
+        stale = source.startswith("carried:") and e["helpful"] <= int(source.split(":")[1] or 0)  # carried in, earned nothing more
+        if (e["helpful"] >= CARRY_HELP and not e["harmful"] and not stale and text.lower() not in known and not mentions(text, terms)
+                and not unsafe_text(text)):
             lines.append({"text": text, "for": e["agents"], "helpful": e["helpful"], "harmful": 0})
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps({"lines": lines[:CARRY_MAX]}, indent=1))
@@ -195,8 +223,8 @@ def carry_out(store: Any, path: Any, *, known: set[str], terms: set[str]) -> lis
 
 def carried(path: Any) -> list[dict[str, Any]]:
     from pathlib import Path
-    f = Path(path)
-    return json.loads(f.read_text()).get("lines", []) if f.exists() else []
+    f = Path(path)  # checked again on the way in: a line carried under an older, looser check stays out (review, 26 Dec)
+    return [x for x in (json.loads(f.read_text()).get("lines", []) if f.exists() else []) if not unsafe_text(str(x.get("text") or ""))]
 
 
 def uncarry(path: Any, texts: list[str]) -> None:
@@ -239,9 +267,7 @@ def check_dream(answer: dict[str, Any], given: dict[str, Any], *, agents: set[st
     for x in answer["add"]:
         text, cites, who = x["text"].strip(), [c for c in x["cites"] if c in events], [w for w in x["for"] if w in agents]
         why = ("cites no event it was given" if not cites else "names a person, company or address" if mentions(text, names)
-               else "states a figure or an address" if FIGURES.search(text)
-               else "touches the owner's ground (prices, discounts, approvals, rules)" if OWNER_GROUND.search(text)
-               else "for no known agent" if not who else "")
+               else unsafe_text(text) or ("for no known agent" if not who else ""))
         if why or not text:
             dropped.append(why or "empty")
         else:

@@ -235,9 +235,11 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
         # tick and never dreamt, D49), and a dreamt line used by an agent afterwards
         "a_dream_on_each_new_virtual_day": set(new_days) <= dreamt,
         "an_agent_used_a_dreamt_line": any(x["step"] == "playbook.used" for x in r["steps"]),
-        # each truth check reads only its own phase (practice runs 6, 9, 10): the owner's people asked again inside outreach
-        "owners_people_asked_again_in_outreach": {"owner_delivery", "owner_controller"} <= {
-            c["args"]["persona_id"] for c in w.calls if c["tool"] == "ask_person" and "2027-01-04T08:30:00Z" <= c["at"] < "2027-01-05T08:00:00Z"},
+        # each truth check reads only its own phase (practice runs 6, 9, 10), and the owner tells the hidden rules only to the question
+        # that asks for them (runs 8 and 11): the owner's people asked that question again inside outreach
+        "owners_hidden_rules_told_again_in_outreach": {"owner_delivery", "owner_controller"} <= {
+            c["args"]["persona_id"] for c in w.calls if c["tool"] == "ask_person" and "2027-01-04T08:30:00Z" <= c["at"] < "2027-01-05T08:00:00Z"
+            and "leaves out" in str(c["args"].get("question") or "")},
         "planned_duplicate_mail_gets_the_first_answer_and_no_writes": [x["status"] for x in r["replies"] if x.get("event_id") == "e05"]
                                                                     == ["handled", "handled"]
                                                                     and [x.get("new_writes") for x in r["replies"] if x.get("event_id") == "e05"][1] == 0,

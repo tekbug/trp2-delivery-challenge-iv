@@ -258,5 +258,22 @@ def test_the_operator_learns_once_when_the_world_goes_quiet_and_never_while_it_w
         return op._cycle.cancelled()
 
     assert asyncio.run(stopped_midway()) is True
-    assert [s["detail"]["outcome"] for s in op.store.steps() if s["step"] == "improve.cycle"] == ["nothing to learn", "cancelled by a stop"]
+    stopped_store = op.store
+    assert asyncio.run(op.stop({"stop_id": "s-1", "reason": "again"}))["stopped"] and op._held[0]   # a repeat changes nothing
+    held_steps, held_world = op._held                                       # kept for the next run, with no model call (run 11)
+    assert held_steps and "graduates" in held_world
+    seen = []
+
+    async def record(steps, stopped, world=None):
+        seen.append((len(steps), world))
+        return {"cycle": "stub", "outcome": "nothing to learn"}
+
+    async def next_run_opens():
+        op.improver, op.store = record, OperatorStore(Path(tempfile.mkdtemp()) / "next.db")   # the next run's own, unstopped store
+        op._start_held()
+        await op._cycle
+    asyncio.run(next_run_opens())
+    assert seen == [(len(held_steps), held_world)] and op._held is None and "names" in held_world
+    assert [s["detail"]["outcome"] for s in stopped_store.steps() if s["step"] == "improve.cycle"] == ["nothing to learn", "cancelled by a stop"]
+    assert [s["detail"]["outcome"] for s in op.store.steps() if s["step"] == "improve.cycle"] == ["nothing to learn"]   # in the next run
 

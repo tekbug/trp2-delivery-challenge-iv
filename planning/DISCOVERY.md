@@ -3,6 +3,14 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D51 ★ The world ends every run six minutes after its last event, and our own safety rules erased what the agents learnt.** We
+believed practice runs had no stop. Run 11's store holds one: "Practice rehearsal complete.", 358 s after the last event. Our learning
+cycle waited 300 s of quiet, started, and RULE-07 cancelled it 48 s later, as it must. The same run's three dreams wrote nothing we
+could keep. Replaying the last dream's input, the model wrote lines like "treat the owner's no as final" and "check the draft against
+the owner's rules", and our word checks dropped every one for saying "owner", "rule" or "approval" (`E014/dream-replay.json`). The
+filter built to stop the agents loosening the owner's rules also stopped them learning to respect them. *So:* learning after a stop
+waits for the next run instead of fighting RULE-07, and the checks look for loosening phrases, not words (F123, F124).
+
 **D50 ★ Our safety gate made learning impossible at the top.** We expected the gated cycle to keep the agents improving. Its rule is
 "promote only what is clearly better", and the conversation agent passes 99.7% of its cases, so nothing could ever be promoted again,
 whatever the world taught. A fresh reviewer also found that one flaky run in 288 would send every cycle down a fix path it could not win,

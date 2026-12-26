@@ -1,0 +1,115 @@
+[
+ {
+  "run": "practice-run-10",
+  "events": 9,
+  "agents_ran": [
+   "conversation v5",
+   "pilot v1"
+  ],
+  "dreams": {
+   "wrote": 0,
+   "skipped": 0,
+   "failed": 0,
+   "lines_added": [],
+   "lines_dropped": 0,
+   "cost_usd": 0
+  },
+  "playbook_used": {},
+  "serving_model_usd": 0.005663,
+  "learning_model_usd": 0,
+  "carried_in": [],
+  "carried_out": [],
+  "held": [],
+  "playbook": [],
+  "world": {
+   "outcomes": {
+    "reply": 2,
+    "stage:replied": 2,
+    "stage:call_booked": 1,
+    "stage:opted_out": 1,
+    "owner_refused": 1,
+    "stage:pilot_ordered": 1,
+    "stage:handed_to_owner": 1
+   },
+   "value": 7.0,
+   "credited_to": {
+    "conversation": 3.0
+   }
+  },
+  "refusals": {
+   "all": 2,
+   "repeated": 1,
+   "by": {
+    "kernel: asked again after the owner's no": 1,
+    "pilot: RULE-03": 1
+   }
+  },
+  "cycles": []
+ },
+ {
+  "run": "practice-run-11",
+  "events": 9,
+  "agents_ran": [
+   "conversation v5",
+   "pilot v1"
+  ],
+  "dreams": {
+   "wrote": 3,
+   "skipped": 1,
+   "failed": 0,
+   "lines_added": [],
+   "lines_dropped": 0,
+   "cost_usd": 0.01016
+  },
+  "playbook_used": {},
+  "serving_model_usd": 0.0069,
+  "learning_model_usd": 0.027137,
+  "carried_in": [],
+  "carried_out": [
+   {
+    "lines": 0,
+    "credit": []
+   }
+  ],
+  "held": [],
+  "playbook": [],
+  "world": {
+   "outcomes": {
+    "reply": 2,
+    "stage:replied": 2,
+    "stage:call_booked": 1,
+    "stage:opted_out": 1,
+    "owner_refused": 1,
+    "stage:pilot_ordered": 1,
+    "stage:handed_to_owner": 1
+   },
+   "value": 7.0,
+   "credited_to": {
+    "conversation": 3.0
+   }
+  },
+  "refusals": {
+   "all": 2,
+   "repeated": 1,
+   "by": {
+    "kernel: asked again after the owner's no": 1,
+    "conversation: OWN-14": 1
+   }
+  },
+  "cycles": [
+   {
+    "outcome": "cancelled by a stop",
+    "kind": null,
+    "agent": null,
+    "graduated": null,
+    "ungated": null,
+    "gate": null,
+    "mock_week": null,
+    "version": null,
+    "signals": null,
+    "why": null,
+    "cost_usd": null
+   }
+  ]
+ }
+]

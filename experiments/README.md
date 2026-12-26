@@ -86,6 +86,22 @@ quiet-time cycles ran the real cycle code. They routed to the conversation agent
 repeated refusal no agent owns). They were refused before the gate, because the scripted proposer cannot write a proposal. That is a limit
 of the rehearsal, not of the loop.
 
+**Run 11, the live check of v12 (26 Dec, 08:39 to 08:52 UTC), and what it changed.** One serve at `graded-run-serving-v12`. Graded
+100 (Sim Hours). From `curve.py` (`result.json`): 9 events; agents conversation v5 and pilot v1; 3 dreams wrote no line and 1 was
+skipped; nothing carried; serving $0.0069, dreams $0.0102, learning $0.0271. The quiet cycle started after 310 s of quiet and was
+cancelled 48 s later by the world's stop ("Practice rehearsal complete.", 358 s after the last event; F123). `dream_replay.py`
+replayed the last dream's input three times (`dream-replay.json`, $0.024): each wrote one general line and the checks of the day
+dropped two (owner ground) and one (for the kernel, no agent); an earlier replay in the session also dropped a line naming a rule
+id. Under v13's checks all three pass (F124). The outreach truth line was 0 again: our reworded second question drew another fact
+from the owner (F127). Run 11 counts as the live check of the loop, not as one of the four hands-off runs.
+
+**v13 and the runs that count: 12 to 15.** Changes: the hold at a stop (F123), the word checks (F124), the carry (F125), the owner's
+question repeated word for word (F127), and a reviewer's 10 findings (F128). Serve at `graded-run-serving-v13` with `IMPROVE_IDLE_S=900`.
+Predictions, written before run 12: (1) every run dreams on its new days and keeps at least one line in at least two of the four
+runs; (2) each of runs 13 to 15 starts with a cycle on the last run (`improve.cycle`, day "after the last run"); (3) a promotion needs
+a line credited twice and blamed never, so at most one, not before run 14's start; (4) cycles cost at most $0.30 each and $0.90 in
+all; (5) every run grades 100; (6) the outreach truth line fills only if the world's owner repeats the requirement to the same question.
+
 ## E013: the market week in the world's own shapes (25 December 2026, 15:20 EAT, capped at $0.10 a run)
 
 **Question.** Practice run 1 left only reads in the world's record (F80, D37). After `kernel/market.py`, does the operator leave the

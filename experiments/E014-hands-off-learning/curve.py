@@ -38,13 +38,19 @@ def one(label: str, steps: list[dict], db_path: Path | None, releases: dict[str,
     added = [x for r in dreams if r["step"] == "dream.playbook" for x in d(r).get("added") or []]
     used = Counter(e for r in steps if r["step"] == "playbook.used" for e in d(r).get("entries") or [])
     cycles = [d(r) for r in steps if r["step"] == "improve.cycle"]
-    serving = sum(float(d(r).get("cost_usd") or 0) for r in steps if r["step"] == "model.call" and r.get("request_id") != "improve")
+    serving = sum(float(d(r).get("cost_usd") or 0) for r in steps if r["step"] == "model.call" and r.get("request_id") != "improve"
+                  and not str(d(r).get("purpose") or "").startswith("dream"))  # the dream's own cost is counted with the dreams
     out = {"run": label, "events": sum(r["step"] == "delivery.started" for r in steps), "agents_ran": [f"{a} v{v}" for a, v in versions],
            "dreams": {"wrote": sum(r["step"] == "dream.playbook" for r in dreams), "skipped": sum(r["step"] == "dream.skipped" for r in dreams),
                       "failed": sum(r["step"] == "dream.failed" for r in dreams), "lines_added": added,
                       "lines_dropped": sum(len(d(r).get("dropped") or []) for r in dreams),
                       "cost_usd": round(sum(float(d(r).get("cost_usd") or 0) for r in dreams), 6)},
-           "playbook_used": dict(used), "serving_model_usd": round(serving, 6)}
+           "playbook_used": dict(used), "serving_model_usd": round(serving, 6),
+           "learning_model_usd": round(sum(float(d(r).get("cost_usd") or 0) for r in steps  # every call a cycle made, cancelled or not
+                                           if r["step"] == "model.call" and r.get("request_id") == "improve"), 6),
+           "carried_in": [e for r in steps if r["step"] == "playbook.carried_in" for e in d(r).get("entries") or []],
+           "carried_out": [d(r) for r in steps if r["step"] == "playbook.carried_out"][-1:],
+           "held": [d(r) for r in steps if r["step"] == "improve.held"]}
     if db_path is not None:
         db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
         db.row_factory = sqlite3.Row
@@ -60,7 +66,7 @@ def one(label: str, steps: list[dict], db_path: Path | None, releases: dict[str,
         found = learning.mistakes(trace, learning._days(db), outs)
         out["refusals"] = {"all": len(found), "repeated": sum(m["repeated"] for m in found),
                            "by": dict(Counter(f"{m['agent']}: {m['rule']}" for m in found))}
-    out["cycles"] = []
+    out["cycles"], out["cycles_from_last"] = [], []
     for c in cycles:
         rel = releases.get(c.get("cycle") or "", {})
         out["cycles"].append({"outcome": c.get("outcome"), "kind": c.get("kind") or rel.get("kind"), "agent": c.get("agent"),
@@ -69,21 +75,25 @@ def one(label: str, steps: list[dict], db_path: Path | None, releases: dict[str,
                                                                                     "challenger_rate", "wins", "losses", "why")} if rel.get("gate") else None,
                               "mock_week": rel.get("mock_week"), "version": f"v{rel['candidate_version']}" if rel.get("candidate_version") else None,
                               "signals": rel.get("signals"), "why": c.get("why"), "cost_usd": c.get("cost_usd")})
+        if c.get("day") == "after the last run":  # a stopped run is learnt from when the next opens: it is the last run's cycle
+            out["cycles_from_last"].append(out["cycles"].pop())
     return out
 
 
 def md(result: list[dict]) -> str:
     lines = ["# E014: did the agents learn on their own?", "", "Written by `curve.py` from each run's trace and store and from "
              "`releases/releases.jsonl`. Nothing here is typed by hand.", "",
-             "| Run | Agents it ran | Dreams (lines added) | Lines used | Credited lines (helpful/harmful) | Cycle after it | Model $ |",
-             "| --- | --- | --- | --- | --- | --- | ---: |"]
+             "| Run | Agents it ran | Lines carried in | Dreams (lines added) | Lines used | Lines (helpful/harmful) | Carried out | "
+             "Cycle on it | Model $: serving + dreams + learning paid in this run |", "| --- | --- | ---: | --- | ---: | --- | --- | --- | ---: |"]
     for r in result:
         cyc = "; ".join(f"{c['outcome']} ({c['kind'] or '-'}, {c['agent'] or '-'}{', ' + c['version'] if c['version'] else ''})"
                         for c in r["cycles"]) or "none"
         cred = ", ".join(f"{p['id']} {p['helpful']}/{p['harmful']}" for p in r.get("playbook") or []) or "-"
-        money = r["serving_model_usd"] + r["dreams"]["cost_usd"] + sum(float(c["cost_usd"] or 0) for c in r["cycles"])
-        lines.append(f"| {r['run']} | {', '.join(r['agents_ran']) or '-'} | {r['dreams']['wrote']} ({len(r['dreams']['lines_added'])}) | "
-                     f"{sum(r['playbook_used'].values())} | {cred} | {cyc} | {money:.4f} |")
+        money = f"{r['serving_model_usd']:.4f} + {r['dreams']['cost_usd']:.4f} + {r['learning_model_usd']:.4f}"
+        out = r["carried_out"][0] if r["carried_out"] else None
+        lines.append(f"| {r['run']} | {', '.join(r['agents_ran']) or '-'} | {len(r['carried_in'])} | {r['dreams']['wrote']} "
+                     f"({len(r['dreams']['lines_added'])}) | {sum(r['playbook_used'].values())} | {cred} | "
+                     f"{(str(out['lines']) + ' ' + str(out['credit'])) if out else '-'} | {cyc} | {money} |")
     lines += ["", "## The lines the dream wrote", ""]
     for r in result:
         for p in r.get("playbook") or []:
@@ -108,6 +118,10 @@ def main() -> None:
     paths = [Path(t) for t in a.traces]
     traces = [rows(p) for p in paths]
     result = [one(p.name.split("-steps")[0], t, store_of(i, traces, home), releases) for i, (p, t) in enumerate(zip(paths, traces))]
+    for i, r in enumerate(result):  # money stays with the trace that paid it; the cycle is listed under the run it learnt from
+        later = r.pop("cycles_from_last")
+        if i:
+            result[i - 1]["cycles"] += [{**c, "paid_in": r["run"]} for c in later]
     (HERE / "result.json").write_text(json.dumps(result, indent=1) + "\n")
     (HERE / "curve.md").write_text(md(result))
     print(md(result))

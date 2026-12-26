@@ -29,7 +29,7 @@
    "cycle": [
     {
      "day": "idle",
-     "cycle": "cycle-20261226T083303Z",
+     "cycle": "cycle-20261226T091453Z",
      "outcome": "refused before the gate",
      "agent": "conversation",
      "kind": "fix",
@@ -75,14 +75,16 @@
    ],
    "carried_out": [
     {
-     "lines": 0,
-     "credit": []
+     "lines": 1,
+     "credit": [
+      0
+     ]
     }
    ],
    "cycle": [
     {
      "day": "idle",
-     "cycle": "cycle-20261226T083310Z",
+     "cycle": "cycle-20261226T091500Z",
      "outcome": "refused before the gate",
      "agent": "conversation",
      "kind": "fix",

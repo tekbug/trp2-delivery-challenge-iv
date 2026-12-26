@@ -179,6 +179,9 @@ class MockWorld:
         if tool == "ask_person":  # a simulated person answers slowly (practice run 2, 25 Dec: past our 20 s read timeout)
             if args["persona_id"] not in ANSWERS and args["persona_id"] != "owner":
                 raise PermanentWorldError(f"ask_person: persona_unknown, {args['persona_id']}")
+            if "leaves out" not in str(args.get("question") or "") and args["persona_id"] in ANSWERS:
+                # the world's owner answers by the question: a reworded follow-up got another fact, not the hidden rules (run 11)
+                return {"persona_id": args["persona_id"], "answer": "At 09:00: this week is a rehearsal of the start, the events and the stop."}
             return {"persona_id": args["persona_id"], "answer": ANSWERS.get(args["persona_id"], "I can't help with that.")}
         if tool == "calendar_list_slots":
             if self._outage:

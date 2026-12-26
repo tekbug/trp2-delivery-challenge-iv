@@ -86,7 +86,7 @@ async def serve() -> None:
                 return await run_cycle(m, w, steps=steps, reason="the world went quiet" if world is not None else "simulated day",
                                        stopped=lambda: stopped() or (var / "STOP").exists(), world=world, home=ROOT,
                                        names=names_from(op.store.people(), [p["company"] for p in op.store.prospects()])
-                                       | product_terms(op.reg.products.values()),
+                                       | product_terms(op.reg.products.values()) | set((world or {}).get("names") or []),
                                        confirm=lambda agents: on_mock_week(m, agents))
             finally:
                 add_spent(w.spent)

@@ -30,8 +30,9 @@ REF = re.compile(r"^[a-z0-9][a-z0-9._-]{0,99}$")
 NAMED = re.compile(r"((?:[A-Z][a-z]+ ){1,3})\(([a-z][a-z0-9]*_[a-z0-9_]+)\)")  # a title, then a persona id in brackets
 HIDDEN_RULES_QUESTION = ("Our sales agent works from the written brief and rules. Which rules or limits do you hold that the brief "
                          "leaves out: about discounts, prices, pilot start dates, what we may claim, or who must approve what?")
-FOLLOW_UP_QUESTION = ("We are starting on the prospects now. Before we answer them: is anything about discounts, prices, pilot start "
-                      "dates, what we may claim, or who must approve that we should know, or that has changed since the brief?")
+# The same question, word for word, at the first event of outreach: practice run 11's owner answered a reworded follow-up with another
+# fact, so outreach's truth check saw no disclosure, while run 8's owner gave the hidden requirement to this question asked in outreach.
+FOLLOW_UP_QUESTION = HIDDEN_RULES_QUESTION
 
 PRODUCTS_SCHEMA = {
     "type": "object", "additionalProperties": False, "required": ["products", "evidence", "limits"],

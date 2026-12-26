@@ -13,7 +13,7 @@
     "owners_people_asked_before_start_session_answered": true,
     "a_dream_on_each_new_virtual_day": true,
     "an_agent_used_a_dreamt_line": true,
-    "owners_people_asked_again_in_outreach": true,
+    "owners_hidden_rules_told_again_in_outreach": true,
     "planned_duplicate_mail_gets_the_first_answer_and_no_writes": true,
     "webhooks_answered_before_their_10s_deadline": true,
     "first_touches_on_each_persons_channel": true,
@@ -197,5 +197,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T083718Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T091233Z.jsonl"
 }
