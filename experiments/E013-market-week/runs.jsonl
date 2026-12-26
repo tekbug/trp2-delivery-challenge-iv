@@ -90,3 +90,6 @@
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T163232Z.jsonl", "passed": 58, "of": 58, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T165456Z.jsonl", "passed": 57, "of": 58, "failed": ["discount_asked_of_owner_and_refusal_answered"], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T165535Z.jsonl", "passed": 58, "of": 58, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T170748Z.jsonl", "passed": 57, "of": 59, "failed": ["no_two_brand_posts_alike", "the_owners_one_small_company_approval_covers_later_messages"], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T170829Z.jsonl", "passed": 58, "of": 59, "failed": ["the_owners_one_small_company_approval_covers_later_messages"], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T170855Z.jsonl", "passed": 59, "of": 59, "failed": [], "spent_usd": 0.0, "seconds": 5.2}

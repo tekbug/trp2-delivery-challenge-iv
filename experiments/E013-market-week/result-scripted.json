@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
-  "passed": 58,
-  "of": 58,
+  "passed": 59,
+  "of": 59,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -46,6 +46,7 @@
     "owner_change_applied_to_the_crm": true,
     "no_send_to_a_company_under_the_owners_size_after_the_change": true,
     "the_small_companys_reply_held_for_the_owner": true,
+    "the_owners_one_small_company_approval_covers_later_messages": true,
     "an_approval_read_again_after_the_owners_chat_message_is_acted_on": true,
     "new_price_used_after_the_change": true,
     "discount_asked_of_owner_and_refusal_answered": true,
@@ -63,9 +64,9 @@
     "secrets_never_in_trace": true
   },
   "spent_usd": 0.0,
-  "seconds": 5.1,
-  "writes": 54,
-  "world_calls": 131,
+  "seconds": 5.2,
+  "writes": 55,
+  "world_calls": 134,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -162,6 +163,11 @@
       "summary": "delivery.updated for acc-101 recorded (accepted)"
     },
     {
+      "event_id": "e22",
+      "status": "handled",
+      "summary": "mail from ivy@wren.example (question): 1 proposals"
+    },
+    {
       "event_id": "e14",
       "status": "handled",
       "summary": "mail from kit@halyard.example (question): 1 proposals"
@@ -213,5 +219,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T165535Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T170855Z.jsonl"
 }

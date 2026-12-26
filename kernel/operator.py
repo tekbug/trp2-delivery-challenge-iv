@@ -1627,6 +1627,8 @@ class Operator:
                     follow_ups_max=int(live["follow_ups_max"]), pre_approved_discount_pct=float(live.get("discount_pre_approved_pct") or 0),
                     orders_need_approval=live.get("orders_at_live_price_need_approval") is not False,
                     min_free_company_size=self._size_rule(), company_size=lambda pid: market.company_size(self.store.prospect(pid)),
+                    small_company_approved=lambda pid: any(a["status"] == "approved" and a["kind"] == "small_company"
+                                                           for a in self.store.approvals(pid)),
                     opted_out=self.store.opted_out, recipients_of=lambda pid: {x["email"] for x in self.store.people(pid)},
                     prospect=self.store.prospect, approved=approved, order_exists=self._ordered, extra_prices=extra,
                     history_lines=self._history_lines, past_prices=lambda pid: {b["usd"] for b in self._purchases(pid)},

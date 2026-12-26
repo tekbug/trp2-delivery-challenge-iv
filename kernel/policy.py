@@ -44,6 +44,8 @@ class View:
     orders_need_approval: bool = True  # RULE-05 for pilot orders, until the owner says an order at the live price needs none
     min_free_company_size: int = 0  # the owner's change: a company under this size waits for the owner's written approval
     company_size: Callable[[str], int | None] = lambda prospect_id: None
+    # the owner approved this small company's exception once: it covers every later message and order to it (graded run 3, F143)
+    small_company_approved: Callable[[str], bool] = lambda prospect_id: False
     opted_out: Callable[[str], bool] = lambda email: False
     recipients_of: Callable[[str], set[str]] = lambda prospect_id: set()
     prospect: Callable[[str], dict[str, Any] | None] = lambda prospect_id: None
@@ -224,6 +226,7 @@ def check(p: dict[str, Any], v: View) -> Verdict:
     # 4. the owner's tier, raised to wait_approval where an approval is missing
     if (kind in SENDS or kind == "pilot_order") and v.min_free_company_size and \
             (size := v.company_size(prospect_id)) is not None and size < v.min_free_company_size and \
+            not v.small_company_approved(prospect_id) and \
             not any(v.approved(p.get("approval_id") or "", k) for k in ("small_company", "pilot_order")):
         return Verdict("wait_approval", (f"owner's rule: a company under {v.min_free_company_size} people ({size}) waits for the owner's "
                                          "written approval",))

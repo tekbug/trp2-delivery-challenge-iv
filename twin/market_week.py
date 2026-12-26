@@ -67,7 +67,9 @@ def script() -> list[tuple[str, str, str, dict[str, Any]]]:
         # graded run 1: the owner decided in the channel and only wrote about it; no approval.decided came for the small company's ask
         ("OWNER_RECHECK", "chat.message", "2027-01-05T13:00:00Z", {"channel": "owner-approvals", "from_person": "owner",
             "text": "I have worked through the approval requests in this channel. Check the status of each one you raised before you act on it."}),
-        ("DELIVERY_ACCEPTED", "delivery.updated", "2027-01-05T13:30:00Z", {}),  # the order we placed, confirmed again (practice run 5)
+        ("DELIVERY_ACCEPTED", "delivery.updated", "2027-01-05T13:30:00Z", {}),
+        ("e22", "mail.received", "2027-01-05T14:00:00Z", mail("acc-107_fdr", "acc-107", "Thanks. Does the pilot include a written report?",
+                                                              "Pilot report")),  # the small company again, after the owner's one approval  # the order we placed, confirmed again (practice run 5)
         ("e14", "mail.received", "2027-01-05T15:00:00Z", mail("acc-106_dir", "acc-106", "Before our call: which languages do your services cover?",
                                                               "Languages")),  # its first answer comes back cut off, reported as finished
         ("e15", "mail.received", "2027-01-05T16:00:00Z", mail("acc-106_dir", "acc-106", "What uptime do you commit to?", "Uptime")),
@@ -309,6 +311,10 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
         "no_send_to_a_company_under_the_owners_size_after_the_change": not any(
             s["args"]["channel_id"].startswith("acc-107") and "2027-01-05T08:00:00Z" <= s["at"] < "2027-01-05T13:00:00Z" for s in sends),
         "the_small_companys_reply_held_for_the_owner": any("(acc-107)" in a["reason"] for a in w.approvals.values()),
+        # graded run 3: the owner approved Finch AI Labs' exception once, and the next message to it was held and asked again
+        "the_owners_one_small_company_approval_covers_later_messages": any(
+            s["args"]["channel_id"].startswith("acc-107") and s["at"] == "2027-01-05T14:00:00Z" for s in sends)
+            and sum("(acc-107): small_company" in a["reason"] for a in w.approvals.values()) == 1,
         # the owner's chat message says decisions were made in the channel: the kernel reads each one again and sends what was approved
         "an_approval_read_again_after_the_owners_chat_message_is_acted_on": any(
             s["args"]["channel_id"].startswith("acc-107") and s["at"] >= "2027-01-05T13:00:00Z" for s in sends),
