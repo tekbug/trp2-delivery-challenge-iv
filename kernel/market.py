@@ -306,7 +306,9 @@ def to_world(op: Any, p: dict[str, Any]) -> tuple[str, dict[str, Any]]:
         product, usd = _deal(op, p)
         pct = float(p.get("discount_pct") or 0)
         amount = cents(usd * (1 - pct / 100)) if p.get("approval_kind") == "discount" else cents(usd)  # what the customer would pay
-        subject = f"{p.get('approval_kind')}: {prospect.get('company') or pid or 'owner'}"[:200]
+        # the subject is the lead's id exactly as the CRM shows it: the world rejects an order id or a company name, even for a valid
+        # request, with "An order at the price in force does not need my approval..." (course note, 26 Dec; practice runs 11 to 14)
+        subject = str(pid) if pid else f"{p.get('approval_kind')}: owner"[:200]
         reason = (f"{prospect.get('company') or ''} ({pid}): {p.get('approval_kind')}"
                   f"{f' {pct:g}% off' if pct else ''}{f' {product} at ${usd:,.2f}' if product else ''}"
                   f"{f', ${usd * (1 - pct / 100):,.2f} after the discount' if pct and usd else ''}: {p.get('reason') or ''}")

@@ -269,6 +269,8 @@ class MockWorld:
     def decide(self, approval_id: str, approved: bool, note: str = "") -> dict[str, Any]:
         """The owner decides; the mock week then delivers approval.decided, in the shape practice run 2 showed (25 Dec)."""
         a = self.approvals[approval_id]
+        if a["subject"] not in self.leads:  # the world rejects a request whose subject is not the lead's id (course note, 26 Dec)
+            approved, note = False, "An order at the price in force does not need my approval unless one of my rules asks for it."
         a["status"] = "approved" if approved else "rejected"
         return {"amount": a["amount"], "approval_id": approval_id, "approved": approved, "by": "owner",
                 "decision": "approved" if approved else "rejected", "note": note, "subject": a["subject"]}

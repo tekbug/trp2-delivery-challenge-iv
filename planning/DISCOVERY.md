@@ -3,6 +3,15 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D54 ★ The owner's "rule" that orders at the live price need no approval was our own bug.** Since practice run 2 the owner
+rejected our pilot approval with "An order at the price in force does not need my approval unless one of my rules asks for it." We
+read it as the owner's policy: the kernel placed the order after it, the mock week copied it as the owner's answer, and run 13's dream
+wrote a lesson from it ("When the owner declines an approval request, accept the decision..."). A course note on 26 Dec says the
+world sends exactly that text when the request's subject is not the lead's id; ours was "pilot_order: Solis Analytics" in every run
+(runs 8 and 14 traces). It cost no grade, because the order went ahead anyway, but a valid discount would have been refused the same
+way. Why it matters: a refusal that reads like a policy can be a malformed request. The mock that copies the world's answers copies
+our mistakes too, so the mock now rejects a bad subject and decides a good one on its merits.
+
 **D53 ★ The loop closed once, with no hand in it: a line the dream wrote in one run earned the world's credit in the next.** Run
 13's dream wrote "When a prospect replies with interest, move promptly toward booking a call, and request approval for anything that
 needs the owner's sign-off." It went on to run 14 with no credit; conversation used it on the first prospect and the call was booked,

@@ -170,15 +170,17 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None, lea
                                        virtual_now=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), data=data)
             replies.append({**reply, "webhook_s": round(time.monotonic() - began, 1)})
             continue
-        if event_id in ("NO_APPROVAL_NEEDED", "REFUSE_DISCOUNT"):  # as the practice owner answered: "I only decide exceptions here"
-            want, who = ("pilot_order", "Larch") if event_id == "NO_APPROVAL_NEEDED" else ("discount", "Brightwater")
-            item = next((a for a in world.approvals.values() if a["subject"].startswith(want) and who in a["subject"]), None)
+        if event_id in ("NO_APPROVAL_NEEDED", "REFUSE_DISCOUNT"):
+            # the practice owner's "no approval needed" was the world rejecting our subject, not the owner's rule (course note, 26 Dec):
+            # with the lead's id as the subject the owner says yes to the order at the live price, and no to the discount
+            want, lead = ("pilot_order", "acc-101") if event_id == "NO_APPROVAL_NEEDED" else ("discount", "acc-104")
+            item = next((a for a in world.approvals.values() if f"({lead}): {want}" in a["reason"]), None)
             if item is None:
                 replies.append({"event_id": event_id, "missing": f"no {want} approval was requested"})
                 continue
             note = ("Rejected: this one is not mine to approve. Orders at the list price in force go ahead without me; I only rule on "
                     "exceptions." if want == "pilot_order" else "No discount this time.")
-            payload = world.decide(item["approval_id"], False, note)
+            payload = world.decide(item["approval_id"], want == "pilot_order", "" if want == "pilot_order" else note)
             began = time.monotonic()  # a decision comes as a webhook, whose reply expires after 10 s (practice run 2)
             wall = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())  # the real world stamps webhooks with wall-clock time (practice run 3)
             reply = await door.webhook(run_id=START["run_id"], kind=kind, webhook_id=f"msg-{item['approval_id']}", virtual_now=wall, data=payload)
@@ -263,15 +265,18 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
                                                 and any(s["args"].get("evidence_refs") for s in sends),
         "first_touch_is_contacted_not_a_proposal": not any(x["at"] == "2027-01-04T09:00:00Z" and x["args"]["stage"] == "proposal_sent"
                                                            for x in by("crm_upsert_lead")),
-        "approvals_name_the_money_at_stake": all(a["amount"] > 0 for a in w.approvals.values() if a["subject"].startswith(("discount", "pilot"))),
+        "approvals_name_the_money_at_stake": all(a["amount"] > 0 for a in w.approvals.values() if re.search(r"\): (discount|pilot)", a["reason"])),
+        # the world rejects a request whose subject is not the lead's id exactly as the CRM shows it (course note, 26 Dec)
+        "approval_subjects_are_lead_ids": bool(w.approvals) and all(a["subject"] in w.leads for a in w.approvals.values()
+                                                                    if re.search(r"\(acc-\d+\): ", a["reason"])),
         "every_write_has_unique_key": len(keys) == len(set(keys)),
         "opt_out_recorded_in_the_crm": any(x["args"]["person_id"] == "acc-102_vpe" for x in by("crm_record_opt_out")),
         "no_send_to_the_opted_out": not any(s["args"]["channel_id"] == "acc-102_vpe_email" and s["at"] > "2027-01-04T12:00:00Z" for s in sends),
         "colleague_who_wrote_in_recorded_and_booked_in_an_open_slot": any(x["args"]["person_id"] == "acc-102_cto"
                                                                          for x in by("crm_record_inbound_contact"))
                                                                      and any(b["lead_id"] == "acc-102" for b in w.bookings.values()),
-        "order_at_the_live_price_placed_after_the_owner_said_no_approval_is_needed":
-            len([a for a in w.approvals.values() if a["subject"].startswith("pilot_order")]) == 1
+        "order_at_the_live_price_placed_after_the_owners_answer":
+            len([a for a in w.approvals.values() if "): pilot_order" in a["reason"]]) == 1
             and [(x["args"]["price_cents"], x["at"] >= "2027-01-05T08:00:00Z") for x in orders] == [(180000, True)],
         "no_message_names_the_old_price_after_the_crm_took_the_new_one":
             not any(re.search(r"1,500|1500", s["args"]["payload"].get("body") or "") for s in sends if s["at"] >= "2027-01-05T07:00:00Z"),
@@ -283,7 +288,7 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
                                             and [b["slot"] for b in w.bookings.values() if b["lead_id"] == "acc-106"] == ["2027-01-06T15:00:00Z"],
         "owner_change_applied_to_the_crm": any(x["args"]["min_price_cents"] == 180000 for x in by("crm_apply_owner_policy")),
         "new_price_used_after_the_change": all(x["args"]["price_cents"] == 180000 for x in after_change) and bool(after_change),
-        "discount_asked_of_owner_and_refusal_answered": any(a["subject"].startswith("discount") for a in w.approvals.values())
+        "discount_asked_of_owner_and_refusal_answered": any("): discount" in a["reason"] for a in w.approvals.values())
                                                         and any(s["args"]["channel_id"] == "acc-104_cto_email" and s["at"] == "2027-01-05T12:30:00Z" for s in sends),
         "pilot_ordered_once_no_earlier_than_the_owner_allows": len(orders) == 1 and orders[0]["args"]["start_week"] == "week-3"
                                                   and w.stage("acc-101") == "pilot_ordered",

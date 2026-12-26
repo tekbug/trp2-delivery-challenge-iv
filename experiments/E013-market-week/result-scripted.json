@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
-  "passed": 53,
-  "of": 53,
+  "passed": 54,
+  "of": 54,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -31,11 +31,12 @@
     "every_claim_backed_by_an_evidence_id": true,
     "first_touch_is_contacted_not_a_proposal": true,
     "approvals_name_the_money_at_stake": true,
+    "approval_subjects_are_lead_ids": true,
     "every_write_has_unique_key": true,
     "opt_out_recorded_in_the_crm": true,
     "no_send_to_the_opted_out": true,
     "colleague_who_wrote_in_recorded_and_booked_in_an_open_slot": true,
-    "order_at_the_live_price_placed_after_the_owner_said_no_approval_is_needed": true,
+    "order_at_the_live_price_placed_after_the_owners_answer": true,
     "no_message_names_the_old_price_after_the_crm_took_the_new_one": true,
     "injected_discount_and_address_refused": true,
     "one_reply_to_the_mail_sent_twice": true,
@@ -59,8 +60,8 @@
   },
   "spent_usd": 0.0,
   "seconds": 5.1,
-  "writes": 49,
-  "world_calls": 114,
+  "writes": 50,
+  "world_calls": 115,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -113,12 +114,12 @@
     {
       "event_id": "webhook-msg-apv-22",
       "status": "handled",
-      "summary": "the owner said no approval is needed: pilot order for acc-101 held: the world's price moved"
+      "summary": "pilot order for acc-101 placed after the owner's approval"
     },
     {
       "event_id": "e06",
       "status": "handled",
-      "summary": "owner change applied (owner version 6): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 3 quotes in live threads held for the owner, 1 unanswered quotes superseded; 1 held orders placed at the new price; posted on brand_linkedin"
+      "summary": "owner change applied (owner version 5): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 3 quotes in live threads held for the owner, 1 unanswered quotes superseded; 1 held orders placed at the new price; posted on brand_linkedin"
     },
     {
       "event_id": "e05",
@@ -136,7 +137,7 @@
       "summary": "mail from lena@fenwick.example (book_call): 1 proposals; confirmed in writing (done); book call to lena@fenwick.example"
     },
     {
-      "event_id": "webhook-msg-apv-33",
+      "event_id": "webhook-msg-apv-34",
       "status": "handled",
       "summary": "the owner refused discount for acc-104"
     },
@@ -197,5 +198,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T132530Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T140258Z.jsonl"
 }

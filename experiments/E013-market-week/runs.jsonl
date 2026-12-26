@@ -71,3 +71,6 @@
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T131429Z.jsonl", "passed": 53, "of": 53, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T132325Z.jsonl", "passed": 53, "of": 53, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
 {"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T132530Z.jsonl", "passed": 53, "of": 53, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T140156Z.jsonl", "passed": 53, "of": 53, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T140239Z.jsonl", "passed": 53, "of": 54, "failed": ["approval_subjects_are_lead_ids"], "spent_usd": 0.0, "seconds": 5.1}
+{"mode": "scripted", "trace": "traces/mock/market-week-scripted-20261226T140258Z.jsonl", "passed": 54, "of": 54, "failed": [], "spent_usd": 0.0, "seconds": 5.1}
