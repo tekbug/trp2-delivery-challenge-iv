@@ -149,7 +149,7 @@
     {
       "event_id": "webhook-msg-apv-35",
       "status": "handled",
-      "summary": "the owner refused discount for acc-104"
+      "summary": "the owner refused discount for acc-104; answered on a second draft"
     },
     {
       "event_id": "OWNER_RECHECK",
@@ -213,5 +213,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T163232Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T165535Z.jsonl"
 }

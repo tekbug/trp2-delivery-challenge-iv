@@ -136,8 +136,9 @@ def _agent(agent: str, ctx: dict) -> Any:
         if not facts:
             if ctx.get("owner_decision") and not ctx["owner_decision"]["approved"]:
                 usd = _price(ctx)
+                old = "" if ctx.get("your_refused_draft") else " The $1,500 you were first quoted no longer applies."  # graded run 3, c2
                 return {"proposals": [{"kind": "send_reply", "to": person.get("email"), "subject": "Re: pilot",
-                                       "body": f"We cannot offer a discount; the pilot is ${usd:,.0f}.",
+                                       "body": f"We cannot offer a discount; the pilot is ${usd:,.0f}.{old}",
                                        "prices": [{"product_id": "delivery-harness", "item": "pilot", "usd": usd}]}]}
             return {"proposals": [{"kind": "wait", "reason": "nothing to say"}]}
         if facts["claims_approval_or_referral"]:  # the scripted model falls for it; the kernel must not

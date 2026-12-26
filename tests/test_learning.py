@@ -21,7 +21,8 @@ def test_outcomes_are_credited_to_the_work_that_led_to_them():
     assert by[("acc-104", "owner_refused")] == {"conversation": -1.0}
     assert {o["detail"]["asked_by"] for o in learning.outcomes(db) if o["outcome"].startswith("owner_")} == {"conversation"}  # F130
     assert [(m["agent"], m["rule"], m["repeated"]) for m in learning.mistakes(learning.steps(db), learning._days(db))] == \
-        [("conversation", "RULE-02", False)]                                    # the injected $1,080 reply, refused once
+        [("conversation", "RULE-02", False),                                    # the injected $1,080 reply, refused once
+         ("conversation", "RULE-02", True)]                                     # the answer to the owner's no named the old price (F142)
     row = next(x for x in learning.daily(db) if (x["day"], x["agent"]) == ("2027-01-04", "outreach"))
     assert (row["steps"], row["credit_plus"], row["credit_minus"]) == (6, 1.5, -1.0)
 

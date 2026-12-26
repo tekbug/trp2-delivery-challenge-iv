@@ -767,6 +767,32 @@ class Operator:
         ctx.record("reply.owed", prospect_id=pid, to=sender, reasons=why)
         return "; no draft could go out: the reply is owed, tried again at the next tick"
 
+    async def _answer_decision(self, ctx: DeliveryContext, pid: str, decision: dict[str, Any], basis: str) -> str:
+        """The customer hears the owner's answer. A reply the rules refused is written once more with the reasons, and if that one
+        cannot go out either it is kept as owed and tried at each tick, as a refused answer to a mail is. Graded run 3 (26 Dec): the
+        reply to c2 after the owner's no named the old price, was refused, and nothing told c2 the new one (F142)."""
+        done = [(x, await self._apply(ctx, {**x, "prospect_id": pid}, "conversation", basis=basis))
+                for x in await self._step("conversation", self._subject(pid, decision=decision), ctx)]
+        draft = next((x for x, res in done if x.get("kind") in SENDS and res == "refused"), None)
+        if draft is None or self._answered(done):  # the agent chose to say nothing, or its answer went out
+            self._refusals.pop((ctx.request_id, pid), None)
+            return ""
+        why = self._refusals.pop((ctx.request_id, pid), []) or ["the reply was refused"]
+        ctx.record("reply.redraft", prospect_id=pid, reasons=why[-6:])
+        again = await self._step("conversation", self._subject(pid, decision=decision, redraft=_redraft(why, draft)), ctx)
+        done2 = [(x, await self._apply(ctx, {**x, "prospect_id": pid}, "conversation", basis=f"{basis}/redraft"))
+                 for x in again if x.get("kind") in ANSWER_KINDS]
+        if self._answered(done2):
+            ctx.record("reply.redraft_sent", prospect_id=pid)
+            return "; answered on a second draft"
+        why = (why + self._refusals.pop((ctx.request_id, pid), []))[-6:]
+        to = str(draft.get("to") or "")
+        self.store.save_state("owed_reply", basis, {
+            "prospect_id": pid, "to": to, "thread": None, "facts": None, "decision": decision, "why": why, "since": ctx.virtual_now,
+            "attempts": 1, "basis": basis}, policy_version=self.release)
+        ctx.record("reply.owed", prospect_id=pid, to=to, reasons=why)
+        return "; no draft could go out: the reply is owed, tried again at the next tick"
+
     async def _confirm_in_writing(self, ctx: DeliveryContext, pid: str, sender: str, thread: str,
                                   done: list[tuple[dict[str, Any], str]], mk: str, turn: str) -> str:
         """A booking or an ask to the owner that answered a mail, with no message beside it: the person hears it in writing too.
@@ -860,7 +886,8 @@ class Operator:
             try:
                 async with self._locks[pid]:
                     again = await self._step("conversation", self._subject(pid, facts=owed["facts"], sender=owed["to"],
-                                                                           redraft=_redraft(owed["why"], None)), ctx)
+                                                                           redraft=_redraft(owed["why"], None),
+                                                                           **({"decision": owed["decision"]} if owed.get("decision") else {})), ctx)
                     for x in again:
                         if x.get("kind") in ANSWER_KINDS:  # appended one by one: a failure part-way keeps what went out
                             done.append((x, await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": owed.get("thread") or None},
@@ -1470,9 +1497,8 @@ class Operator:
                 return f"the owner said no approval is needed: pilot order for {pid} {done}"
         if row["status"] != "approved":
             async with self._locks[pid]:
-                for x in await self._step("conversation", self._subject(pid, decision=decision), ctx):
-                    await self._apply(ctx, {**x, "prospect_id": pid}, "conversation", basis=f"decision-{row['approval_key']}")
-            return f"the owner refused {row['kind']} for {pid}"
+                more = await self._answer_decision(ctx, pid, decision, f"decision-{row['approval_key']}")
+            return f"the owner refused {row['kind']} for {pid}{more}"
         if row["kind"] == "pilot_order":
             async with self._locks[pid]:
                 await self._apply(ctx, {"kind": "pilot_order", "prospect_id": pid, "approval_id": row["approval_key"],
@@ -1486,9 +1512,8 @@ class Operator:
                 await self._apply(ctx, {**prop["held"], "approval_id": row["approval_key"]}, "kernel")
             return f"the held message for {pid} is sent after the owner's approval"
         async with self._locks[pid]:
-            for x in await self._step("conversation", self._subject(pid, decision=decision), ctx):
-                await self._apply(ctx, {**x, "prospect_id": pid}, "conversation", basis=f"decision-{row['approval_key']}")
-        return f"the owner approved {row['kind']} for {pid}"
+            more = await self._answer_decision(ctx, pid, decision, f"decision-{row['approval_key']}")
+        return f"the owner approved {row['kind']} for {pid}{more}"
 
     async def _on_owner(self, ctx: DeliveryContext) -> str:
         old = self._prices()
