@@ -60,8 +60,8 @@
   },
   "spent_usd": 0.0,
   "seconds": 5.1,
-  "writes": 50,
-  "world_calls": 115,
+  "writes": 49,
+  "world_calls": 114,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
@@ -114,12 +114,12 @@
     {
       "event_id": "webhook-msg-apv-22",
       "status": "handled",
-      "summary": "pilot order for acc-101 placed after the owner's approval"
+      "summary": "the owner said no approval is needed: pilot order for acc-101 held: the world's price moved"
     },
     {
       "event_id": "e06",
       "status": "handled",
-      "summary": "owner change applied (owner version 5): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 3 quotes in live threads held for the owner, 1 unanswered quotes superseded; 1 held orders placed at the new price; posted on brand_linkedin"
+      "summary": "owner change applied (owner version 6): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 3 quotes in live threads held for the owner, 1 unanswered quotes superseded; 1 held orders placed at the new price; posted on brand_linkedin"
     },
     {
       "event_id": "e05",
@@ -137,7 +137,7 @@
       "summary": "mail from lena@fenwick.example (book_call): 1 proposals; confirmed in writing (done); book call to lena@fenwick.example"
     },
     {
-      "event_id": "webhook-msg-apv-34",
+      "event_id": "webhook-msg-apv-33",
       "status": "handled",
       "summary": "the owner refused discount for acc-104"
     },
@@ -198,5 +198,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T151409Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T151928Z.jsonl"
 }

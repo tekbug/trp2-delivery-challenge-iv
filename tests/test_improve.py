@@ -262,6 +262,10 @@ def test_the_operator_learns_once_when_the_world_goes_quiet_and_never_while_it_w
     assert asyncio.run(op.stop({"stop_id": "s-1", "reason": "again"}))["stopped"] and op._held[0]   # a repeat changes nothing
     held_steps, held_world = op._held                                       # kept for the next run, with no model call (run 11)
     assert held_steps and "graduates" in held_world
+    restarted = Operator(store=OperatorStore(stopped_store.path), registry=registry.load(), models=ScriptedModels(answer),
+                         world_factory=lambda url, token: None, root=work, improver=improver, improve_per_day=False)
+    assert restarted._held and len(restarted._held[0]) == len(held_steps)  # a restart rebuilds it from the stopped run's store (26 Dec)
+    assert restarted._held[1]["graduates"] == held_world["graduates"] and restarted._held[1]["good"] == held_world["good"]
     seen = []
 
     async def record(steps, stopped, world=None):

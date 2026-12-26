@@ -173,6 +173,7 @@ class Operator:
         self.start_wait_s, self.webhook_budget_s = 45.0, 7.0  # start_session may take 60 s; a webhook's reply expires after 10 s (practice run 2)
         self._dream_day, self._dreaming, self._dreamt, self._uses = None, None, [0, 0], {}
         self._start_lock = asyncio.Lock()
+        self._restore_held()
 
     # ------------------------------------------------------------------ the five contract tools
 
@@ -355,7 +356,31 @@ class Operator:
         # the names are this run's: the next run's store will not know them (review, 26 Dec)
         self._held = (steps, {**self.world_signals(), "names": sorted(self._names())})
         self.store.record_step("improve", self.release, "improve.held", {"steps": len(steps), "cut_short": cut,
+                                                                         "first": steps[0]["id"], "last": steps[-1]["id"],
                                                                          "why": "a stop (RULE-07): learnt from when the next run opens"})
+
+    def _restore_held(self) -> None:
+        """A restart between runs loses the lesson a stop held in memory. A restart reopens the stopped run's own store, so the lesson
+        is rebuilt from it: the run's steps since its last cycle, and the world's signals read from the same store, with no model
+        call (graded run 1, 26 Dec: a kernel fix needed a restart before run 2). The next run's start moves that store aside."""
+        if self.improver is None or self._held is not None:
+            return
+        steps = self.store.steps()
+        held = [s for s in steps if s["step"] == "improve.held"]
+        done = [s["id"] for s in steps if s["step"] == "improve.cycle" and s["detail"].get("outcome") != "cancelled by a stop"]
+        if not held or any(i > held[-1]["id"] for i in done):
+            return
+        h = held[-1]["detail"]
+        if "first" in h:  # the range the stop held
+            mine = [s for s in steps if h["first"] <= s["id"] <= h["last"]]
+        else:  # held before the range was recorded: everything since the last finished cycle or hold
+            since = max([i for i in done if i < held[-1]["id"]] + [s["id"] for s in held[:-1]] or [0])
+            mine = [s for s in steps if since < s["id"] < held[-1]["id"]]
+        if not mine:
+            return
+        self._held = (mine, {**self.world_signals(), "names": sorted(self._names())})
+        self.store.record_step("improve", self.release, "improve.restored", {"steps": len(mine),
+                                                                             "why": "a restart after a stop: learnt from when the next run opens"})
 
     def _start_held(self) -> None:
         """Once the next run is open (its start answered), never during its opening."""
