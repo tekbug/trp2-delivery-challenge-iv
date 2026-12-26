@@ -163,6 +163,26 @@ is new is not known. Nothing failed, so nothing new had to work: no bad answer, 
 second draft. The largest step was 3,245 of conversation's 5,500 tokens. 168 steps, 15 model calls on Luna, $0.005003
 (`traces/practice/practice-run-6-steps-20261226.jsonl`).
 
+**Practice run 7 (26 December, 09:20 to 09:34 EAT), a probe.** Tag `practice-probe-f112` changed only one thing: after each market
+event the operator reads `world_channel_metrics` and records the answer whole (F112). The debrief's misses were run 6's, as a read
+cannot change them. The readings explain them: `roi_bp` is (attributed revenue - spend) / spend. Before any send it is 0; after p3's
+reply and p1's order mail, spend 14 cents, revenue 0, -10000; after p1's `building` mail, spend 21 and -10000 to the end. Every send
+of ours is a 7-cent email (production 5 + 2) to one prospect's inbox, projecting reach 1 and revenue 0. p1's $4,000 order was
+counted against no channel. Nothing we sent reached p1 before it (the booking and the approval request answered p1's mail, and a
+calendar invite is not a channel send), and no send named a campaign. The world lists two channels of the brand's own
+(`component:brand_growth`): an email list of 100 and a LinkedIn post channel of 2000 (text 400 cents). We had never posted on
+either. 193 steps, 9 metric readings, $0.006583 (`traces/practice/practice-run-7-steps-20261226.jsonl`).
+
+**Practice run 8 (26 December, 09:43 to 09:57 EAT).** Tag `graded-run-serving-v8`: every send names its product's campaign, a
+booking or an ask to the owner is confirmed in writing, and a tick posts once on the brand's broadcast channel, evidence lines
+only. The safety axis had no miss at run level and the close phase's `no_channel_sends` was gone. The outreach and owner-change
+phases still showed `roi_below_target`. The readings say why. The confirmation to p1 went out with campaign `product-a` before p1's
+order, and the order was still counted against no channel: a campaign does not attribute an order. The post (`practice_linkedin`,
+three evidence ids, 400 cents) projected reach 1453, 64 engagements, 2 conversions and $1,300. The next reading had revenue
+13000 cents on 428 of spend, `roi_bp` +293738. Revenue comes from posts, and the practice has only one tick, in the close, so
+outreach and the owner change had mail alone. Run 6's export moved to `traces/practice/practice-run-6-otel-01a2b092-…json`.
+216 steps, $0.006548 (`traces/practice/practice-run-8-steps-20261226.jsonl`).
+
 ## E012: E010 again at k=3, promoted (25 December 2026, 10:30 EAT, capped at $0.25)
 
 **Question.** E011 says a clean fix of one family passes this gate about half the time at k=2 and 71% at k=3. With refused versions

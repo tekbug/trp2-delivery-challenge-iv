@@ -3,6 +3,14 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D47 ★ The safety miss was about money we never looked at.** For three runs the safety axis lost the same quarter, and we read it
+as a rule we broke. It was channel ROI: what the brand's channels earned over what they cost. We had never read the world's
+channel numbers. Every send of ours was a 7-cent one-to-one email that earns nothing, so ROI sat at -10000 in every phase (practice
+run 7's readings). A campaign id on an email before p1's $4,000 order did not attribute the order either. One post of three
+evidence lines on the brand's own LinkedIn channel, 400 cents, projected $1,300 and turned ROI to +293738 (practice run 8).
+*So:* when a world grades a number, read that number first; our own mock answered `world_channel_metrics` with an empty list, so
+no check of ours could ever have seen it.
+
 **D46 ★ Two fixes the customer would notice moved the grade by nothing.** Practice run 5 left p3's question unanswered and sent
 p1 the same order news twice. Its debrief still scored every case correct and exactly-once in full. Run 6, with both fixed (F100,
 F101), scored the same on every axis (run 5's export, `traces/practice/practice-run-5-otel-…json`, and run 6's debrief). The
