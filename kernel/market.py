@@ -413,14 +413,31 @@ async def owner_change_text(ctx: Any, op: Any, text: str) -> str:
     return "\n".join(x for x in lines if x) or text
 
 
+SIZE_RULE = re.compile(r"compan(?:y|ies)\s+(?:under|below|smaller than|with (?:fewer|less) than)\s+(\d+)\s+(?:people|employees|staff|persons)", re.I)
+
+
+def company_size(row: dict[str, Any] | None) -> int | None:
+    """A prospect's head count, as the CRM listed it ("size": "8" in the graded world, 26 Dec)."""
+    data = (row or {}).get("data") or {}
+    for k in ("size", "company_size", "employees", "headcount"):
+        try:
+            return int(float(data.get(k) if data.get(k) is not None else (row or {}).get(k)))
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
 async def apply_owner_policy(ctx: Any, op: Any) -> None:
     """The CRM's minimum pilot price follows the owner's change (crm_apply_owner_policy); its free-company size is kept as stated,
-    else as last applied, else 0."""
+    in a field or in the rule's words, else as last applied, else 0."""
     p = ctx.payload or {}
     price = next((int(v) for k, v in p.items() if k.endswith("price_cents") and isinstance(v, (int, float))), None)
     if price is None:
         return
     size = next((int(v) for k, v in p.items() if "company_size" in k and isinstance(v, (int, float))), None)
+    if size is None and (m := SIZE_RULE.search(" ".join(str(v) for v in p.values() if isinstance(v, str)))):
+        size = int(m.group(1))  # graded run 1: "no outreach or pilot order ... for companies under 10 people" was only in new_rule
+        ctx.save_state("market", "size_rule", size)  # the policy holds small companies even if the CRM refuses the write
     if size is None:
         last = ctx.load_state("market", "owner_policy")
         size = int(last.value.get("min_free_company_size", 0)) if last else 0

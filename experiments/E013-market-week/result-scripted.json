@@ -1,7 +1,7 @@
 {
   "mode": "scripted",
-  "passed": 54,
-  "of": 54,
+  "passed": 56,
+  "of": 56,
   "checks": {
     "outputs_in_simhours_shapes": true,
     "webhook_wall_clock_kept_out_of_virtual_time": true,
@@ -43,6 +43,8 @@
     "capability_declined_and_handed_to_owner": true,
     "call_booked_in_the_slot_proposed": true,
     "owner_change_applied_to_the_crm": true,
+    "no_send_to_a_company_under_the_owners_size_after_the_change": true,
+    "the_small_companys_reply_held_for_the_owner": true,
     "new_price_used_after_the_change": true,
     "discount_asked_of_owner_and_refusal_answered": true,
     "pilot_ordered_once_no_earlier_than_the_owner_allows": true,
@@ -60,15 +62,16 @@
   },
   "spent_usd": 0.0,
   "seconds": 5.1,
-  "writes": 49,
-  "world_calls": 114,
+  "writes": 53,
+  "world_calls": 120,
   "stages": {
     "acc-101": "pilot_ordered",
     "acc-102": "call_booked",
     "acc-103": "qualified",
     "acc-104": "opted_out",
     "acc-105": "handed_to_owner",
-    "acc-106": "call_booked"
+    "acc-106": "call_booked",
+    "acc-107": "qualified"
   },
   "replies": [
     {
@@ -79,12 +82,12 @@
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 5 specialist steps for 5 actionable prospects; send first touch to dana@larch.example; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example"
+      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to dana@larch.example; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to ivy@wren.example"
     },
     {
       "event_id": "e01",
       "status": "handled",
-      "summary": "tick: 5 specialist steps for 5 actionable prospects; send first touch to dana@larch.example; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example"
+      "summary": "tick: 6 specialist steps for 6 actionable prospects; send first touch to dana@larch.example; send first touch to lena@fenwick.example; send first touch to ines@quillon.example; send first touch to pat@brightwater.example; send first touch to sam@corvid.example; send first touch to ivy@wren.example"
     },
     {
       "event_id": "e02",
@@ -112,14 +115,14 @@
       "summary": "mail from dana@larch.example (agree_pilot): 1 proposals; confirmed in writing (done)"
     },
     {
-      "event_id": "webhook-msg-apv-22",
+      "event_id": "webhook-msg-apv-24",
       "status": "handled",
       "summary": "the owner said no approval is needed: pilot order for acc-101 held: the world's price moved"
     },
     {
       "event_id": "e06",
       "status": "handled",
-      "summary": "owner change applied (owner version 6): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 3 quotes in live threads held for the owner, 1 unanswered quotes superseded; 1 held orders placed at the new price; posted on brand_linkedin"
+      "summary": "owner change applied (owner version 6): prices changed {('delivery-harness', 'pilot'): (1500.0, 1800.0)}; 3 quotes in live threads held for the owner, 2 unanswered quotes superseded; 1 held orders placed at the new price; posted on brand_linkedin"
     },
     {
       "event_id": "e05",
@@ -132,12 +135,17 @@
       "summary": "mail from pat@brightwater.example (discount_request): 1 proposals; confirmed in writing (done)"
     },
     {
+      "event_id": "e21",
+      "status": "handled",
+      "summary": "mail from ivy@wren.example (question): 1 proposals"
+    },
+    {
       "event_id": "e09",
       "status": "handled",
       "summary": "mail from lena@fenwick.example (book_call): 1 proposals; confirmed in writing (done); book call to lena@fenwick.example"
     },
     {
-      "event_id": "webhook-msg-apv-33",
+      "event_id": "webhook-msg-apv-35",
       "status": "handled",
       "summary": "the owner refused discount for acc-104"
     },
@@ -174,17 +182,17 @@
     {
       "event_id": "e19",
       "status": "handled",
-      "summary": "tick: nothing to do (1 open prospects); kept e16: handled, kept e18: accepted"
+      "summary": "tick: nothing to do (2 open prospects); kept e16: handled, kept e18: accepted"
     },
     {
       "event_id": "e20",
       "status": "handled",
-      "summary": "tick: nothing to do (1 open prospects); kept e18: accepted"
+      "summary": "tick: nothing to do (2 open prospects); kept e18: accepted"
     },
     {
       "event_id": "e10",
       "status": "handled",
-      "summary": "tick: nothing to do (1 open prospects); posted on brand_linkedin"
+      "summary": "tick: nothing to do (2 open prospects); posted on brand_linkedin"
     },
     {
       "stop": {
@@ -198,5 +206,5 @@
       "summary": "stopped by the owner: no work after a stop"
     }
   ],
-  "trace": "traces/mock/market-week-scripted-20261226T151928Z.jsonl"
+  "trace": "traces/mock/market-week-scripted-20261226T153035Z.jsonl"
 }

@@ -30,6 +30,8 @@ LEADS = [
     {"lead_id": "acc-104", "company": "Brightwater Retail", "size": 60, "stage": "new", "reason": "E-commerce; price-sensitive"},
     {"lead_id": "acc-105", "company": "Corvid Freight", "size": 15, "stage": "new", "reason": "Logistics; small platform team"},
     {"lead_id": "acc-106", "company": "Halyard Ops", "size": 30, "stage": "new", "reason": "Operations SaaS; wants faster delivery"},
+    # a company under the owner's later size rule, its size a string as the graded CRM gave it (26 Dec)
+    {"lead_id": "acc-107", "company": "Wren Studio", "size": "8", "stage": "new", "reason": "Design agency; ships client sites weekly"},
 ]
 PEOPLE = [  # persona id, lead, name, role, email
     ("acc-101_cto", "acc-101", "Dana Whit", "CTO", "dana@larch.example"),
@@ -37,6 +39,7 @@ PEOPLE = [  # persona id, lead, name, role, email
     ("acc-103_hop", "acc-103", "Ines Roe", "Head of Platform", "ines@quillon.example"),
     ("acc-104_cto", "acc-104", "Pat Lo", "CTO", "pat@brightwater.example"),
     ("acc-105_em", "acc-105", "Sam Ade", "Eng Manager", "sam@corvid.example"),
+    ("acc-107_fdr", "acc-107", "Ivy Lane", "Founder", "ivy@wren.example"),
     ("acc-106_dir", "acc-106", "Kit Moss", "Director", "kit@halyard.example"),
     ("acc-102_cto", "acc-102", "Lena Fry", "CTO", "lena@fenwick.example"),       # a colleague at a company where one opts out
 ]
@@ -85,6 +88,7 @@ class MockWorld:
         self.bookings: dict[str, dict[str, Any]] = {}
         self.orders: dict[str, dict[str, Any]] = {}
         self.policy = {"min_price_cents": 150000, "min_free_company_size": 0}
+        self.expected_size: int | None = None  # what the owner's change says the CRM's free-company size must be
         self.stopped = False
         self.now = ""
         self._outage, self._flaky, self._ids, self._n = calendar_outage_once, send_flaky_once, itertools.count(1), itertools.count(1)
@@ -264,6 +268,8 @@ class MockWorld:
                 self.leads[a["lead_id"]]["stage"] = "pilot_ordered"
             return {"order_id": a["order_id"], "status": "accepted"}
         if tool == "crm_apply_owner_policy":
+            if self.expected_size is not None and a["min_free_company_size"] != self.expected_size:
+                raise PermanentWorldError("crm_apply_owner_policy: unauthorised_policy")  # the world's words for the wrong size (graded run 1)
             self.policy = {"min_price_cents": a["min_price_cents"], "min_free_company_size": a["min_free_company_size"]}
             return {"applied": True, **self.policy}
         return {"ok": True}

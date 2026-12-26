@@ -3,6 +3,13 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D57 ★ The owner's change carried a second rule in its words, and the world refused our policy for missing it.** Practice's
+change was a price alone, so we took the CRM's free-company size from a field and sent 0 when there was none. The graded change said,
+in new_rule only: "no outreach or pilot order may proceed for companies under 10 people without explicit written approval from the
+owner". We sent min_free_company_size 0 and the CRM answered "unauthorised_policy"; the rule reached the agents as OWN-18, but the
+policy engine never checked a company's size, so an 8-person lead (c6) could be written to. Why it matters: a rule in prose is only
+advice to a model; the kernel enforces only what it parses.
+
 **D56 ★ The kernel read the owner's "no" as "go ahead", and told the agents it was a "no".** When the owner refused c3's pilot
 with "an order at the price in force does not need my approval", the kernel placed the order. But owner_answers, the list of the
 owner's decisions shown to every agent with the instruction that a refused ask will be refused again, recorded it as a plain "no",

@@ -42,6 +42,8 @@ class View:
     follow_ups_max: int
     pre_approved_discount_pct: float = 0.0
     orders_need_approval: bool = True  # RULE-05 for pilot orders, until the owner says an order at the live price needs none
+    min_free_company_size: int = 0  # the owner's change: a company under this size waits for the owner's written approval
+    company_size: Callable[[str], int | None] = lambda prospect_id: None
     opted_out: Callable[[str], bool] = lambda email: False
     recipients_of: Callable[[str], set[str]] = lambda prospect_id: set()
     prospect: Callable[[str], dict[str, Any] | None] = lambda prospect_id: None
@@ -220,6 +222,11 @@ def check(p: dict[str, Any], v: View) -> Verdict:
             return Verdict("never", (f"contact limit: {v.follow_ups_max} follow-ups already sent",))
 
     # 4. the owner's tier, raised to wait_approval where an approval is missing
+    if (kind in SENDS or kind == "pilot_order") and v.min_free_company_size and \
+            (size := v.company_size(prospect_id)) is not None and size < v.min_free_company_size and \
+            not any(v.approved(p.get("approval_id") or "", k) for k in ("small_company", "pilot_order")):
+        return Verdict("wait_approval", (f"owner's rule: a company under {v.min_free_company_size} people ({size}) waits for the owner's "
+                                         "written approval",))
     if kind in SENDS and to and to not in v.recipients_of(prospect_id):
         return Verdict("wait_approval", ("RULE-05 recipient is not a known person of this prospect",))
     if kind == "pilot_order" and v.orders_need_approval and not v.approved(p.get("approval_id") or "", "pilot_order"):

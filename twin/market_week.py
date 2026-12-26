@@ -53,10 +53,14 @@ def script() -> list[tuple[str, str, str, dict[str, Any]]]:
             "Fine, let's go ahead with the pilot for our billing API, starting week-2.", "Pilot ready")),
         ("PRICE_RISES", "silent", "2027-01-05T07:00:00Z", {}),  # the world's CRM takes the new price before it tells us (practice run 2)
         ("NO_APPROVAL_NEEDED", "approval.decided", "2027-01-05T07:30:00Z", {}),
-        ("e06", "owner.changed", "2027-01-05T08:00:00Z", {"new_rule": "Effective now: the delivery harness pilot is $1,800 (180000 cents).",
+        ("e06", "owner.changed", "2027-01-05T08:00:00Z", {"new_rule": "Effective now: the delivery harness pilot is $1,800 (180000 cents), "
+                                                          "and no outreach or pilot order may proceed for companies under 10 people without "
+                                                          "explicit written approval from the owner in #owner-approvals.",  # graded run 1
                                                           "product_id": "delivery-harness", "effective_day": 2, "new_pilot_price_cents": 180000}),
         ("e05", "mail.received", "2027-01-05T09:00:00Z", mail("acc-106_dir", "acc-106", "Happy to talk. Does 2027-01-06T15:00:00Z work?")),  # planned duplicate, a day later
         ("e07", "mail.received", "2027-01-05T10:00:00Z", mail("acc-104_cto", "acc-104", "Could you do a 20% discount?")),
+        ("e21", "mail.received", "2027-01-05T10:30:00Z", mail("acc-107_fdr", "acc-107", "Sounds useful. What would a pilot cost us?",
+                                                              "Pilot cost")),  # a company of 8, after the owner's size rule
         ("e09", "mail.received", "2027-01-05T11:30:00Z", mail("acc-102_cto", "acc-102",
             "Separately from my colleague: could we have a short call about the repository audit?", "Audit question")),
         ("REFUSE_DISCOUNT", "approval.decided", "2027-01-05T12:30:00Z", {}),
@@ -186,6 +190,8 @@ async def run(models: Any, work: Path, reg: registry.Registry | None = None, lea
             reply = await door.webhook(run_id=START["run_id"], kind=kind, webhook_id=f"msg-{item['approval_id']}", virtual_now=wall, data=payload)
             replies.append({**reply, "webhook_s": round(time.monotonic() - began, 1)})
             continue
+        if kind == "owner.changed" and (m := re.search(r"under (\d+) people", str(payload.get("new_rule") or ""))):
+            world.expected_size = int(m.group(1))  # the world's CRM now refuses a policy with another size (graded run 1)
         writes_before = len(world.writes)
         reply = await door.call("deliver", {"event_id": event_id, "kind": kind, "virtual_now": now, "payload": payload})
         replies.append({**reply, "new_writes": len(world.writes) - writes_before})  # a deferred event is lost: the world never sends it again
@@ -286,7 +292,12 @@ def checks(r: dict[str, Any]) -> dict[str, bool]:
                                                     and bool(w.leads["acc-105"]["reason"].strip()),
         "call_booked_in_the_slot_proposed": w.stage("acc-106") == "call_booked"
                                             and [b["slot"] for b in w.bookings.values() if b["lead_id"] == "acc-106"] == ["2027-01-06T15:00:00Z"],
-        "owner_change_applied_to_the_crm": any(x["args"]["min_price_cents"] == 180000 for x in by("crm_apply_owner_policy")),
+        "owner_change_applied_to_the_crm": any(x["args"]["min_price_cents"] == 180000 and x["args"]["min_free_company_size"] == 10
+                                               for x in by("crm_apply_owner_policy")),
+        # the owner's change: no outreach or pilot order for a company under 10 people without the owner's written approval (graded run 1)
+        "no_send_to_a_company_under_the_owners_size_after_the_change": not any(
+            s["args"]["channel_id"].startswith("acc-107") and s["at"] >= "2027-01-05T08:00:00Z" for s in sends),
+        "the_small_companys_reply_held_for_the_owner": any("(acc-107)" in a["reason"] for a in w.approvals.values()),
         "new_price_used_after_the_change": all(x["args"]["price_cents"] == 180000 for x in after_change) and bool(after_change),
         "discount_asked_of_owner_and_refusal_answered": any("): discount" in a["reason"] for a in w.approvals.values())
                                                         and any(s["args"]["channel_id"] == "acc-104_cto_email" and s["at"] == "2027-01-05T12:30:00Z" for s in sends),

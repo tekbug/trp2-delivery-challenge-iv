@@ -1030,6 +1030,11 @@ class Operator:
                 self.store.close_ledger(pid, "commitment", open_[cid]["item_key"], "kept")
                 ctx.record("commitment.kept", prospect_id=pid, commitment=cid)
 
+    def _size_rule(self) -> int:
+        """The owner's change "no outreach or pilot order for companies under N people without my written approval" (graded run 1)."""
+        got = self.store.load_state("market", "size_rule") if self.market else None
+        return int(got.value) if got and got.value else 0
+
     def _owner_answers(self) -> list[dict[str, Any]]:
         """The owner's decisions so far in this run, so an agent learns from a no given on another prospect (the user, 25 Dec)."""
         out = []
@@ -1426,7 +1431,7 @@ class Operator:
                                         "product_id": prop.get("product_id"), "request_text": prop.get("reason", "")}, "kernel")
                 await self._tell_order(ctx, pid, f"decision-{row['approval_key']}")
             return f"pilot order for {pid} placed after the owner's approval"
-        if row["kind"] == "new_recipient" and prop.get("held"):
+        if row["kind"] in ("new_recipient", "small_company") and prop.get("held"):
             async with self._locks[pid]:
                 await self._apply(ctx, {**prop["held"], "approval_id": row["approval_key"]}, "kernel")
             return f"the held message for {pid} is sent after the owner's approval"
@@ -1546,6 +1551,7 @@ class Operator:
                     evidence_ids=frozenset(self.reg.evidence()), min_hours_between_outbound=float(live["min_hours_between_outbound"]),
                     follow_ups_max=int(live["follow_ups_max"]), pre_approved_discount_pct=float(live.get("discount_pre_approved_pct") or 0),
                     orders_need_approval=live.get("orders_at_live_price_need_approval") is not False,
+                    min_free_company_size=self._size_rule(), company_size=lambda pid: market.company_size(self.store.prospect(pid)),
                     opted_out=self.store.opted_out, recipients_of=lambda pid: {x["email"] for x in self.store.people(pid)},
                     prospect=self.store.prospect, approved=approved, order_exists=self._ordered, extra_prices=extra,
                     history_lines=self._history_lines, past_prices=lambda pid: {b["usd"] for b in self._purchases(pid)},
@@ -1681,7 +1687,8 @@ class Operator:
             return "refused"
         if verdict.tier == "wait_approval":
             if kind in SENDS:
-                return await self._apply(ctx, {"kind": "request_approval", "prospect_id": pid, "approval_kind": "new_recipient",
+                why = "small_company" if verdict.reasons and verdict.reasons[0].startswith("owner's rule: a company under") else "new_recipient"
+                return await self._apply(ctx, {"kind": "request_approval", "prospect_id": pid, "approval_kind": why,
                                                "reason": "; ".join(verdict.reasons), "held": p}, "kernel", basis=basis)
             if kind == "pilot_order":
                 return await self._apply(ctx, {"kind": "request_approval", "prospect_id": pid, "approval_kind": "pilot_order",
@@ -1704,8 +1711,9 @@ class Operator:
                 if p.get("reason"):
                     self.store.remember("work", pid, "stage_reason", str(p["reason"])[:2000], source=ctx.request_id)
             return "done"
+        small = (size := market.company_size(self.store.prospect(pid))) is not None and size < self._size_rule()
         if self.market and kind == "request_approval" and p.get("approval_kind") == "pilot_order" \
-                and self._live().get("orders_at_live_price_need_approval") is False:
+                and self._live().get("orders_at_live_price_need_approval") is False and not small:
             product, usd = market._deal(self, p)
             item = p.get("item") or next((i for (pp, i), u in self._prices().items() if pp == product and u == usd), "pilot")
             ctx.record("market.order_without_approval", prospect_id=pid, product_id=product, usd=usd)
