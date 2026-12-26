@@ -3,6 +3,13 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D46 ★ Two fixes the customer would notice moved the grade by nothing.** Practice run 5 left p3's question unanswered and sent
+p1 the same order news twice. Its debrief still scored every case correct and exactly-once in full. Run 6, with both fixed (F100,
+F101), scored the same on every axis (run 5's export, `traces/practice/practice-run-5-otel-…json`, and run 6's debrief). The
+grader counts end states (a hand-off with a reason, an order at the live price) and idempotency keys, not what reaches the
+customer's inbox. *So:* a passing grade does not mean the customer was served. Our own checks in the mock (`cut_off_answered`,
+`one_message_per_order_state`) are the only ones that see it, which is why they stay.
+
 **D45 ★ Every new way to answer is a new way to answer twice.** We added three ways for a mail to get its reply: a second draft, an
 owed reply at the next tick, and a kept event worked again. Each drafted under its own idempotency key. A fresh reviewer, given only
 the code and the contract, showed that a mail answered on its second draft and then worked again would send its first draft too,
