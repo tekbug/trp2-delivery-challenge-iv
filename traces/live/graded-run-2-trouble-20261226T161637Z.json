@@ -1,0 +1,59 @@
+{
+ "trace": "traces/live/operator-steps.jsonl",
+ "lines": 243,
+ "serve_start_utc": "2026-12-26 16:05:12.475000+00:00",
+ "first_event_utc": "2026-12-26 16:06:23.858000+00:00",
+ "last_line_utc": "2026-12-26 16:16:36.482000+00:00",
+ "virtual_first": "2026-12-26T06:00:00Z",
+ "virtual_last": "2026-12-29T14:00:00Z",
+ "deliveries_by_kind": {
+  "tick": 1,
+  "mail.received": 5
+ },
+ "seed_failed": [
+  "2026-12-26 16:06:15.784000+00:00",
+  "TransientWorldError: world transport error: ReadTimeout: "
+ ],
+ "timeouts_by_step": {
+  "market.seed_failed": 1,
+  "world.retry": 2,
+  "market.channels_unread": 2
+ },
+ "timeouts_by_step_and_tool": {
+  "world.retry calendar_list_slots": 2,
+  "market.seed_failed -": 1,
+  "market.channels_unread world_channel_metrics": 1,
+  "market.channels_unread view": 1
+ },
+ "timeout_window_utc": [
+  "2026-12-26 16:06:15.784000+00:00",
+  "2026-12-26 16:07:21.970000+00:00"
+ ],
+ "world_refused_by_reason": {
+  "invalid_args, world_channel_send: check channel_id": 7,
+  "lead_unknown": 14
+ },
+ "world_refused_by_tool": {
+  "world_channel_send": 7,
+  "crm_upsert_lead": 14
+ },
+ "action_failed_by_tool": {
+  "world_channel_send": 7,
+  "crm_upsert_lead": 14
+ },
+ "delivery_parked": 0,
+ "slow_deliveries_over_10s": [],
+ "prospects_by_source": null,
+ "step_counts": {
+  "model.call": 28,
+  "action.failed": 21,
+  "world.refused": 21,
+  "market.record_failed": 14,
+  "effect.refused_by_world": 7,
+  "delivery.started": 6,
+  "delivery.finished": 5,
+  "world.retry": 2,
+  "market.channels_unread": 2,
+  "market.seed_failed": 1
+ }
+}
