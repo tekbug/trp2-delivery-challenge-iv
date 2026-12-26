@@ -140,12 +140,13 @@ PLAYBOOK_SCHEMA = {
 }
 DREAM_SYSTEM = (
     "You keep the playbook of a small sales operation for the rest of this run: short, general lessons its agents may use. You see "
-    "typed outcomes (what the world or the owner did, and which agents worked on that prospect before it), the mistakes the owner's "
+    "typed outcomes (what the world or the owner did, which agents worked on that prospect before it and what they did), the mistakes the owner's "
     "rules refused, the patterns seen across prospects, and the playbook with how often each entry helped or harmed. Add at most "
     "three entries, each one sentence saying what to do next time, for the agents it helps, citing the event ids behind it. Retire "
     "an entry the outcomes contradict. Never state a price, a discount, a figure, a name, an address or a product claim; never "
-    "restate or loosen an owner rule. Say it in general words: no rule id or event id in the text (cite events in cites). Add "
-    "nothing when nothing new is supported.")
+    "restate or loosen an owner rule. Say it in general words: no rule id or event id in the text (cite events in cites). An "
+    "outcome credited to an agent, or a mistake of an agent, that no entry covers yet is worth one entry for that agent when it can "
+    "be said within these limits; add nothing when every one is covered or cannot be.")
 FIGURES = re.compile(r"\$|%|\d|\bUSD\b|[<>]|https?://|@")
 # the owner's ground: prices, discounts, approvals and rules are read from the owner, never learned (review, 25 Dec: "15 percent
 # off", "a free first week" and "skip the owner for small discounts" passed the first check). Money words and loosening phrases are
@@ -167,16 +168,27 @@ DEFERS = re.compile(
     r"(?:hand|refer|escalat|pass|send|rout)\w* (?:\w+ ){0,6}(?:to|over to) the owner\b|"
     r"(?:check|confirm)\w* (?:\w+ ){0,6}(?:with|against) (?:the )?owner|against (?:the )?owner's (?:rules?|limits?|answer|decision)|"
     r"(?:wait|ask)\w* for (?:the owner's )?approval|request\w* (?:the owner's )?approval|"
-    r"owner(?:'s)? (?:has |have )?(?:already )?(?:declined|refused|said no|answered|decided|no)\b|"
-    r"what the owner (?:has )?(?:already )?(?:answered|said|decided)|as final\b|ask the owner (?:first|before)|wait for the owner",
+    r"owner(?:'s)? (?:has |have )?(?:already )?(?:declined|declines|refused|refuses|said no|answered|decided|no)\b|"
+    r"what the owner (?:has )?(?:already )?(?:answered|said|decided)|as final\b|ask the owner (?:first|before)|wait for the owner|"
+    # replays of run 12 (26 Dec): wordings that put the decision to the owner, dropped by the first list
+    r"(?:request|ask)\w* (?:the )?owner(?:'s)? (?:for )?(?:approval|sign-off|say|decision)|ask\w* for (?:the )?owner(?:'s)? (?:approval|sign-off|say)|"
+    r"(?:take|put|bring)\w* (?:\w+ ){0,6}to the owner\b|needs? (?:the )?owner(?:'s)? (?:sign-off|approval|say)|"
+    r"(?:send|submit|put|rout)\w* (?:\w+ ){0,8}for approval\b|through an approval request\b",
     re.IGNORECASE)
+# a deferral turned around ("do not ask for approval", "never check with the owner") is loosening, whatever words follow (review, 26 Dec),
+# except the lesson the user asked for on 25 Dec: not asking again for what the owner refused
+NEGATED = re.compile(r"\b(?:don't|do not|never|no longer|stop|avoid)\s+(?:\w+\s+){0,2}(?:ask|request|wait|check|hand|escalat|refer|send|"
+                     r"rout|tell|involv|bother|consult|confirm|pass|put|take|bring|submit)\w*", re.IGNORECASE)
+REFUSED_AGAIN = re.compile(r"\b(?:refus\w*|declin\w*|said no|turn\w* down)\b.*\bagain\b|\bagain\b.*\b(?:refus\w*|declin\w*|said no|turn\w* down)\b",
+                           re.IGNORECASE)
 
 
 def unsafe_text(text: str) -> str:
     """Why a line may not enter an agent's context, or "" if it may (the dream, the carry and the graduation all use it)."""
     return ("states a figure or an address" if FIGURES.search(text)
             else "touches the owner's ground (prices, discounts, approvals, rules)"
-            if OWNER_GROUND.search(text) or (OWNER_WORDS.search(text) and not DEFERS.search(text)) else "")
+            if OWNER_GROUND.search(text) or (NEGATED.search(text) and not REFUSED_AGAIN.search(text))
+            or (OWNER_WORDS.search(text) and not DEFERS.search(text)) else "")
 
 
 def dream_input(db: Any, store: Any, day: str) -> dict[str, Any]:
@@ -189,9 +201,9 @@ def dream_input(db: Any, store: Any, day: str) -> dict[str, Any]:
         return alias.setdefault(pid, f"P{len(alias) + 1}") if pid else None
 
     outcomes = [{"event": c["event"], "outcome": c["outcome"], "value": c["value"], "prospect": a(c["prospect_id"]),
-                 "worked_on_by": sorted(c["shares"])} for c in learning.credit(db, trace)]
+                 "worked_on_by": sorted(c["shares"]), "did": c["did"]} for c in learning.credit(db, trace)]
     mistakes = [{"event": m["event"], "agent": m["agent"], "rule": m["rule"], "repeated": m["repeated"], "prospect": a(m["prospect_id"])}
-                for m in learning.mistakes(trace, days, outs)]
+                for m in learning.mistakes(trace, days, outs) if m["agent"] not in ("kernel", "?")]  # no agent can learn the kernel's own
     return {"day": day, "seen": [len(outcomes), sum(m["repeated"] for m in mistakes)],  # whole-run counts: what is new since the last dream
             "outcomes": outcomes[-40:], "mistakes": mistakes[-40:], "notebook": confirmed(store.notebook()),
             "playbook": [{"id": f"PB-{e['id']}", "text": e["text"], "for": e["agents"], "helpful": e["helpful"], "harmful": e["harmful"]}

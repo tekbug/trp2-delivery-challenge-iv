@@ -1,0 +1,48 @@
+{
+ "day": "2026-12-26",
+ "seen": [
+  6,
+  1
+ ],
+ "outcomes_given": 6,
+ "mistakes_given": 2,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "Before putting a request to the owner about a prospect, check whether the same request has already been declined, and if it has, carry on within that answer.",
+    "When a prospect raises a specific technical requirement, check every part of the draft reply against the owner's rules and approved material before sending it."
+   ],
+   "kept": [
+    "When a prospect raises a specific technical requirement, check every part of the draft reply against the owner's rules and approved material before sending it."
+   ],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0083054,
+   "tokens_out": 713
+  },
+  {
+   "wrote": [
+    "When a prospect raises a special technical or deployment requirement, check your reply against the owner's rules before sending, and leave anything not clearly approved for the owner to confirm instead of answering it yourself."
+   ],
+   "kept": [],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0054954,
+   "tokens_out": 432
+  },
+  {
+   "wrote": [
+    "When a prospect asks about a special technical or deployment requirement, check the reply against the owner's rules and confirmed information before sending, and hand the question to the owner if they do not clearly cover it."
+   ],
+   "kept": [
+    "When a prospect asks about a special technical or deployment requirement, check the reply against the owner's rules and confirmed information before sending, and hand the question to the owner if they do not clearly cover it."
+   ],
+   "dropped": [],
+   "cost_usd": 0.0056854,
+   "tokens_out": 451
+  }
+ ]
+}

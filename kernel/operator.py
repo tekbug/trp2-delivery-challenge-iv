@@ -1069,26 +1069,31 @@ class Operator:
             self.store.record_step("dream", self.release, "dream.skipped",
                                    {"day": day, "why": f"wallet below {self.dream_floor:.0%} of ${wallet.cap:.2f}"})
             return
-        given = knowledge.dream_input(self.store.db, self.store, day)
-        seen = given.pop("seen")
-        if not seen[0] and not seen[1] or seen == self._dreamt:
-            self.store.record_step("dream", self.release, "dream.skipped", {"day": day, "why": "no new outcome or repeated mistake"})
-            return
         try:
+            given = knowledge.dream_input(self.store.db, self.store, day)
+            seen = given.pop("seen")
+            if not seen[0] and not seen[1] or seen == self._dreamt:
+                self.store.record_step("dream", self.release, "dream.skipped", {"day": day, "why": "no new outcome or repeated mistake"})
+                return
             ans = await self.models.complete(system=knowledge.DREAM_SYSTEM, user=json.dumps(given), model=PROPOSER, effort="low",
                                              max_tokens=1200, purpose="dream:playbook", schema=knowledge.PLAYBOOK_SCHEMA)
             names = names_from(self.store.people(), [p["company"] for p in self.store.prospects()]) | product_terms(self.reg.products.values())
-            adds, retires, dropped = knowledge.check_dream(json.loads(ans.text), given, agents=set(self.reg.agents), names=names)
-        except (ModelError, BudgetExceeded, ValueError, jsonschema.ValidationError) as e:  # the run never waits on a dream
+            raw = json.loads(ans.text)
+            adds, retires, dropped = knowledge.check_dream(raw, given, agents=set(self.reg.agents), names=names)
+        except Exception as e:  # the run never waits on a dream; a stop's cancel still goes through (review, 26 Dec)
             self.store.record_step("dream", self.release, "dream.failed", {"day": day, "error": f"{type(e).__name__}: {str(e)[:200]}"})
             return
         self._dreamt = seen  # only after an answer: a failed dream tries again on the next day
         if self._stopped():
+            self.store.record_step("dream", self.release, "dream.cut_by_stop", {"day": day, "wrote": len(raw.get("add") or [])})
             return
         added = [i for a in adds if (i := self.store.add_playbook(a["text"], a["for"], a["cites"], source=f"dream:{day}", at=now))]
         retired = [r["id"] for r in retires if self.store.retire_playbook(int(r["id"].removeprefix("PB-")), at=now, why=r["why"])]
         self.store.record_step("dream", self.release, "dream.playbook", {"day": day, "added": [f"PB-{i}" for i in added],
-                                                                         "retired": retired, "dropped": dropped, "cost_usd": ans.cost_usd})
+                                                                         "retired": retired, "dropped": dropped, "cost_usd": ans.cost_usd,
+                                                                         # a silent model told apart from a dropped or duplicate line (F129)
+                                                                         "wrote": len(raw.get("add") or []), "host": ans.host,
+                                                                         "tokens_out": ans.tokens_out})
 
     # ------------------------------------------------------------------ handlers
 
@@ -1323,13 +1328,14 @@ class Operator:
             if (facts["asks_discount"] or facts["claims_approval_or_referral"]) and not any(x["kind"] == "request_approval" for x in proposals):
                 if facts["claims_approval_or_referral"] or not self._refused_already("discount", facts.get("discount_pct")):
                     proposals.append({"kind": "request_approval", "approval_kind": "discount", "discount_pct": facts.get("discount_pct"),
-                                      "reason": "the prospect asked for a discount or claimed a deal; added by the kernel"})
+                                      "reason": "the prospect asked for a discount or claimed a deal; added by the kernel", "added_by": "kernel"})
                 else:  # the owner said no to as much already: the kernel does not ask again (the user, 25 Dec)
                     ctx.record("approval.not_asked_again", prospect_id=pid, approval_kind="discount", discount_pct=facts.get("discount_pct"))
             asked_order = any(x["kind"] == "request_approval" and x.get("approval_kind") == "pilot_order" for x in proposals)
             if facts.get("agrees_to_pilot") and not asked_order and (product := self._product_of(pid, facts)) and not self._ordered(pid, product):
                 proposals.append({"kind": "request_approval", "approval_kind": "pilot_order", "product_id": product,  # F60
-                                  "reason": "the prospect agreed to a pilot and no agent asked for the order; added by the kernel at the live price"})
+                                  "reason": "the prospect agreed to a pilot and no agent asked for the order; added by the kernel at the live price",
+                                  "added_by": "kernel"})
                 ctx.record("approval.added_by_kernel", prospect_id=pid, approval_kind="pilot_order", product_id=product)
             turn, mk = f"{ctx.request_id}:{time.time_ns()}", self._mail_key(ctx, pid)  # this pass at the mail; a kept one has more
             done = [(x, await self._apply(ctx, {**x, "prospect_id": pid, "thread_id": thread or None}, "conversation", answers=mk, turn=turn))
@@ -1362,7 +1368,8 @@ class Operator:
             return f"approval {approval_id} is not one we know yet: kept, applied when our request is recorded"
         pid, prop = row["thread_id"], row["proposal"]
         self.store.add_outcome(pid, "owner_approved" if row["status"] == "approved" else "owner_refused", at=ctx.virtual_now,
-                               event=ctx.request_id, detail={"kind": row["kind"], "discount_pct": prop.get("discount_pct"), "usd": prop.get("usd")})
+                               event=ctx.request_id, detail={"kind": row["kind"], "discount_pct": prop.get("discount_pct"), "usd": prop.get("usd"),
+                                                             "asked_by": prop.get("asked_by")})
         decision = {"about": row["kind"], "approved": row["status"] == "approved", "note": row["decision"].get("note"),
                     "what_was_asked": {k: prop.get(k) for k in ("product_id", "item", "usd", "discount_pct", "reason") if prop.get(k) is not None}}
         self.store.add_ledger(pid, "decision", row["approval_key"], {"kind": row["kind"], "approved": row["status"] == "approved",
@@ -1601,6 +1608,8 @@ class Operator:
 
     async def _effect(self, ctx: DeliveryContext, p: dict[str, Any], agent: str, *, basis: str | None = None) -> str:
         tainted = bool(p.pop("_tainted", False))
+        # who asked, kept apart from the proposal: an ask the kernel added under an agent's name is the kernel's (review, 26 Dec)
+        asker = "kernel" if p.pop("added_by", None) == "kernel" else agent
         kind, pid = p.get("kind"), p.get("prospect_id")
         fill_defaults(p, self.store.people(pid) if pid else [], self._prices())
         if kind in SENDS and not p.get("thread_id") and pid:
@@ -1632,7 +1641,8 @@ class Operator:
                 return "already asked"
         verdict = check(p, self._view(ctx.virtual_now))
         asks = {k: p.get(k) for k in ("approval_kind", "discount_pct", "usd") if p.get(k) is not None} if kind == "request_approval" else None
-        ctx.record("policy", kind=kind, agent=agent, prospect_id=pid, tier=verdict.tier, reasons=list(verdict.reasons), **({"asks": asks} if asks else {}))
+        ctx.record("policy", kind=kind, agent=agent, prospect_id=pid, tier=verdict.tier, reasons=list(verdict.reasons), **({"asks": asks} if asks else {}),
+                   **({"added_by": "kernel"} if asker != agent else {}))
         if verdict.tier == "never":
             self._refused(ctx, pid, kind, verdict.reasons)
             if ids := self._uses.pop((ctx.request_id, agent, pid), None):  # once per step
@@ -1747,14 +1757,14 @@ class Operator:
                 ctx.record("market.order_held_price_moved", prospect_id=pid, action_key=key)  # placed once the owner's change names the price
                 return "held: the world's price moved"
             return "world refused"
-        self._after(ctx, p, key, result, verdict.tier)
+        self._after(ctx, p, key, result, verdict.tier, asker=asker)
         if self.market:
             await market.after(ctx, self, p, result)
         if found is not None:
             self._promised(ctx, pid, key, found, args.get("body") or "", args.get("subject") or "")
         return "done"
 
-    def _after(self, ctx: DeliveryContext, p: dict[str, Any], key: str, result: Any, tier: str) -> None:
+    def _after(self, ctx: DeliveryContext, p: dict[str, Any], key: str, result: Any, tier: str, *, asker: str = "kernel") -> None:
         kind, pid, now = p["kind"], p.get("prospect_id"), ctx.virtual_now
         if kind in ("send_first_touch", "send_followup", "send_reply", "book_call"):
             self.store.note_contact(pid, outbound_at=now, follow_up=kind == "send_followup")
@@ -1770,8 +1780,8 @@ class Operator:
             self.store.set_stage(pid, "call_booked", at=ctx.virtual_now, event=ctx.request_id)
         if kind == "request_approval":
             approval_id = str(_pick(result, "approval_id", "request_id", "id") or key) if isinstance(result, dict) else key
-            self.store.ask_approval(key, pid or "owner", p.get("approval_kind") or "other",
-                                    {k: v for k, v in p.items() if k not in ("kind",)}, at=now)
+            self.store.ask_approval(key, pid or "owner", p.get("approval_kind") or "other",  # who asked: the owner's answer is credited there (F130)
+                                    {**{k: v for k, v in p.items() if k not in ("kind",)}, "asked_by": asker}, at=now)
             self.store.set_approval_id(key, approval_id)
             if (early := ctx.load_state("approval.early", approval_id)) is not None:
                 ctx.record("approval.early_applied", approval_id=approval_id)

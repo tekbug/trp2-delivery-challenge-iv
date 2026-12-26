@@ -1,0 +1,28 @@
+{
+ "day": "2026-12-26",
+ "seen": [
+  6,
+  0
+ ],
+ "outcomes_given": 6,
+ "mistakes_given": 1,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "When a prospect shows interest, move them promptly toward a booked call and send anything that needs the owner's sign-off for approval.",
+    "Before requesting approval, check the request against what the prospect actually asked and the owner's existing terms, and if the owner declines, do not treat the request as granted while keeping the prospect moving.",
+    "When a prospect raises a demanding technical requirement, answer only what approved material clearly supports and take the open question to the owner."
+   ],
+   "kept": [
+    "Before requesting approval, check the request against what the prospect actually asked and the owner's existing terms, and if the owner declines, do not treat the request as granted while keeping the prospect moving."
+   ],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)",
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.009846,
+   "tokens_out": 671
+  }
+ ]
+}

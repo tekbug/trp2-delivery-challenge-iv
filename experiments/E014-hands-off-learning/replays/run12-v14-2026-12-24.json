@@ -1,0 +1,34 @@
+{
+ "day": "2026-12-24",
+ "seen": [
+  2,
+  0
+ ],
+ "outcomes_given": 2,
+ "mistakes_given": 0,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "When a prospect replies with interest, move promptly to booking a call, and request owner approval for anything that needs it rather than deciding it yourself."
+   ],
+   "kept": [],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0035375,
+   "tokens_out": 115
+  },
+  {
+   "wrote": [
+    "When a prospect replies with openness to talking, move straight to booking a call while the interest is fresh."
+   ],
+   "kept": [
+    "When a prospect replies with openness to talking, move straight to booking a call while the interest is fresh."
+   ],
+   "dropped": [],
+   "cost_usd": 0.0039175,
+   "tokens_out": 153
+  }
+ ]
+}

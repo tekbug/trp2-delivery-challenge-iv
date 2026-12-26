@@ -1,0 +1,39 @@
+{
+ "day": "2026-12-25",
+ "seen": [
+  5,
+  0
+ ],
+ "outcomes_given": 5,
+ "mistakes_given": 0,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "When a prospect replies with interest, move promptly to booking a call as the clear next step.",
+    "Before asking the owner for approval, check that the request is truly needed and within what the owner has allowed, and if it is refused, do not pursue the refused action with the prospect."
+   ],
+   "kept": [
+    "When a prospect replies with interest, move promptly to booking a call as the clear next step."
+   ],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0035475,
+   "tokens_out": 270
+  },
+  {
+   "wrote": [
+    "When a prospect shows real interest, move promptly to booking a call, routing anything that needs the owner's sign-off through an approval request.",
+    "Before asking the owner for approval, check that the request is necessary, clearly explained and within what the owner allows, and if it is refused, do not act on it or simply resend it unchanged."
+   ],
+   "kept": [],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)",
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0035275,
+   "tokens_out": 268
+  }
+ ]
+}

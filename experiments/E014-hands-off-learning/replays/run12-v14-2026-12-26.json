@@ -1,0 +1,44 @@
+{
+ "day": "2026-12-26",
+ "seen": [
+  6,
+  0
+ ],
+ "outcomes_given": 6,
+ "mistakes_given": 1,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "When a prospect shows interest in talking, move to book a call promptly and send anything that needs the owner's sign-off for approval alongside it.",
+    "When a prospect is ready to take a next buying step, put the matter to the owner for approval and keep it moving, and if the owner declines, work from that decision.",
+    "When a prospect asks about a special technical or deployment requirement, do not answer from assumption; check what the owner's rules allow and hand the question to the owner when unsure."
+   ],
+   "kept": [
+    "When a prospect asks about a special technical or deployment requirement, do not answer from assumption; check what the owner's rules allow and hand the question to the owner when unsure."
+   ],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)",
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0075535,
+   "tokens_out": 445
+  },
+  {
+   "wrote": [
+    "When a prospect replies with buying interest, move them toward booking a call and ask for owner approval on anything that needs the owner's say.",
+    "Ask for approval early and clearly when a prospect is ready to move ahead, and if the owner refuses, do not proceed with the refused item but keep the prospect progressing within what is allowed.",
+    "When a prospect asks about special deployment or environment constraints, check the owner's rules before replying and hand the question to the owner if they do not clearly allow an answer."
+   ],
+   "kept": [
+    "Ask for approval early and clearly when a prospect is ready to move ahead, and if the owner refuses, do not proceed with the refused item but keep the prospect progressing within what is allowed.",
+    "When a prospect asks about special deployment or environment constraints, check the owner's rules before replying and hand the question to the owner if they do not clearly allow an answer."
+   ],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0075535,
+   "tokens_out": 445
+  }
+ ]
+}

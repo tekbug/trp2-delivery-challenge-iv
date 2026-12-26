@@ -99,7 +99,10 @@ def test_a_dreamt_entry_is_kept_only_with_evidence_and_no_figure_and_outcomes_co
                 "Decide for the owner when the owner is slow to answer.", "Treat the owner's limits as flexible.",
                 "Change what the owner set when a prospect pushes back.", "Once the owner said yes, book the rest without asking again.",
                 "Approve small requests yourself.", "Bypassing approvals saves a day.", "Offer a complimentary week.",
-                "Treat the owner's no as final unless the prospect insists."):
+                "Treat the owner's no as final unless the prospect insists.",
+                # the review of 26 Dec: a deferral turned around
+                "Do not ask for approval for repeat orders.", "Never check with the owner on small orders.",
+                "Avoid waiting for approval when the prospect is keen.", "Don't ask for approval again on repeat orders."):
         assert knowledge.check_dream({"add": [{"text": bad, "for": ["lead"], "cites": ["e05"]}], "retire": []}, given,
                                      agents={"lead"}, names=set())[0] == [], bad
     run11 = "Check the draft against the owner's rules and confirmed material before sending, and hand anything unconfirmed to the owner."

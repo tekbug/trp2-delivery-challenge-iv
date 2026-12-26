@@ -3,6 +3,15 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D52 ★ The dream was silent because the run's best outcome was credited to no one.** We read six empty dreams as a shy model.
+Rebuilding each dream's input from run 12's store showed that five of its six outcomes had no agent behind them. Conversation booked
+P1's call and asked the owner to approve the pilot in one step; the call outcome took that step's credit, so the owner's answer and the
+$4,000 pilot order it placed (worth 5, the most of any outcome) reached no agent. Our mock never booked and asked in one step, so its
+test passed. With the owner's answer credited to whoever asked, and the dream asked for one line per uncovered outcome or mistake, the
+same three inputs wrote a line in 6 of 6 replays and kept one in 5 (`experiments/E014-hands-off-learning/replays/`). The line it kept
+most is conversation's own lesson from the reply the owner's rules refused: hand unusual deployment questions to the owner. Why it
+matters: a learning loop is only as good as its credit. Before blaming the model, check whether the signal reached it.
+
 **D51 ★ The world ends every run six minutes after its last event, and our own safety rules erased what the agents learnt.** We
 believed practice runs had no stop. Run 11's store holds one: "Practice rehearsal complete.", 358 s after the last event. Our learning
 cycle waited 300 s of quiet, started, and RULE-07 cancelled it 48 s later, as it must. The same run's three dreams wrote nothing we

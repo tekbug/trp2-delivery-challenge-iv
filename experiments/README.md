@@ -100,6 +100,18 @@ hidden requirement again, so the outreach truth line, 0 in runs 6, 9, 10 and 11,
 line and 1 was skipped, so nothing was used or carried (F129); the lesson was held at the stop (222 steps) for run 13. Serving $0.0058,
 dreams $0.0103. The user paused the series after run 12; run 13 has not started.
 
+**v14, after run 12 (26 Dec, from 13:00 UTC): the dream's credit.** Run 12's three dream inputs were rebuilt from its store, each cut
+at its own step (a scratch script; the replays are in `E014-hands-off-learning/replays/`). Five of six outcomes had no agent: the owner's
+answer and the pilot order it placed lost their credit to the call booked in the same step (F130). With v13's code the last input wrote a
+line in 3 of 3 replays ($0.017), against 0 of 2 in serving. With v14 (the asker credited, the work named, the kernel's mistakes out, one
+line asked per uncovered outcome or mistake) the three inputs wrote a line in 6 of 6 replays and kept one in 5 ($0.04). A fresh reviewer then found 7 issues (F132): the owner's answer is now linked
+to its exact ask, and the word checks keep 17 of 18 replayed lines; the final code's single replay of each input wrote 6 lines ($0.018). Tests 55, mock
+53 of 53. The user's word for the series: what the agents get wrong is left for them to learn, so v14 changes the loop and no agent.
+Predictions, written before run 13: (1) every dream of runs 13 to 15 records how many lines the model wrote, and at least two of the
+three runs keep a line; (2) lines go on with their credit, and a line used on the first prospect earns one credit a run, since that
+prospect's call is the only valued outcome after an agent's work in this scenario; (3) so no line reaches two credits before run 15, and
+the lesson cycle on it would start when a run after 15 opens; (4) every run grades 100; (5) cycles cost at most $0.30 each.
+
 **v13 and the runs that count: 12 to 15.** Changes: the hold at a stop (F123), the word checks (F124), the carry (F125), the owner's
 question repeated word for word (F127), and a reviewer's 10 findings (F128). Serve at `graded-run-serving-v13` with `IMPROVE_IDLE_S=900`.
 Predictions, written before run 12: (1) every run dreams on its new days and keeps at least one line in at least two of the four

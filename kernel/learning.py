@@ -54,11 +54,11 @@ def links(trace: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
     out: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for s in trace:
         d = s["detail"]
-        if s["step"] == "agent.step" and d.get("prospect_id") and [k for k in d.get("proposals") or [] if k != "wait"]:
-            out[d["prospect_id"]].append({"agent": d["agent"], "at": s["at"], "event": s["event"]})
+        if s["step"] == "agent.step" and d.get("prospect_id") and (did := [k for k in d.get("proposals") or [] if k != "wait"]):
+            out[d["prospect_id"]].append({"agent": d["agent"], "at": s["at"], "event": s["event"], "did": did})
         elif s["step"] == "lead.delegated":
             for pid, _agent in d.get("jobs") or []:
-                out[pid].append({"agent": "lead", "at": s["at"], "event": s["event"]})
+                out[pid].append({"agent": "lead", "at": s["at"], "event": s["event"], "did": ["delegate"]})
     return out
 
 
@@ -70,7 +70,10 @@ def outcomes(db: sqlite3.Connection) -> list[dict[str, Any]]:
 
 def credit(db: sqlite3.Connection, trace: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Each valued outcome is shared equally by the work done on that prospect since its last valued outcome. An outcome of the same
-    event with no work between (the order the owner's yes places) shares the last chain. With no work before it, nobody is credited."""
+    event with no work between (the order the owner's yes places) shares the last chain. The owner's answer with no work before it
+    goes to the agent that asked for it, as its approval row recorded, even when another outcome came between (practice run 12: the
+    call booked in the same step as the ask took the chain, so the answer and the order it placed reached no one). An ask the kernel
+    made is credited to no one. With no work and no agent's ask before it, nobody is credited."""
     by = links(trace if trace is not None else steps(db))
     last: dict[str, tuple[str | None, float, list[dict[str, Any]]]] = {}  # prospect -> (event, time, chain) of its last valued outcome
     out = []
@@ -81,12 +84,16 @@ def credit(db: sqlite3.Connection, trace: list[dict[str, Any]] | None = None) ->
         pid = o["prospect_id"]
         event, end, previous = last.get(pid, (None, 0.0, []))
         chain = [x for x in by.get(pid, []) if end < x["at"] <= o["real_at"]] or (previous if o["event"] == event else [])
+        if not chain and o["outcome"] in ("owner_refused", "owner_approved") and o["detail"].get("asked_by") not in (None, "kernel"):
+            # the answer names who asked (the approval row keeps it): exact, never a guess by time or kind (review, 26 Dec)
+            chain = [{"agent": o["detail"]["asked_by"], "at": o["real_at"], "event": o["event"], "did": ["request_approval"]}]
         last[pid] = (o["event"], o["real_at"], chain)
         shares: dict[str, float] = defaultdict(float)
         for x in chain:
             shares[x["agent"]] += value / len(chain)
         out.append({"prospect_id": pid, "outcome": o["outcome"], "at": o["at"], "event": o["event"], "value": value,
-                    "chain": [f"{x['agent']}@{x['event']}" for x in chain], "shares": {k: round(v, 4) for k, v in shares.items()}})
+                    "chain": [f"{x['agent']}@{x['event']}" for x in chain], "shares": {k: round(v, 4) for k, v in shares.items()},
+                    "did": sorted({k for x in chain for k in x["did"]})})
     return out
 
 
@@ -104,7 +111,7 @@ def mistakes(trace: list[dict[str, Any]], days: dict[str, str], outs: list[dict[
         if s["step"] == "policy" and d.get("kind") == "request_approval" and d.get("tier") in ("act", "act_and_tell") and d.get("asks"):
             kind, pct = d["asks"].get("approval_kind"), float(d["asks"].get("discount_pct") or 0)
             if any(at < s["at"] and k == kind and (kind != "discount" or pct >= no_pct) for at, k, no_pct in nos):
-                out.append({"agent": d.get("agent") or "?", "rule": REASK, "day": _day(s["event"], days), "event": s["event"],
+                out.append({"agent": "kernel" if d.get("added_by") == "kernel" else d.get("agent") or "?", "rule": REASK, "day": _day(s["event"], days), "event": s["event"],
                             "prospect_id": d.get("prospect_id"), "repeated": True})
             continue
         refused = (s["step"] == "policy" and d.get("tier") == "never") or s["step"] in ("price_history.not_added", "policy.claims_refused")
@@ -112,7 +119,7 @@ def mistakes(trace: list[dict[str, Any]], days: dict[str, str], outs: list[dict[
             continue
         reason = " ".join(d.get("reasons") or [])
         rule = (m.group(1) if (m := RULE.search(reason)) else reason[:40]) or "?"
-        key = (d.get("agent") or "?", rule)
+        key = ("kernel" if d.get("added_by") == "kernel" else d.get("agent") or "?", rule)
         out.append({"agent": key[0], "rule": rule, "day": _day(s["event"], days), "event": s["event"], "prospect_id": d.get("prospect_id"),
                     "repeated": key in seen})
         seen.add(key)

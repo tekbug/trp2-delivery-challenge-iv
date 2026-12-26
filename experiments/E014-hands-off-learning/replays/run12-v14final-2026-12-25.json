@@ -1,0 +1,25 @@
+{
+ "day": "2026-12-25",
+ "seen": [
+  5,
+  0
+ ],
+ "outcomes_given": 5,
+ "mistakes_given": 0,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "When a prospect replies with interest, move the conversation toward booking a call, asking the owner for approval wherever it is required.",
+    "When the owner refuses an approval request, do not send the same request again unchanged; continue only with what is already allowed or rethink the proposal first."
+   ],
+   "kept": [],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)",
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0043588,
+   "tokens_out": 351
+  }
+ ]
+}

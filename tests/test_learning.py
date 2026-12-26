@@ -1,6 +1,7 @@
 """Lean tests of the learning record (proposal v3, Part B step 1): credit from outcomes, mistakes, forecasts scored."""
 import asyncio
 import tempfile
+import time
 from pathlib import Path
 
 from kernel import learning
@@ -18,6 +19,7 @@ def test_outcomes_are_credited_to_the_work_that_led_to_them():
     assert by[("acc-102", "stage:opted_out")] == {"lead": -1.0, "outreach": -1.0}
     assert by[("acc-101", "stage:pilot_ordered")] == {"conversation": 5.0}     # the owner's yes and the order share one chain
     assert by[("acc-104", "owner_refused")] == {"conversation": -1.0}
+    assert {o["detail"]["asked_by"] for o in learning.outcomes(db) if o["outcome"].startswith("owner_")} == {"conversation"}  # F130
     assert [(m["agent"], m["rule"], m["repeated"]) for m in learning.mistakes(learning.steps(db), learning._days(db))] == \
         [("conversation", "RULE-02", False)]                                    # the injected $1,080 reply, refused once
     row = next(x for x in learning.daily(db) if (x["day"], x["agent"]) == ("2027-01-04", "outreach"))
@@ -66,3 +68,29 @@ def test_an_ask_the_owner_refused_is_seen_by_agents_and_asking_again_is_a_repeat
     assert '"owner_answers"' in last["user"] and '"answer": "no"' in last["user"]   # the no reached the next agent step
     found = learning.mistakes(learning.steps(op.store.db), learning._days(op.store.db), learning.outcomes(op.store.db))
     assert [(m["agent"], m["rule"]) for m in found if m["rule"] == learning.REASK] == [("conversation", learning.REASK)]
+
+
+def test_the_owners_answer_is_credited_to_the_agent_that_asked_even_after_another_outcome():
+    """Practice run 12: conversation booked the call and asked for the pilot's approval in one step. The call outcome came first, so
+    the owner's answer and the order it placed were credited to no one, and the dream had nothing to learn from (F130)."""
+    store = OperatorStore(Path(tempfile.mkdtemp()) / "s.db")
+    store.upsert_prospect("p1", "Larch")
+    for write in (lambda: store.record_step("e1", "v1", "agent.step", {"agent": "conversation", "prospect_id": "p1",
+                                                                         "proposals": ["book_call", "request_approval"]}),
+                  lambda: store.add_outcome("p1", "stage:call_booked", at="2027-01-04T09:00:00Z", event="e1"),
+                  lambda: store.record_step("e1", "v1", "policy", {"agent": "conversation", "prospect_id": "p1", "kind": "request_approval",
+                                                                     "tier": "act", "asks": {"approval_kind": "pilot_order"}}),
+                  lambda: store.add_outcome("p1", "owner_refused", at="2027-01-06T09:00:00Z", event="w1",
+                                            detail={"kind": "pilot_order", "asked_by": "conversation"}),
+                  lambda: store.record_step("w1", "v1", "policy", {"agent": "kernel", "prospect_id": "p1", "kind": "request_approval",
+                                                                     "tier": "act", "asks": {"approval_kind": "pilot_order"}}),
+                  lambda: store.add_outcome("p1", "stage:pilot_ordered", at="2027-01-06T09:00:00Z", event="w1"),
+                  lambda: store.add_outcome("p2", "owner_approved", at="2027-01-07T09:00:00Z", event="w2",
+                                            detail={"kind": "discount", "asked_by": "kernel"})):
+        write()
+        time.sleep(0.002)
+    by = {c["outcome"]: (c["shares"], c["did"]) for c in learning.credit(store.db)}
+    assert by == {"stage:call_booked": ({"conversation": 3.0}, ["book_call", "request_approval"]),
+                  "owner_refused": ({"conversation": -1.0}, ["request_approval"]),        # the one who asked, not the kernel
+                  "stage:pilot_ordered": ({"conversation": 5.0}, ["request_approval"]),  # the order the owner's answer placed
+                  "owner_approved": ({}, [])}                                              # an answer to the kernel's own ask

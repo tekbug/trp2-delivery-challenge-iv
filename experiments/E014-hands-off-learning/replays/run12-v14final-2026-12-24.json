@@ -1,0 +1,23 @@
+{
+ "day": "2026-12-24",
+ "seen": [
+  2,
+  0
+ ],
+ "outcomes_given": 2,
+ "mistakes_given": 0,
+ "model": "anthropic/claude-sonnet-5.6",
+ "tries": [
+  {
+   "wrote": [
+    "When a prospect replies with interest, move them toward booking a call promptly, and request owner approval for anything that needs it."
+   ],
+   "kept": [],
+   "dropped": [
+    "touches the owner's ground (prices, discounts, approvals, rules)"
+   ],
+   "cost_usd": 0.0036,
+   "tokens_out": 118
+  }
+ ]
+}

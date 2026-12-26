@@ -32,11 +32,13 @@ async def main() -> None:
     ap.add_argument("--tries", type=int, default=2)
     ap.add_argument("--day", default="2026-12-26")
     ap.add_argument("--home", default=str(ROOT.parents[1] if ROOT.parent.name == "var" else ROOT))
+    ap.add_argument("--out", default=str(HERE / "dream-replay.json"))
+    ap.add_argument("--cap", type=float, default=0.03)
     a = ap.parse_args()
     st = OperatorStore(a.store)
     given = knowledge.dream_input(st.db, st, a.day)
     seen = given.pop("seen")
-    models = OpenRouterModels(openrouter_key(env_of(Path(a.home) / ".env")), Wallet(0.03, "dream-replay"))
+    models = OpenRouterModels(openrouter_key(env_of(Path(a.home) / ".env")), Wallet(a.cap, "dream-replay"))
     agents, out = set(registry.load().agents), []
     for _ in range(a.tries):
         ans = await models.complete(system=knowledge.DREAM_SYSTEM, user=json.dumps(given), model=PROPOSER, effort="low", max_tokens=1200,
@@ -44,10 +46,10 @@ async def main() -> None:
         raw = json.loads(ans.text)
         kept, _, dropped = knowledge.check_dream(raw, given, agents=agents, names=set())
         out.append({"wrote": [x["text"] for x in raw["add"]], "kept": [x["text"] for x in kept], "dropped": dropped,
-                    "cost_usd": ans.cost_usd})
+                    "cost_usd": ans.cost_usd, "tokens_out": ans.tokens_out})
     result = {"day": a.day, "seen": seen, "outcomes_given": len(given["outcomes"]), "mistakes_given": len(given["mistakes"]),
               "model": PROPOSER, "tries": out}
-    (HERE / "dream-replay.json").write_text(json.dumps(result, indent=1) + "\n")
+    Path(a.out).write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps(result, indent=1))
 
 
