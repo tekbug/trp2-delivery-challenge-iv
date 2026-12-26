@@ -133,7 +133,9 @@ async def seed(op: Any) -> dict[str, Any]:
     seen["pages"] = sorted(texts)
     view = await w.call("view") if "view" in w.tools else {}
     personas = _items(view, "personas")
-    owners = [p for p in personas if str(p.get("role") or "").startswith("owner")]
+    # the owner's people are everyone the view lists who is not a prospect: the graded view gave them job roles ("ops-lead",
+    # "finance-controller"), and a filter on "owner" left out the two who held the rules on start dates and discounts (26 Dec)
+    owners = [p for p in personas if (role := str(p.get("role") or "")) and not role.startswith("prospect")]
     known = {p.get("id") for p in personas}
     for m in NAMED.finditer(joined):  # a person the pages name, "Title (persona_id)", may not be listed in the view (25 Dec)
         if m.group(2) not in known and len(owners) < 6:

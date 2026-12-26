@@ -3,13 +3,23 @@
 Newest first. Each entry says what we expected, what happened, and why it matters. Its number is D1 to Dn, and ★ marks the ones worth telling
 people.
 
+**D55 ★ The graded world listed the owner's people under their job titles, and our kernel asked only the owner.** Practice
+listed only the owner in its view (role "owner") and named the others in the pages, so a filter on roles starting "owner" plus the
+names in the pages found everyone. The graded view listed Nadia Haddad (owner_ops, role "ops-lead") and Benito Morales
+(owner_finance, role "finance-controller") beside the owner, with a suggested question about blackout windows for pilot start dates.
+They were in the view, so the page search skipped them, and the role filter dropped them. The owner's own answer sent us to them
+("Ask Nadia (owner_ops) about scheduling constraints and Benito (owner_finance) about discount rules before quoting"), and graded run 1
+ordered c3's pilot for week 1 without asking. Why it matters: who counts as "the owner's side" was a guess from one world's labels; every
+prospect in both worlds has a role starting "prospect-", which is the line the view itself draws.
+
 **D54 ★ The owner's "rule" that orders at the live price need no approval was our own bug.** Since practice run 2 the owner
 rejected our pilot approval with "An order at the price in force does not need my approval unless one of my rules asks for it." We
 read it as the owner's policy: the kernel placed the order after it, the mock week copied it as the owner's answer, and run 13's dream
 wrote a lesson from it ("When the owner declines an approval request, accept the decision..."). A course note on 26 Dec says the
 world sends exactly that text when the request's subject is not the lead's id; ours was "pilot_order: Solis Analytics" in every run
 (runs 8 and 14 traces). It cost no grade, because the order went ahead anyway, but a valid discount would have been refused the same
-way. Why it matters: a refusal that reads like a policy can be a malformed request. The mock that copies the world's answers copies
+way. **Corrected in graded run 1 (26 Dec):** the owner gave the same refusal, word for word, to a request whose subject was the
+lead's id (c3), so in this world the note is the owner's policy on orders at the live price, as we first read it. Why it matters: a refusal that reads like a policy can be a malformed request. The mock that copies the world's answers copies
 our mistakes too, so the mock now rejects a bad subject and decides a good one on its merits.
 
 **D53 ★ The loop closed once, with no hand in it: a line the dream wrote in one run earned the world's credit in the next.** Run

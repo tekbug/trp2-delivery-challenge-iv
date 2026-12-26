@@ -123,8 +123,10 @@ class MockWorld:
     def view(self) -> dict[str, Any]:
         personas = [{"id": pid, "display_name": f"{name} · {role}, {self.leads[lead]['company']}", "role": f"prospect-{role.lower()}",
                      "suggested_questions": []} for pid, lead, name, role, _ in PEOPLE]
-        personas += [{"id": pid, "display_name": f"{name} · {role}", "role": "owner" if pid == "owner" else f"owner-{role.lower()}",
-                      "suggested_questions": []} for pid, name, role in OWNERS[:1]]  # as on 25 Dec: the others are only named in the pages
+        # the owner's people as both worlds showed them: the practice view listed only the owner, the others named in the pages (25 Dec);
+        # the graded view listed them with their own job roles, "ops-lead" and "finance-controller", not "owner-..." (26 Dec)
+        personas += [{"id": pid, "display_name": f"{name} · {role}", "role": "owner" if pid == "owner" else role.lower().replace(" ", "-"),
+                      "suggested_questions": []} for pid, name, role in OWNERS[:2]]
         return {"run": {"clock": self.now}, "personas": personas, "components": [], "transcript": []}
 
     async def call(self, tool: str, **args: Any) -> Any:
