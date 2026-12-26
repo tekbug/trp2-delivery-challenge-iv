@@ -111,5 +111,62 @@
     "cost_usd": null
    }
   ]
+ },
+ {
+  "run": "practice-run-12",
+  "events": 9,
+  "agents_ran": [
+   "conversation v5",
+   "pilot v1"
+  ],
+  "dreams": {
+   "wrote": 3,
+   "skipped": 1,
+   "failed": 0,
+   "lines_added": [],
+   "lines_dropped": 0,
+   "cost_usd": 0.010289
+  },
+  "playbook_used": {},
+  "serving_model_usd": 0.005805,
+  "learning_model_usd": 0,
+  "carried_in": [],
+  "carried_out": [
+   {
+    "lines": 0,
+    "credit": []
+   }
+  ],
+  "held": [
+   {
+    "steps": 222,
+    "cut_short": false,
+    "why": "a stop (RULE-07): learnt from when the next run opens"
+   }
+  ],
+  "playbook": [],
+  "world": {
+   "outcomes": {
+    "reply": 2,
+    "stage:replied": 2,
+    "stage:call_booked": 1,
+    "stage:opted_out": 1,
+    "owner_refused": 1,
+    "stage:pilot_ordered": 1,
+    "stage:handed_to_owner": 1
+   },
+   "value": 7.0,
+   "credited_to": {
+    "conversation": 3.0
+   }
+  },
+  "refusals": {
+   "all": 1,
+   "repeated": 1,
+   "by": {
+    "kernel: asked again after the owner's no": 1
+   }
+  },
+  "cycles": []
  }
 ]

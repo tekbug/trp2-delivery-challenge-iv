@@ -6,6 +6,7 @@ Written by `curve.py` from each run's trace and store and from `releases/release
 | --- | --- | ---: | --- | ---: | --- | --- | --- | ---: |
 | practice-run-10 | conversation v5, pilot v1 | 0 | 0 (0) | 0 | - | - | none | 0.0057 + 0.0000 + 0.0000 |
 | practice-run-11 | conversation v5, pilot v1 | 0 | 3 (0) | 0 | - | 0 [] | cancelled by a stop (-, -) | 0.0069 + 0.0102 + 0.0271 |
+| practice-run-12 | conversation v5, pilot v1 | 0 | 3 (0) | 0 | - | 0 [] | none | 0.0058 + 0.0103 + 0.0000 |
 
 ## The lines the dream wrote
 

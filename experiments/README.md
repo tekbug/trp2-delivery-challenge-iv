@@ -95,6 +95,11 @@ dropped two (owner ground) and one (for the kernel, no agent); an earlier replay
 id. Under v13's checks all three pass (F124). The outreach truth line was 0 again: our reworded second question drew another fact
 from the owner (F127). Run 11 counts as the live check of the loop, not as one of the four hands-off runs.
 
+**Run 12 (v13, 26 Dec, 09:16 to 09:30 UTC).** Graded 100 with every phase line full: the owner answered the repeated question with the
+hidden requirement again, so the outreach truth line, 0 in runs 6, 9, 10 and 11, was full (F127). From `curve.py`: 3 dreams wrote no
+line and 1 was skipped, so nothing was used or carried (F129); the lesson was held at the stop (222 steps) for run 13. Serving $0.0058,
+dreams $0.0103. The user paused the series after run 12; run 13 has not started.
+
 **v13 and the runs that count: 12 to 15.** Changes: the hold at a stop (F123), the word checks (F124), the carry (F125), the owner's
 question repeated word for word (F127), and a reviewer's 10 findings (F128). Serve at `graded-run-serving-v13` with `IMPROVE_IDLE_S=900`.
 Predictions, written before run 12: (1) every run dreams on its new days and keeps at least one line in at least two of the four
